@@ -19,6 +19,9 @@ internal static class FrameWire
         using var stream = new MemoryStream( 1024 );
         using var b = new BinaryWriter( stream );
         b.Write( f.Tick );
+        b.Write( (byte)f.Map );
+        b.Write( f.Cycle );
+        foreach ( float wait in f.CellWait ) b.Write( wait );
         b.Write( f.Target );
         b.Write( f.Winner );
         b.Write( f.WinnerName );
@@ -38,7 +41,7 @@ internal static class FrameWire
             b.Write( p.Yaw ); b.Write( p.Pitch );
             b.Write( p.Respawn ); b.Write( p.Shield ); b.Write( p.Stun );
             b.Write( p.HitFlash ); b.Write( p.Capture );
-            b.Write( p.DashWait ); b.Write( p.Guard ); b.Write( p.GuardWait );
+            b.Write( p.GateWait ); b.Write( p.DashWait ); b.Write( p.Guard ); b.Write( p.GuardWait );
             b.Write( p.Cooldown ); b.Write( p.Charge );
         }
         b.Write( f.Discs.Count );
@@ -55,18 +58,23 @@ internal static class FrameWire
     {
         using var stream = new MemoryStream( data );
         using var b = new BinaryReader( stream );
-        var f = new Frame {
-            Tick = b.ReadInt32(), Target = b.ReadInt32(), Winner = b.ReadInt32(),
-            WinnerName = b.ReadString(), WinnerOwner = new Guid( b.ReadBytes( 16 ) ),
-            HotPad = b.ReadInt32(), Countdown = b.ReadSingle(), Restart = b.ReadSingle(), Feed = b.ReadString()
-        };
+        var f = new Frame { Tick = b.ReadInt32(), Map = (ArenaId)b.ReadByte(), Cycle = b.ReadBoolean() };
+        for ( int i = 0; i < f.CellWait.Length; i++ ) f.CellWait[i] = b.ReadSingle();
+        f.Target = b.ReadInt32();
+        f.Winner = b.ReadInt32();
+        f.WinnerName = b.ReadString();
+        f.WinnerOwner = new Guid( b.ReadBytes( 16 ) );
+        f.HotPad = b.ReadInt32();
+        f.Countdown = b.ReadSingle();
+        f.Restart = b.ReadSingle();
+        f.Feed = b.ReadString();
         for ( int i = 0; i < f.Players.Length; ++i )
         {
             f.Players[i] = new Runner {
                 Owner = new Guid( b.ReadBytes( 16 ) ), Name = b.ReadString(),
                 Life = b.ReadInt32(), Score = b.ReadInt32(), Pos = ReadVector( b ), Velocity = ReadVector( b ),
                 Yaw = b.ReadSingle(), Pitch = b.ReadSingle(), Respawn = b.ReadSingle(), Shield = b.ReadSingle(),
-                Stun = b.ReadSingle(), HitFlash = b.ReadSingle(), Capture = b.ReadSingle(), DashWait = b.ReadSingle(),
+                Stun = b.ReadSingle(), HitFlash = b.ReadSingle(), Capture = b.ReadSingle(), GateWait = b.ReadSingle(), DashWait = b.ReadSingle(),
                 Guard = b.ReadSingle(), GuardWait = b.ReadSingle(), Cooldown = b.ReadSingle(), Charge = b.ReadInt32()
             };
         }

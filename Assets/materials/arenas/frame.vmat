@@ -1,0 +1,13 @@
+Layer0
+{
+    shader "shaders/standard.shader_c"
+    F_METALNESS_TEXTURE 1
+    g_flModelTintAmount "1.000"
+    g_vColorTint "[1 1 1 0]"
+    g_vTexCoordScale "[1 1]"
+    TextureColor "materials/arenas/frame_color.png"
+    TextureNormal "materials/arenas/frame_normal.png"
+    TextureRoughness "materials/arenas/frame_rough.png"
+    TextureMetalness "materials/arenas/frame_metal.png"
+    TextureAmbientOcclusion "materials/arenas/frame_ao.png"
+}

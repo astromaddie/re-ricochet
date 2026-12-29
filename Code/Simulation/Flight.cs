@@ -34,21 +34,81 @@ internal static class Flight
         return enter <= exit ? enter : float.PositiveInfinity;
     }
 
-    static float Wall( float pos, float velocity ) => MathF.Abs( velocity ) < 0.001f
-        ? float.PositiveInfinity : ((velocity > 0 ? Boundary : -Boundary) - pos) / velocity;
-
-    public static bool Advance( Disc d, Runner[] players, Rules rules, Action<Cue, V> sound )
+    // Clip a swept point against the planes of a solid polygonal prism.
+    // A shot leaving a surface cannot immediately hit that surface again.
+    static void Solid( Disc d, V top, float depth, float radius, V[] planes, ref float time, ref V normal )
     {
+        var local = d.Pos - top;
+        var v = d.Velocity;
+        float enter = float.NegativeInfinity, leave = time;
+        var face = V.Zero;
+        for ( int side = -2; side < planes.Length; side++ )
+        {
+            V n = side == -2 ? V.UnitZ : side == -1 ? -V.UnitZ : planes[side];
+            float gap = (side == -2 ? 0 : side == -1 ? depth : radius) - V.Dot( n, local );
+            float speed = V.Dot( n, v );
+            if ( MathF.Abs( speed ) < 0.0001f )
+            {
+                if ( gap < 0 ) return;
+                continue;
+            }
+            float t = gap / speed;
+            if ( speed > 0 ) leave = MathF.Min( leave, t );
+            else if ( t > enter ) { enter = t; face = n; }
+            if ( enter > leave ) return;
+        }
+        if ( enter >= -0.000001f && enter < time )
+        {
+            time = MathF.Max( 0, enter );
+            normal = face;
+        }
+    }
+
+    static readonly V[] StackFaces = Enumerable.Range( 0, 16 ).Select( i => Direction( 22.5f * i ) ).ToArray();
+
+    static float Rebound( Disc d, Course map, out V normal )
+    {
+        float best = float.PositiveInfinity;
+        normal = V.Zero;
+        foreach ( var face in map.Walls )
+        {
+            float closing = V.Dot( face, d.Velocity );
+            if ( closing <= 0.0001f ) continue;
+            float t = MathF.Max( 0, (map.Rim - V.Dot( face, d.Pos )) / closing );
+            if ( MathF.Abs( best - t ) < 0.000001f )
+            {
+                // At a rim vertex reflect in the corner bisector.
+                normal = Unit( normal + face );
+                best = MathF.Min( t, best );
+            }
+            else if ( t < best ) { best = t; normal = face; }
+        }
+        if ( map.Id != ArenaId.Switchyard )
+        {
+            foreach ( var stack in map.Drums )
+                Solid( d, stack.Center + V.UnitZ * stack.Top, stack.Top + 325, stack.Radius, StackFaces, ref best, ref normal );
+            foreach ( var pad in map.Pads )
+            {
+                if ( MathF.Abs( d.Pos.Z - pad.Z ) > 140 ||
+                    Flat( d.Pos - pad ).LengthSquared() > 300 * 300 ) continue;
+                Solid( d, pad, 48, map.Radius, map.Normals, ref best, ref normal );
+            }
+        }
+        return best;
+    }
+
+    public static bool Advance( Disc d, Runner[] players, Rules rules, Action<Cue, V> sound, Course map = null )
+    {
+        map ??= Courses.Get( rules.FirstMap );
         float left = Step;
-        if ( (d.Lifetime -= Step) <= 0 || MathF.Abs( d.Pos.X ) > Boundary + 0.01f || MathF.Abs( d.Pos.Y ) > Boundary + 0.01f )
-            return false;
+        if ( (d.Lifetime -= Step) <= 0 ) return false;
+        foreach ( var face in map.Walls )
+            if ( V.Dot( face, d.Pos ) > map.Rim + 0.01f ) return false;
 
         // Consume residual time on a bounce instead of snapping to a wall.
         for ( int pass = 0; pass < 5 && left > 0; ++pass )
         {
-            float x = Wall( d.Pos.X, d.Velocity.X );
-            float y = Wall( d.Pos.Y, d.Velocity.Y );
-            float wall = MathF.Min( x, y );
+            float wall = Rebound( d, map, out var normal );
             float t = MathF.Min( left, wall );
             int victim = -1;
             for ( int i = 0; i < players.Length; ++i )
@@ -88,8 +148,7 @@ internal static class Flight
             }
             if ( wall > t ) break;
             if ( ++d.Banks > rules.Banks ) return false;
-            if ( x <= wall + 0.000001f ) d.Velocity = V.Reflect( d.Velocity, V.UnitX );
-            if ( y <= wall + 0.000001f ) d.Velocity = V.Reflect( d.Velocity, V.UnitY );
+            d.Velocity = V.Reflect( d.Velocity, normal );
             sound?.Invoke( Cue.Bank, d.Pos );
         }
         return true;

@@ -1,0 +1,13 @@
+Layer0
+{
+    shader "shaders/standard.shader_c"
+    F_METALNESS_TEXTURE 1
+    g_flModelTintAmount "1.000"
+    g_vColorTint "[1 1 1 0]"
+    g_vTexCoordScale "[1 1]"
+    TextureColor "materials/arenas/crucible_color.png"
+    TextureNormal "materials/arenas/crucible_normal.png"
+    TextureRoughness "materials/arenas/crucible_rough.png"
+    TextureMetalness "materials/arenas/crucible_metal.png"
+    TextureAmbientOcclusion "materials/arenas/crucible_ao.png"
+}

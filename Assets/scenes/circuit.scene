@@ -1,0 +1,44 @@
+{
+  "__guid": "2f0de720-8afa-4cc3-b3e7-c2bc803fe67d",
+  "GameObjects": [
+    {
+      "__guid": "061df889-7887-4019-b1a3-b4484e480d7f",
+      "Name": "Circuit",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "Components": [
+        {
+          "__type": "Bankshift.Switchyard",
+          "__guid": "43a8dd64-1972-4929-84b7-b9785e055e75",
+          "HostLobby": false,
+          "TargetScore": 12,
+          "EnableBeacon": true,
+          "DiscSpeed": 1160,
+          "Knockback": 585,
+          "MaxBanks": 3,
+          "BotPrecision": 0.62,
+          "FieldOfView": 93,
+          "EffectsVolume": 0.65,
+          "RotateArenas": true,
+          "StartingArena": "Solstice"
+        }
+      ],
+      "Flags": 0,
+      "Children": []
+    }
+  ],
+  "SceneProperties": {
+    "FixedUpdateFrequency": 60,
+    "MaxFixedUpdates": 5,
+    "NetworkFrequency": 60,
+    "NetworkInterpolation": true,
+    "TimeScale": 1,
+    "UseFixedUpdate": true,
+    "Metadata": {
+      "Title": "Bankshift · Circuit"
+    }
+  },
+  "ResourceVersion": 3,
+  "__references": [],
+  "__version": 3
+}

@@ -7,6 +7,7 @@ internal sealed class Match
 {
     public readonly Frame State = new();
     readonly Rules rules;
+    Course Field => State.Course;
     readonly Command[] input = new Command[Seats];
     readonly int[] received = new int[Seats];
     int serial, objective;
@@ -18,6 +19,8 @@ internal sealed class Match
     {
         this.rules = rules;
         State.Target = rules.Target;
+        State.Map = rules.FirstMap;
+        State.Cycle = rules.Cycle;
         for ( int i = 0; i < Seats; ++i ) Seat( i, Guid.Empty, Bots[i] );
         BeginRound();
     }
@@ -57,12 +60,18 @@ internal sealed class Match
     void Spawn( int index )
     {
         var p = State.Players[index];
-        var position = Pad( Home[index] );
+        var position = Field.Pads[Field.Spawns[index]];
         State.Players[index] = new Runner {
             Name = p.Name, Owner = p.Owner, Score = p.Score, Pos = position,
             Yaw = Heading( -position ), Shield = 1.5f, Life = p.Life + 1
         };
         input[index] = new( 0, 0, Heading( -position ), 0, Buttons.None );
+    }
+
+    public void ChangeMap( ArenaId id )
+    {
+        State.Map = id;
+        BeginRound();
     }
 
     void BeginRound()
@@ -74,6 +83,7 @@ internal sealed class Match
         State.Countdown = 3;
         State.Feed = "";
         State.Discs.Clear();
+        Array.Clear( State.CellWait, 0, State.CellWait.Length );
         objective = 0;
         Rotate();
         for ( int i = 0; i < Seats; ++i )
@@ -85,7 +95,7 @@ internal sealed class Match
 
     void Rotate()
     {
-        State.HotPad = rules.Objective ? Arena.Rotation[objective++ % Arena.Rotation.Length] : -1;
+        State.HotPad = rules.Objective ? Field.Beacons[objective++ % Field.Beacons.Length] : -1;
         rotateTime = 18;
         foreach ( var p in State.Players ) p.Capture = 0;
     }
@@ -106,7 +116,7 @@ internal sealed class Match
         if ( State.Winner >= 0 )
         {
             State.Restart -= Step;
-            if ( State.Restart <= 0 ) BeginRound();
+            if ( State.Restart <= 0 ) ChangeMap( State.Cycle ? Courses.Next( State.Map ) : State.Map );
             return;
         }
         if ( State.Countdown > 0 )
@@ -115,6 +125,8 @@ internal sealed class Match
             return;
         }
         if ( (feedTime -= Step) <= 0 ) State.Feed = "";
+        for ( int i = 0; i < Field.Cells.Length; i++ )
+            State.CellWait[i] = Down( State.CellWait[i] );
 
         for ( int i = 0; i < Seats; ++i )
         {
@@ -137,7 +149,7 @@ internal sealed class Match
         for ( int i = State.Discs.Count - 1; i >= 0; --i )
         {
             var d = State.Discs[i];
-            if ( !Flight.Advance( d, State.Players, rules, Sound ) ) State.Discs.RemoveAt( i );
+            if ( !Flight.Advance( d, State.Players, rules, Sound, Field ) ) State.Discs.RemoveAt( i );
         }
         if ( rules.Objective ) Capture();
     }
@@ -167,7 +179,20 @@ internal sealed class Match
         var wish = forward * cmd.Forward + new V( -forward.Y, forward.X, 0 ) * cmd.Left;
         if ( wish.LengthSquared() > 1 ) wish = Unit( wish );
         var actions = p.Stun > 0 ? Buttons.None : cmd.Held;
-        bool ground = p.Grounded;
+        p.GateWait = Down( p.GateWait );
+        int start = Field.Ground( p );
+        bool ground = start >= 0;
+        int exit = Field.GateExit( start );
+        if ( (actions & Buttons.Use) != 0 && exit >= 0 && p.GateWait <= 0 )
+        {
+            Sound?.Invoke( Cue.Dash, p.Pos );
+            p.Pos = Field.Pads[exit];
+            p.Velocity = V.Zero;
+            p.GateWait = 2.2f;
+            p.Capture = 0;
+            start = exit;
+            Sound?.Invoke( Cue.Guard, p.Pos );
+        }
         var lateral = Flat( p.Velocity );
         float z = p.Velocity.Z;
         if ( p.Stun == 0 && p.LaunchTime == 0 )
@@ -191,30 +216,40 @@ internal sealed class Match
                 z = 335;
                 Sound?.Invoke( Cue.Jump, p.Pos );
             }
-            else
+            else if ( Field.Launch( start, p.Pos, wish ) is Lane lane )
             {
-                int tile = Floor( p.Pos );
-                var offset = p.Pos - Pad( tile );
-                foreach ( var lane in Lanes( tile ) )
-                {
-                    float along = V.Dot( offset, lane );
-                    if ( along < 93 || MathF.Abs( V.Cross( offset, lane ).Z ) > 52 || V.Dot( wish, lane ) < 0.72f ) continue;
-                    const float duration = 0.68f;
-                    lateral = lane * ((Spacing - along) / duration);
-                    z = Gravity * (duration + Step) / 2;
-                    p.LaunchTime = duration - 0.055f;
-                    Sound?.Invoke( Cue.Jump, p.Pos );
-                    break;
-                }
+                // Aim at the landing point, including the fixed-step gravity error.
+                float duration = lane.Ticks * Step;
+                var delta = Field.Pads[lane.To] - p.Pos;
+                lateral = Flat( delta ) / duration;
+                z = delta.Z / duration + Gravity * (duration + Step) / 2;
+                p.LaunchTime = duration - 0.04f;
+                Sound?.Invoke( Cue.Jump, p.Pos );
             }
         }
 
         float before = p.Pos.Z;
         p.Velocity = lateral + V.UnitZ * (z - Gravity * Step);
         p.Pos += p.Velocity * Step;
-        if ( before >= 0 && p.Pos.Z <= 0 && Floor( p.Pos ) >= 0 )
+        // Slide along the furnaces. Removing only inward speed preserves a
+        // glancing dash, and a downward collision still leaves the pilot falling.
+        foreach ( var stack in Field.Drums )
         {
-            p.Pos = Flat( p.Pos );
+            if ( p.Pos.Z >= stack.Top ) continue;
+            var offset = Flat( p.Pos - stack.Center );
+            float clearance = stack.Radius + 16;
+            if ( offset.LengthSquared() >= clearance * clearance ) continue;
+            var outward = offset.LengthSquared() < 0.001f ? V.UnitX : Unit( offset );
+            p.Pos += outward * clearance - offset;
+            var correction = outward * MathF.Min( 0, V.Dot( lateral, outward ) );
+            p.Velocity -= correction;
+            lateral -= correction;
+        }
+        // One-way landing surfaces let a falling pilot dash up from below.
+        int below = Field.Below( p.Pos );
+        if ( below >= 0 && before >= Field.Pads[below].Z && p.Pos.Z <= Field.Pads[below].Z )
+        {
+            p.Pos = Flat( p.Pos ) + V.UnitZ * Field.Pads[below].Z;
             p.Velocity = lateral;
             p.LaunchTime = 0;
         }
@@ -228,6 +263,22 @@ internal sealed class Match
             else
                 Message( p.Name + " fell" );
             return;
+        }
+
+        int tile = Field.Ground( p );
+        if ( tile >= 0 )
+        {
+            for ( int i = 0; i < Field.Cells.Length; ++i )
+            {
+                if ( Field.Cells[i] != tile || State.CellWait[i] > 0 ||
+                    Flat( p.Pos - Field.Pads[tile] ).LengthSquared() > 54 * 54 ) continue;
+                if ( p.Charge == 2 && p.DashWait <= 0 && p.GuardWait <= 0 ) continue;
+                p.Charge = 2;
+                p.DashWait = p.GuardWait = p.Recharge = 0;
+                State.CellWait[i] = 7;
+                Message( p.Name + " recharged" );
+                Sound?.Invoke( Cue.Guard, p.Pos );
+            }
         }
 
         if ( (actions & Buttons.Guard) != 0 && p.GuardWait == 0 )
@@ -244,8 +295,7 @@ internal sealed class Match
             p.Charge--;
             p.Cooldown = 0.32f;
             p.Shield = 0;
-            int tile = p.Grounded ? Floor( p.Pos ) : -1;
-            var context = new ThrowContext( seat, tile, !p.Grounded, tile >= 0 && tile == State.HotPad );
+            var context = new ThrowContext( seat, tile, tile < 0, tile >= 0 && tile == State.HotPad ) { Map = State.Map };
             var tune = new DiscTuning { Speed = rules.DiscSpeed, PushMultiplier = 1 };
             foreach ( var mod in rules.Modifiers ) mod.OnThrow( context, ref tune );
             float speed = float.IsFinite( tune.Speed ) ? Math.Clamp( tune.Speed, 400, 3500 ) : rules.DiscSpeed;
@@ -264,7 +314,7 @@ internal sealed class Match
         for ( int i = 0; i < Seats; ++i )
         {
             var r = State.Players[i];
-            if ( r.Respawn > 0 || !r.Grounded || Floor( r.Pos ) != State.HotPad ) continue;
+            if ( Field.Ground( r ) != State.HotPad ) continue;
             if ( alone >= 0 ) { alone = -1; break; }
             alone = i;
         }

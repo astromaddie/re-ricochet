@@ -18,29 +18,9 @@
           "MaxBanks": 3,
           "BotPrecision": 0.62,
           "FieldOfView": 93,
-          "EffectsVolume": 0.65
-        }
-      ],
-      "Flags": 0,
-      "Children": []
-    },
-    {
-      "__guid": "5f50897b-8c23-46cb-a925-71c5439f093a",
-      "Name": "Last light",
-      "Rotation": "-0.19134,0.46194,0.331414,0.800103",
-      "Enabled": true,
-      "Components": [
-        {
-          "__type": "Sandbox.DirectionalLight",
-          "__guid": "a586cb63-7fb7-4fe5-9b48-9108cd53f58c",
-          "LightColor": "1.3,1.12,1.04,1",
-          "SkyColor": "0.28,0.35,0.55,1",
-          "Shadows": true
-        },
-        {
-          "__type": "Sandbox.AmbientLight",
-          "__guid": "1e27caba-a263-4c99-954d-44161eabc691",
-          "Color": "0.24,0.31,0.55,1"
+          "EffectsVolume": 0.65,
+          "RotateArenas": false,
+          "StartingArena": "Switchyard"
         }
       ],
       "Flags": 0,
@@ -55,7 +35,7 @@
     "TimeScale": 1,
     "UseFixedUpdate": true,
     "Metadata": {
-      "Title": "Switchyard"
+      "Title": "Bankshift · Switchyard"
     }
   },
   "ResourceVersion": 3,

@@ -10,26 +10,27 @@ internal static class Pilot
     public static Command Think( Frame f, int index, Rules rules )
     {
         var p = f.Players[index];
-        int tile = Nearest( p.Pos );
+        var map = f.Course;
+        int tile = map.NearestPad( p.Pos );
         float time = f.Tick * Step;
-        var goal = f.HotPad >= 0 ? f.HotPad : (index * 2 + f.Tick / 260) % 9;
-        var offset = p.Pos - Pad( tile );
-        int dx = goal / 3 - tile / 3, dy = goal % 3 - tile % 3;
-        var target = Pad( tile );
-        if ( dx != 0 && (dy == 0 || index % 2 == 0) )
+        int goal = f.HotPad >= 0 ? f.HotPad : (index * 2 + f.Tick / 260) % map.Pads.Length;
+        var offset = p.Pos - map.Pads[tile];
+        var target = map.Pads[tile];
+        Buttons actions = Buttons.None;
+        if ( tile != goal )
         {
-            if ( MathF.Abs( offset.Y ) < 38 ) target += V.UnitX * Math.Sign( dx ) * 146;
-        }
-        else if ( dy != 0 )
-        {
-            if ( MathF.Abs( offset.X ) < 38 ) target += V.UnitY * Math.Sign( dy ) * 146;
+            if ( map.GateExit( tile ) == goal && p.GateWait <= 0 )
+                actions |= Buttons.Use;
+            int next = map.Next( tile, goal );
+            var dir = Unit( Flat( map.Pads[next] - target ) );
+            if ( MathF.Abs( V.Cross( offset, dir ).Z ) < 23 )
+                target += dir * (map.Radius + 8);
         }
         else
-            target += Direction( time * 80 + index * 90 ) * 55;
+            target += Direction( time * 80 + index * 90 ) * 46;
         var move = Flat( target - p.Pos );
         move = Unit( move ) * MathF.Min( 1, move.Length() / 60 );
-        Buttons actions = Buttons.None;
-        if ( p.Pos.Z < -2 && p.Pos.Z > -45 && p.DashWait <= 0 ) actions |= Buttons.Dash;
+        if ( offset.Z < -2 && offset.Z > -45 && p.DashWait <= 0 ) actions |= Buttons.Dash;
 
         float best = float.PositiveInfinity;
         Runner enemy = null;

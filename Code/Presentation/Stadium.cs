@@ -5,7 +5,7 @@ namespace Bankshift;
 // Locally constructed scenery and moving models never become network entities.
 internal sealed class Stadium : IDisposable
 {
-    readonly GameObject root = new( "Switchyard view" ) { NetworkMode = NetworkMode.Never };
+    readonly GameObject root = new( "Bankshift view" ) { NetworkMode = NetworkMode.Never };
     readonly Material ceramic = Material.Load( "materials/default/white.vmat" );
     readonly Material luminous = Material.Load( "materials/signal.vmat" );
     readonly GameObject[] pilots = new GameObject[Arena.Seats];
@@ -14,25 +14,48 @@ internal sealed class Stadium : IDisposable
     readonly Dictionary<int, ModelRenderer> trails = new();
     readonly ModelRenderer held, marker;
     readonly Model plate, ribbon;
+    readonly ModelRenderer[] cells;
+    readonly PointLight[] cellLights;
+    readonly PointLight beaconLight;
+    public ArenaId Map { get; }
     public CameraComponent Camera { get; }
     public static Vector3 World( V v ) => new( v.X, v.Y, v.Z );
 
-    public Stadium( Material deck, float fov )
+    public Stadium( Material deck, float fov, Course course )
     {
+        Map = course.Id;
         Camera = Node( "Pilot camera" ).AddComponent<CameraComponent>();
         Camera.IsMainCamera = true;
-        Camera.BackgroundColor = new Color( 0.06f, 0.08f, 0.17f );
         Camera.ZNear = 1.1f;
-        Camera.ZFar = 6000;
+        Camera.ZFar = 28000;
         Camera.FieldOfView = fov;
+        Lighting( course );
+        beaconLight = Lamp( "Beacon light", Vector3.Zero, new Color( 1.6f, 0.85f, 0.17f ), 211 );
 
-        foreach ( var part in Blueprints.Stage( 4 ).Concat( Blueprints.Skyline() ) )
+        Material frame = null;
+        if ( Map != ArenaId.Switchyard )
         {
-            bool useDeck = deck != null && part.Name == "Deck";
-            var renderer = Surface( part, useDeck ? deck : null );
-            if ( useDeck ) renderer.Tint = Color.White;
-            if ( part.Name == "Beacon" ) marker = renderer;
+            deck ??= Material.Load( $"materials/arenas/{Map.ToString().ToLowerInvariant()}.vmat" );
+            frame = Material.Load( "materials/arenas/frame.vmat" );
         }
+        cells = new ModelRenderer[course.Cells.Length];
+        cellLights = new PointLight[cells.Length];
+        foreach ( var part in Coursescapes.Stage( course, course.Beacons[0] ) )
+        {
+            var material = part.Name == "Deck" ? deck : part.Name == "Frame" ? frame : null;
+            var renderer = Surface( part, material );
+            if ( material != null ) renderer.Tint = Color.White;
+            if ( part.Name == "Beacon" ) marker = renderer;
+            for ( int i = 0; i < cells.Length; ++i )
+            {
+                if ( part.Name != $"Cell {i}" ) continue;
+                cells[i] = renderer;
+                cellLights[i] = Lamp( "Cell light", World( course.Pads[course.Cells[i]] ) +
+                    Vector3.Up * 52, new Color( 0.15f, 1.9f, 1.4f ), 155 );
+            }
+        }
+        foreach ( var part in Backdrops.Build( Map ) )
+            Surface( part ).RenderType = ModelRenderer.ShadowRenderType.Off;
         BuildPilots();
         var disc = new Part( "Disc", Color.White, true );
         disc.Ring( Vector3.Zero, 10, 3.5f, 2.75f, 24 );
@@ -49,12 +72,70 @@ internal sealed class Stadium : IDisposable
     GameObject Node( string name, GameObject parent = null ) =>
         new( parent ?? root, true, name ) { NetworkMode = NetworkMode.Never };
 
+    PointLight Lamp( string name, Vector3 location, Color color, float radius )
+    {
+        var light = Node( name ).AddComponent<PointLight>();
+        light.WorldPosition = location;
+        light.LightColor = color;
+        light.Radius = radius;
+        light.Shadows = false;
+        return light;
+    }
+
+    void Lighting( Course course )
+    {
+        var key = Node( "Key" ).AddComponent<DirectionalLight>();
+        var fill = Node( "Skylight" ).AddComponent<AmbientLight>();
+        key.Shadows = true;
+        var bloom = Camera.GameObject.AddComponent<Bloom>();
+        bloom.Threshold = 0.88f;
+        bloom.Strength = Map == ArenaId.Solstice ? 0.13f : 0.28f;
+        bloom.Scatter = 0.46f;
+        switch ( Map )
+        {
+            case ArenaId.Solstice:
+                Camera.BackgroundColor = new Color( 0.39f, 0.73f, 0.92f );
+                key.WorldRotation = Rotation.From( 35, 206, 0 );
+                key.LightColor = new Color( 1.55f, 1.33f, 0.98f );
+                fill.Color = new Color( 0.46f, 0.62f, 0.74f );
+                foreach ( int gate in course.Gates )
+                {
+                    var p = World( course.Pads[gate] );
+                    Lamp( "Portal light", p + p.Normal * 90 + Vector3.Up * 62, new Color( 1.4f, 0.26f, 2.6f ), 219 );
+                }
+                break;
+            case ArenaId.Crucible:
+                Camera.BackgroundColor = new Color( 0.24f, 0.085f, 0.093f );
+                key.WorldRotation = Rotation.From( 51, -48, 0 );
+                key.LightColor = new Color( 1.65f, 1.13f, 0.79f );
+                fill.Color = new Color( 0.35f, 0.31f, 0.41f );
+                foreach ( var drum in course.Drums )
+                {
+                    var p = World( drum.Center );
+                    Lamp( "Furnace", p + Vector3.Up * (drum.Top + 30), new Color( 3.5f, 0.63f, 0.09f ), 401 );
+                    Lamp( "Reflected heat", p * 1.65f - Vector3.Up * 68, new Color( 3.2f, 0.46f, 0.08f ), 520 );
+                }
+                break;
+            case ArenaId.Parallax:
+                Camera.BackgroundColor = new Color( 0.054f, 0.039f, 0.125f );
+                key.WorldRotation = Rotation.From( 39, 137, 0 );
+                key.LightColor = new Color( 0.89f, 1.24f, 1.84f );
+                fill.Color = new Color( 0.37f, 0.32f, 0.58f );
+                foreach ( int side in new[] { -1, 1 } )
+                    Lamp( "Orbital spill", new Vector3( 416 * side, 0, 212 ), new Color( 1.2f, 0.38f, 2.6f ), 366 );
+                break;
+            default:
+                Camera.BackgroundColor = new Color( 0.06f, 0.08f, 0.17f );
+                key.WorldRotation = Rotation.From( 60, 45, 0 );
+                key.LightColor = new Color( 1.3f, 1.12f, 1.04f );
+                fill.Color = new Color( 0.24f, 0.31f, 0.55f );
+                break;
+        }
+    }
+
     static Model Bake( Part part, Material material )
     {
-        var vertices = new VertexBuffer();
-        vertices.Init( true );
-        foreach ( var b in part.Blocks )
-            vertices.AddCube( b.Center, b.Size, b.Turn, Color32.White );
+        var vertices = part.BuildVertices();
         var mesh = new Mesh( material );
         mesh.CreateBuffers( vertices );
         return Model.Builder.AddMesh( mesh ).Create();
@@ -71,6 +152,7 @@ internal sealed class Stadium : IDisposable
     {
         var r = Place( Bake( part, material ?? (part.Unlit ? luminous : ceramic) ), part.Name );
         r.Tint = part.Tint;
+        if ( part.Unlit ) r.RenderType = ModelRenderer.ShadowRenderType.Off;
         return r;
     }
 
@@ -120,10 +202,18 @@ internal sealed class Stadium : IDisposable
     {
         float clock = f.Tick * Arena.Step + age;
         if ( f.Winner >= 0 ) age = 0;
-        marker.Enabled = f.HotPad >= 0;
+        var course = f.Course;
+        for ( int i = 0; i < cells.Length; ++i )
+        {
+            cells[i].Enabled = cellLights[i].Enabled = f.CellWait[i] <= 0;
+            cells[i].WorldPosition = Vector3.Up * (MathF.Sin( clock * 3 + i ) * 3);
+        }
+        marker.Enabled = beaconLight.Enabled = f.HotPad >= 0;
         if ( marker.Enabled )
         {
-            marker.WorldPosition = World( Arena.Pad( f.HotPad ) );
+            var target = course.Pads[f.HotPad];
+            marker.WorldPosition = World( target - course.Pads[course.Beacons[0]] );
+            beaconLight.WorldPosition = World( target ) + Vector3.Up * 97;
             marker.Tint = Palette.Gold * (1.05f + MathF.Sin( clock * 5 ) * 0.18f);
         }
         for ( int i = 0; i < Arena.Seats; ++i )
@@ -164,8 +254,8 @@ internal sealed class Stadium : IDisposable
         var self = f.Players[local];
         if ( self.Respawn > 0 || f.Winner >= 0 )
         {
-            Camera.WorldPosition = new Vector3( -680, -720, 850 );
-            Camera.WorldRotation = Rotation.LookAt( -Camera.WorldPosition );
+            Camera.WorldPosition = new Vector3( -1.36f, -1.43f, 1.83f ) * course.Rim;
+            Camera.WorldRotation = Rotation.LookAt( Vector3.Up * 60 - Camera.WorldPosition );
             held.Enabled = false;
             return;
         }

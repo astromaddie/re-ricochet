@@ -6,6 +6,7 @@ internal static class MatchHud
     static readonly Color Paper = new( 0.99f, 0.98f, 0.92f );
     static readonly Color Muted = new( 0.71f, 0.78f, 0.86f );
     static readonly Color Gold = new( 1, 0.79f, 0.29f );
+    static readonly Color Gate = new( 0.84f, 0.48f, 1 );
     static readonly Color Ready = new( 0.31f, 0.97f, 0.83f );
 
     public static void Draw( CameraComponent camera, Frame frame, int local, bool scoreboard )
@@ -30,13 +31,16 @@ internal static class MatchHud
         }
 
         Scores( p, frame, local, 24 - halfHeight );
-        Locator( p, self, frame.HotPad, 90 - halfWidth, 90 - halfHeight );
+        Locator( p, frame, self, 90 - halfWidth, 90 - halfHeight );
+        Box( p, 22 - halfWidth, 164 - halfHeight, 136, 25, Ink, 5 );
+        Label( p, frame.Map.ToString().ToUpperInvariant(), 26 - halfWidth, 177 - halfHeight, 128, 14, Paper );
         if ( frame.Countdown > 0 )
         {
-            Box( p, -304, -110, 608, 220, Ink, 12 );
-            Label( p, "BANKSHIFT", -275, -83, 550, 18, Ready );
-            Label( p, $"{MathF.Ceiling( frame.Countdown )}", -150, -31, 300, 68, Paper );
-            Help( p, 24, frame.HotPad >= 0 );
+            Box( p, -304, -135, 608, 270, Ink, 12 );
+            Label( p, $"BANKSHIFT    /    {frame.Map.ToString().ToUpperInvariant()}", -275, -101, 550, 22, Ready );
+            Label( p, frame.Course.Hint, -278, -67, 556, 18, Paper, weight: 500 );
+            Label( p, $"{MathF.Ceiling( frame.Countdown )}", -150, -10, 300, 62, Paper );
+            Help( p, 47, frame.HotPad >= 0 );
             return;
         }
 
@@ -49,6 +53,12 @@ internal static class MatchHud
 
         Crosshair( p, self );
         Actions( p, self, halfHeight - 56, Palette.Seat( local ) );
+        if ( frame.Course.GateExit( frame.Course.Ground( self ) ) >= 0 )
+        {
+            string hint = self.GateWait > 0 ? $"GATE READY IN  {self.GateWait:0.0} s" : "E    CROSS THE GATE";
+            Box( p, -108, halfHeight - 134, 216, 32, Ink, 5 );
+            Label( p, hint, -104, halfHeight - 118, 208, 16, Gate );
+        }
         if ( self.Capture > 0 )
         {
             Box( p, -103, 112, 206, 40, Ink, 6 );
@@ -75,24 +85,57 @@ internal static class MatchHud
         Label( p, frame.Feed, -212, top + 69, 424, 16, Paper, weight: 500 );
     }
 
-    // Show only the local pilot and objective. World +X is up, +Y is left.
-    static void Locator( Painter p, Runner self, int pad, float x, float y )
+    // Keep the player's facing up. Height changes pad brightness, and each
+    // bidirectional connection is drawn just once beneath the landing pads.
+    static void Locator( Painter p, Frame frame, Runner self, float x, float y )
     {
         using var scope = p.Scope();
         p.Translate( x, y );
         p.Fill = Ink;
         p.Circle( Vector2.Zero, 68 );
         p.Rotate( self.Yaw );
-        const float unit = 30 / Arena.Spacing;
-        const float side = 2 * Arena.HalfPad * unit;
-        for ( int i = 0; i < 9; i++ )
+        var course = frame.Course;
+        float unit = (frame.Map == ArenaId.Switchyard ? 48 : 63) / course.Rim;
+        float radius = course.Radius * unit;
+        Vector2 Point( System.Numerics.Vector3 pos ) => new( -pos.Y * unit, -pos.X * unit );
+        p.Stroke = new Stroke( Muted.WithAlpha( 0.4f ), 1.4f );
+        for ( int i = 0; i < course.Pads.Length; i++ )
         {
-            var center = Arena.Pad( i ) * unit;
-            Box( p, -center.Y - side / 2, -center.X - side / 2, side, side,
-                i == pad ? Gold : Muted.WithAlpha( 0.3f ), 3 );
+            foreach ( var lane in course.Exits[i] )
+                if ( i < lane.To ) p.Line( Point( course.Pads[i] ), Point( course.Pads[lane.To] ) );
+        }
+        p.Stroke = Stroke.None;
+        foreach ( var drum in course.Drums )
+        {
+            p.Fill = new Color( 1, 0.41f, 0.12f );
+            p.Ring( Point( drum.Center ), 2, drum.Radius * unit );
+        }
+        for ( int i = 0; i < course.Pads.Length; i++ )
+        {
+            var pos = course.Pads[i];
+            var center = Point( pos );
+            Color pad = frame.HotPad == i ? Gold : Muted.WithAlpha( 0.37f + pos.Z / 560 );
+            if ( frame.Map == ArenaId.Switchyard )
+                Box( p, center.x - radius, center.y - radius, 2 * radius, 2 * radius, pad, 3 );
+            else
+            {
+                p.Fill = pad;
+                p.Circle( center, radius );
+            }
+            if ( course.GateExit( i ) >= 0 )
+            {
+                p.Fill = Gate;
+                p.Ring( center, radius - 3, radius );
+            }
+        }
+        for ( int i = 0; i < course.Cells.Length; i++ )
+        {
+            if ( frame.CellWait[i] > 0 ) continue;
+            p.Fill = Ready;
+            p.Circle( Point( course.Pads[course.Cells[i]] ), 5 );
         }
         if ( self.Respawn > 0 ) return;
-        var marker = new Vector2( -self.Pos.Y * unit, -self.Pos.X * unit );
+        var marker = Point( self.Pos );
         if ( marker.Length > 57 ) marker = marker.Normal * 57;
         p.Translate( marker );
         p.Rotate( -self.Yaw );
@@ -156,7 +199,10 @@ internal static class MatchHud
     static void Standings( Painter p, Frame frame, int local )
     {
         bool finished = frame.Winner >= 0;
-        Box( p, -314, -211, 628, 422, Ink.WithAlpha( 0.97f ), 12 );
+        Box( p, -314, -245, 628, 490, Ink.WithAlpha( 0.97f ), 12 );
+        string map = frame.Map.ToString().ToUpperInvariant();
+        if ( frame.Cycle ) map += $"     /     NEXT   {Courses.Next( frame.Map ).ToString().ToUpperInvariant()}";
+        Label( p, map, -280, -211, 560, 16, Ready, TextFlag.LeftCenter );
         string title = !finished ? "BANKSHIFT" :
             frame.WinnerOwner == frame.Players[local].Owner ? "YOU WIN" : $"{frame.WinnerName} wins";
         Label( p, title, -280, -164, 384, 32, finished ? Gold : Paper, TextFlag.LeftCenter );
@@ -176,6 +222,8 @@ internal static class MatchHud
             Label( p, pilot.Score.ToString(), 165, y, 90, 24, Paper, TextFlag.RightCenter );
         }
         Help( p, 124, frame.HotPad >= 0 );
+        Label( p, "Host   TAB + 1  Solstice     2  Crucible     3  Parallax     4  Switchyard",
+            -290, 215, 580, 15, Ready );
     }
 
     static void Help( Painter p, float y, bool objective )

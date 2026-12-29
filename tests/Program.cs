@@ -3,7 +3,7 @@ using Bankshift;
 using static Bankshift.Arena;
 using V = System.Numerics.Vector3;
 
-static class SimulationChecks
+static partial class SimulationChecks
 {
     public static int Main()
     {
@@ -12,7 +12,9 @@ static class SimulationChecks
             SeatsAndDisconnects, Countdown, InputValidation, InputEdgesAndExpiry,
             MovementAndCooldowns, LaunchLanes, DiscCharges, Modifiers, WallReflections,
             SweptCollisions, GuardAndReturn, RingOutCredit, UncreditedFalls,
-            BeaconControl, RoundRestart, BotMatch, SnapshotRoundTrip, SnapshotIsolation
+            BeaconControl, RoundRestart, BotMatch, SnapshotRoundTrip, SnapshotIsolation,
+            ArenaSpawns, ArenaLaunches, RaisedPlatforms, ArenaRims, FurnaceCover, FurnacePilots,
+            SolsticeGates, ParallaxCells, ArenaSnapshots, ArenaRotation, ModifierMap, SceneCatalog
         ];
 
         var failures = 0;
@@ -105,7 +107,7 @@ static class SimulationChecks
         var game = Controlled();
         var p = game.State.Players[0];
         var raw = new Command( 5, -6, 725, -180, (Buttons)255 );
-        Check( raw.Sanitize() == new Command( 1, -1, 5, -78, Buttons.Fire | Buttons.Guard | Buttons.Jump | Buttons.Dash ) );
+        Check( raw.Sanitize() == new Command( 1, -1, 5, -78, Buttons.Fire | Buttons.Guard | Buttons.Jump | Buttons.Dash | Buttons.Use ) );
         foreach ( float bad in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity } )
         {
             Check( (raw with { Forward = bad }).Sanitize() == default );
@@ -130,7 +132,7 @@ static class SimulationChecks
         game.Advance();
         Check( p.Pos.Z > 0 && p.Charge == 2 && p.Yaw == 95 && p.Pitch == 78 );
         Tick( game, 45 );
-        Check( p.Grounded );
+        Check( game.State.Course.Ground( p ) >= 0 );
         game.Submit( p.Owner, new( 1, 0, 90, 27, Buttons.Fire ) );
         Tick( game, 30 );
         Check( p.Velocity == V.Zero && p.Charge == 1 && p.Yaw == 90 && p.Pitch == 27 );
@@ -154,11 +156,12 @@ static class SimulationChecks
 
     static void LaunchLanes()
     {
+        var yard = Courses.Get( ArenaId.Switchyard );
         int routes = 0;
         for ( int tile = 0; tile < 9; tile++ )
         {
-            Check( Floor( Pad( tile ) + V.UnitX * HalfPad ) == tile );
-            Check( Floor( Pad( tile ) + V.UnitX * (HalfPad + 1) ) == -1 );
+            Check( yard.Below( Pad( tile ) + V.UnitX * HalfPad ) == tile );
+            Check( yard.Below( Pad( tile ) + V.UnitX * (HalfPad + 1) ) == -1 );
             foreach ( var lane in Lanes( tile ) )
             {
                 var game = Controlled();
@@ -168,7 +171,7 @@ static class SimulationChecks
                 game.Advance();
                 Check( p.LaunchTime > 0 && p.Pos.Z > 0 );
                 Tick( game, 41 );
-                Check( p.Grounded && V.Distance( p.Pos, Pad( tile ) + lane * Spacing ) < 16 );
+                Check( game.State.Course.Ground( p ) >= 0 && V.Distance( p.Pos, Pad( tile ) + lane * Spacing ) < 16 );
                 ++routes;
             }
         }
@@ -180,7 +183,7 @@ static class SimulationChecks
         victim.Stun = 0.1f;
         knockback.Submit( victim.Owner, new( 1, 0, 0, 0, Buttons.Jump | Buttons.Dash ) );
         knockback.Advance();
-        Check( victim.Grounded && victim.LaunchTime == 0 );
+        Check( knockback.State.Course.Ground( victim ) >= 0 && victim.LaunchTime == 0 );
     }
 
     static void DiscCharges()
@@ -375,7 +378,12 @@ static class SimulationChecks
 
     static void BotMatch()
     {
-        var game = new Match( new Rules { Target = 3 } );
+        foreach ( var id in Enum.GetValues<ArenaId>() ) RunBots( id );
+    }
+
+    static void RunBots( ArenaId id )
+    {
+        var game = new Match( new Rules { Target = 3, FirstMap = id } );
         var heard = new HashSet<Cue>();
         game.Sound = ( cue, position ) =>
         {
@@ -396,7 +404,8 @@ static class SimulationChecks
             foreach ( var d in f.Discs )
                 Check( d.Owner is >= 0 and < Seats && float.IsFinite( d.Pos.LengthSquared() ) && d.Lifetime > 0 );
         }
-        Check( won && heard.IsSupersetOf( [Cue.Jump, Cue.Throw, Cue.Impact, Cue.Drop, Cue.Point] ) );
+        Check( won && heard.IsSupersetOf( [Cue.Jump, Cue.Throw, Cue.Impact, Cue.Drop, Cue.Point] ),
+            $"{id} bot match, won={won}, events={string.Join( ", ", heard )}" );
     }
 
     static void SnapshotRoundTrip()

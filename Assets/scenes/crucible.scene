@@ -1,0 +1,44 @@
+{
+  "__guid": "5c822157-197c-4d04-8bff-670494d307f1",
+  "GameObjects": [
+    {
+      "__guid": "73542f32-4091-4a3a-85eb-99f61db92a8f",
+      "Name": "Crucible",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "Components": [
+        {
+          "__type": "Bankshift.Switchyard",
+          "__guid": "783c29ac-0014-4c08-9af5-4f3713746204",
+          "HostLobby": false,
+          "TargetScore": 12,
+          "EnableBeacon": true,
+          "DiscSpeed": 1160,
+          "Knockback": 585,
+          "MaxBanks": 3,
+          "BotPrecision": 0.62,
+          "FieldOfView": 93,
+          "EffectsVolume": 0.65,
+          "RotateArenas": false,
+          "StartingArena": "Crucible"
+        }
+      ],
+      "Flags": 0,
+      "Children": []
+    }
+  ],
+  "SceneProperties": {
+    "FixedUpdateFrequency": 60,
+    "MaxFixedUpdates": 5,
+    "NetworkFrequency": 60,
+    "NetworkInterpolation": true,
+    "TimeScale": 1,
+    "UseFixedUpdate": true,
+    "Metadata": {
+      "Title": "Bankshift · Crucible"
+    }
+  },
+  "ResourceVersion": 3,
+  "__references": [],
+  "__version": 3
+}

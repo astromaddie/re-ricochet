@@ -11,7 +11,7 @@
     "MinPlayers": 1,
     "TickRate": 60,
     "GameNetworkType": "Multiplayer",
-    "StartupScene": "scenes/switchyard.scene"
+    "StartupScene": "scenes/circuit.scene"
   },
-  "Resources": "materials/signal.vmat"
+  "Resources": "materials/signal.vmat\nmaterials/arenas/solstice.vmat\nmaterials/arenas/crucible.vmat\nmaterials/arenas/parallax.vmat\nmaterials/arenas/frame.vmat\nscenes/switchyard.scene\nscenes/solstice.scene\nscenes/crucible.scene\nscenes/parallax.scene\nscenes/circuit.scene"
 }

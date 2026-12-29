@@ -1,0 +1,44 @@
+{
+  "__guid": "027fea1e-1f3a-46f4-b831-45bc1ce7e0bb",
+  "GameObjects": [
+    {
+      "__guid": "9acfa8a7-62c1-4e9d-95b3-3e2d9a7b31f2",
+      "Name": "Parallax",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "Components": [
+        {
+          "__type": "Bankshift.Switchyard",
+          "__guid": "f3302528-e537-403f-ad26-68769ab42350",
+          "HostLobby": false,
+          "TargetScore": 12,
+          "EnableBeacon": true,
+          "DiscSpeed": 1160,
+          "Knockback": 585,
+          "MaxBanks": 3,
+          "BotPrecision": 0.62,
+          "FieldOfView": 93,
+          "EffectsVolume": 0.65,
+          "RotateArenas": false,
+          "StartingArena": "Parallax"
+        }
+      ],
+      "Flags": 0,
+      "Children": []
+    }
+  ],
+  "SceneProperties": {
+    "FixedUpdateFrequency": 60,
+    "MaxFixedUpdates": 5,
+    "NetworkFrequency": 60,
+    "NetworkInterpolation": true,
+    "TimeScale": 1,
+    "UseFixedUpdate": true,
+    "Metadata": {
+      "Title": "Bankshift · Parallax"
+    }
+  },
+  "ResourceVersion": 3,
+  "__references": [],
+  "__version": 3
+}

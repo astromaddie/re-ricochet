@@ -1,21 +1,25 @@
 # Bankshift
 
-A first-person disc sport for [s&box](https://sbox.game/), built on Source 2. Four pilots fight over a moving beacon. Knock a rival into the void for one point, or bounce the disc off an orange wall first for two. Hold the gold pad alone for three seconds to earn a point. First to 12 wins.
+A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilots fight over a moving beacon. Knock a rival into the void for one point, or bounce your disc off a surface first for two. Hold the gold pad alone for three seconds to earn a point. First to 12 wins.
 
-![Offline render of Switchyard with nine landing pads, blue launch arrows and a gold scoring pad](docs/switchyard.png)
+![An orbital telescope and the crossing decks of Parallax seen from an upper platform](docs/parallax-pilot.png)
 
-*Blender overview made from the same geometry and colors the game builds at runtime. Lighting differs from s&box.*
+*Offline Blender view from the game's eye height, using the arena meshes and texture maps. The lighting is an approximation. Players and HUD appear during play.*
 
-This is an original project with its own arena, rules, characters and effects. It includes a [review of the GoldSrc source](docs/migration.md), a [texture inventory for the archived builds](docs/migration.md#archive-findings), a WAD importer and a BSP inspection tool. No Valve game code, Steam assets or original maps are included. The game does not need a GoldSrc installation.
+## Play the Circuit
 
-## Run in the editor
+1. Extract the project and open **bankshift.sbproj** in the [s&box editor](https://sbox.game/learn/getting-started). Open **Assets/scenes/circuit.scene** and press **Play**.
+2. Start on Solstice with three bots. Run along a cyan arrow to launch toward another platform. At forks, aim your movement along the lane you want. A white bar marks a climb. Find the gold beacon on the radar.
+3. Play through the rotation below, or hold **Tab** and press a number as host to switch immediately. Changing arenas starts a fresh round and keeps the players. Select a dedicated scene in **Assets/scenes/** to practice one map on repeat.
 
-1. Install the [s&box editor](https://sbox.game/learn/getting-started). Extract the project, keeping its folders together.
-2. In the project manager, open **bankshift.sbproj**. Open **Assets/scenes/switchyard.scene** and press **Play**. Scenery and the camera are created when play starts. An empty edit view is expected.
-3. After the countdown, turn toward a cyan arrow and run straight along it. It launches you across the gap. The corners have no launch assist. Watch the small map for the gold pad.
-4. For private play with others, stop, select **Switchyard**, enable **Host Lobby** and play again. Use the s&box invite controls. Verify the editor's lobby privacy setting before hosting, since the editor can override the requested privacy. Use the same project revision on all clients.
+| Shortcut | Arena | How to play it |
+| --- | --- | --- |
+| Tab + 1 | [Solstice](docs/arenas.md#solstice) | Fight across seven level decks. Press E on either violet gate pad to flank through the opposite gate. |
+| Tab + 2 | [Crucible](docs/arenas.md#crucible) | Reach the upper pair of hexagons. Use striped furnace stacks for cover and bank shots. |
+| Tab + 3 | [Parallax](docs/arenas.md#parallax) | Cross above or below a rival. Collect a mint cell to refill throws and reset dash and parry. |
+| Tab + 4 | [Switchyard](docs/switchyard.png) | Practice on the original Bankshift grid, available separately from the three-map rotation. |
 
-The default scene runs locally with three bots. Joining players replace bots. A departing player's seat resets to a bot, and a hosted session ends when its host leaves. Clients use s&box networking and cannot join GoldSrc servers.
+[See overhead and deck-level views, route details and design references](docs/arenas.md). All arena art, geometry and gameplay code are original to Bankshift. No GoldSrc installation is needed.
 
 | Default control | Action |
 | --- | --- |
@@ -24,30 +28,34 @@ The default scene runs locally with three bots. Joining players replace bots. A 
 | Right mouse | Parry a front-facing disc for 0.22 seconds and redirect it along your aim |
 | Space | Jump |
 | Shift | Dash, including in midair |
-| Tab | Show standings and controls |
+| E | Use a Solstice gate while grounded on its pad |
+| Tab | View standings, controls and the next arena |
+
+For private play, stop the game, select the object named after the scene and enable **Host Lobby** on its **Bankshift Arena** component. Start play and use the s&box invite controls. Check the editor's lobby privacy setting, which can override the requested privacy. Use the same revision on every client. Joining players replace bots. A departing player's seat resets to a bot, and the lobby ends when the host leaves.
 
 ## Mod the game
 
-Select the **Switchyard** object and edit the component before pressing Play. Tune the score limit, disc speed, knockback, maximum bounces, bot precision, field of view and effects volume. Disable **Enable Beacon** to score only on ring-outs. Set **Deck Material** to replace the top plates with a VMAT. Changes to gameplay settings take effect on the host at scene startup.
+With editor gizmos visible, select the arena controller to see pad indices, spawn positions and launch arcs. Change **Starting Arena** to preview another course. The full scene, lighting and camera are built at play time. Disable **Rotate Arenas** to repeat the current course. The component also controls the score limit, disc speed, knockback, maximum bounces, bot precision, field of view and effects volume. Disable **Enable Beacon** to score only on ring-outs. Assign **Deck Material** to override the arena's floor VMAT.
 
-Try adding the **Vault Boost** component to the same object. Set **Speed Scale** to 1.5, then compare standing and airborne throws. Removing the component restores the default rules. [VaultBoost.cs](Code/VaultBoost.cs) is a complete example of a mod.
-
-For another mod, implement [IDiscModifier](Code/Simulation/IDiscModifier.cs) in a component in `Code/`. The host finds enabled components on Switchyard at startup and calls them in order on each throw. The context provides the thrower's seat, current pad, airborne state and whether they are standing on the beacon. In flight, `Pad` is −1. Set `Speed` in world units per second and scale `PushMultiplier`. The host clamps the results, and the projectile keeps its tuning through a parry.
+For an example mod, add [Vault Boost](Code/VaultBoost.cs) to the same object and set **Speed Scale** to 1.5. Compare ground and aerial throws. To create another mod, implement [IDiscModifier](Code/Simulation/IDiscModifier.cs) in a component in `Code/`. The host calls enabled modifiers in order when a pilot throws. The context includes the arena ID, seat, pad index (−1 in flight), airborne status and beacon occupancy. Set `Speed` in world units per second and scale `PushMultiplier`. The host clamps the results. A parried disc keeps the tuning.
 
 | Change | Start here |
 | --- | --- |
-| Platform layout, launch directions, world scale | [Arena.cs](Code/Simulation/Arena.cs) and [Blueprints.cs](Code/Presentation/Blueprints.cs) |
+| Pads, launch connections, rim, spawns and beacon sequence | [Courses.cs](Code/Simulation/Courses.cs) |
+| Geometry, gates, pickups, furnace stacks and rails | [Coursescapes.cs](Code/Presentation/Coursescapes.cs) |
+| Scenery and lighting | [Backdrops.cs](Code/Presentation/Backdrops.cs) and [Stadium.cs](Code/Presentation/Stadium.cs) |
+| Deck and frame textures | [Material generator and VMAT guide](tools/materials/README.md) |
 | Movement, abilities, scoring and round progression | [Match.cs](Code/Simulation/Match.cs) |
 | Swept collisions, reflections and parries | [Flight.cs](Code/Simulation/Flight.cs) |
 | Bot navigation and aim | [Pilot.cs](Code/Simulation/Pilot.cs) |
 | Networking, input and snapshots | [Switchyard.cs](Code/Switchyard.cs) and [FrameWire.cs](Code/Simulation/FrameWire.cs) |
-| Models, HUD and sound effects | [Presentation](Code/Presentation/) |
+| HUD and editor preview | [MatchHud.cs](Code/Presentation/MatchHud.cs) and [CoursePreview.cs](Code/Presentation/CoursePreview.cs) |
 
-The arena uses custom collision math on a three-by-three grid. Adding a visible mesh does not automatically give it gameplay collision. Update the simulation and bot routing when changing topology. Keep the scene and simulation at 60 Hz together.
+The host simulates the course definitions at 60 Hz. Extra scenery has no gameplay collision by itself. The [arena guide](docs/arenas.md#editing-a-course) explains how to change a layout and rerun traversal checks.
 
 ## Local asset tools
 
-Use Python 3.9 or later. The first two commands print JSON inventories. The third creates a new folder of PNGs, VMATs and a manifest under `Assets/materials/imported_wad/`.
+Read the [GoldSrc source review and archive findings](docs/migration.md) for background. Use Python 3.9 or later. The first two commands print JSON inventories. The third creates a folder of PNGs, VMATs and a manifest under `Assets/materials/imported_wad/`.
 
 ```sh
 python3 tools/bsp/bsp30.py "/path/to/map.bsp"
@@ -59,12 +67,13 @@ See the [BSP audit](tools/bsp/README.md) and [WAD3 importer](tools/wad/README.md
 
 ## Test
 
-The simulation tests run independently with the .NET 10 SDK, without Steam or an engine install. The Python tests use synthetic archives.
+The simulation and scene checks use the .NET 10 SDK. Archive tests use synthetic inputs. Install NumPy and Pillow for the material tests.
 
 ```sh
 dotnet run --project tests/Simulation.csproj -c Release
 python3 -B -m unittest discover -s tools/wad -v
 python3 -B -m unittest discover -s tools/bsp -v
+python3 -B -m unittest discover -s tools/materials -v
 ```
 
 The project passed managed compilation and headless simulation checks. Native gameplay, graphics, audio and network sessions still need an editor playtest. See the [verification notes](docs/migration.md#verification).

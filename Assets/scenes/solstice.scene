@@ -1,0 +1,44 @@
+{
+  "__guid": "008fdc9a-ccd1-4abc-b65a-f8ae9c5ee361",
+  "GameObjects": [
+    {
+      "__guid": "72e66e7f-5bd4-4cc8-a9b4-b91e13609d83",
+      "Name": "Solstice",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "Components": [
+        {
+          "__type": "Bankshift.Switchyard",
+          "__guid": "ac5d372e-9868-4bf8-b0cc-cac5e09395d0",
+          "HostLobby": false,
+          "TargetScore": 12,
+          "EnableBeacon": true,
+          "DiscSpeed": 1160,
+          "Knockback": 585,
+          "MaxBanks": 3,
+          "BotPrecision": 0.62,
+          "FieldOfView": 93,
+          "EffectsVolume": 0.65,
+          "RotateArenas": false,
+          "StartingArena": "Solstice"
+        }
+      ],
+      "Flags": 0,
+      "Children": []
+    }
+  ],
+  "SceneProperties": {
+    "FixedUpdateFrequency": 60,
+    "MaxFixedUpdates": 5,
+    "NetworkFrequency": 60,
+    "NetworkInterpolation": true,
+    "TimeScale": 1,
+    "UseFixedUpdate": true,
+    "Metadata": {
+      "Title": "Bankshift · Solstice"
+    }
+  },
+  "ResourceVersion": 3,
+  "__references": [],
+  "__version": 3
+}

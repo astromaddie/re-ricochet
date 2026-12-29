@@ -2,9 +2,11 @@ using Sandbox.Network;
 
 namespace Bankshift;
 
-[Title( "Switchyard" )]
+[Title( "Bankshift Arena" )]
 public sealed class Switchyard : Component, Component.INetworkListener
 {
+    [Property] public ArenaId StartingArena { get; set; } = ArenaId.Solstice;
+    [Property] public bool RotateArenas { get; set; } = true;
     [Property] public bool HostLobby { get; set; } = false;
     [Property, Range( 1, 100 )] public int TargetScore { get; set; } = 12;
     [Property] public bool EnableBeacon { get; set; } = true;
@@ -25,6 +27,11 @@ public sealed class Switchyard : Component, Component.INetworkListener
     bool firePressed;
     readonly Dictionary<Guid, int> sequences = new();
 
+    protected override void DrawGizmos()
+    {
+        if ( Scene.IsEditor ) CoursePreview.Draw( Courses.Get( StartingArena ), EnableBeacon );
+    }
+
     protected override void OnStart()
     {
         if ( HostLobby && !Networking.IsActive && !Networking.IsConnecting )
@@ -36,6 +43,8 @@ public sealed class Switchyard : Component, Component.INetworkListener
         if ( Networking.IsHost )
         {
             host = new Match( new Rules {
+                FirstMap = StartingArena,
+                Cycle = RotateArenas,
                 Modifiers = GetComponents<IDiscModifier>().ToArray(),
                 Target = Math.Clamp( TargetScore, 1, 100 ),
                 Objective = EnableBeacon,
@@ -48,7 +57,6 @@ public sealed class Switchyard : Component, Component.INetworkListener
             if ( !Application.IsHeadless ) OnActive( Connection.Local );
             foreach ( var c in Connection.All ) OnActive( c );
         }
-        if ( !Application.IsHeadless ) view = new Stadium( DeckMaterial, FieldOfView );
     }
 
     public void OnActive( Connection channel )
@@ -120,7 +128,22 @@ public sealed class Switchyard : Component, Component.INetworkListener
     protected override void OnUpdate()
     {
         var f = host?.State ?? remote;
-        if ( f == null || view == null ) return;
+        if ( f == null || Application.IsHeadless ) return;
+        bool scores = Input.Down( "Score" );
+        if ( host != null && scores )
+        {
+            var selected = Input.Pressed( "Slot1" ) ? ArenaId.Solstice :
+                Input.Pressed( "Slot2" ) ? ArenaId.Crucible :
+                Input.Pressed( "Slot3" ) ? ArenaId.Parallax :
+                Input.Pressed( "Slot4" ) ? ArenaId.Switchyard : f.Map;
+            if ( selected != f.Map ) host.ChangeMap( selected );
+        }
+        // Late joiners wait for the host's map choice before building any meshes.
+        if ( view == null || view.Map != f.Map )
+        {
+            view?.Dispose();
+            view = new Stadium( DeckMaterial, FieldOfView, f.Course );
+        }
         int seat = Array.FindIndex( f.Players, p => p.Owner == Connection.Local.Id );
         if ( seat < 0 ) return;
         var p = f.Players[seat];
@@ -141,10 +164,11 @@ public sealed class Switchyard : Component, Component.INetworkListener
         if ( Input.Pressed( "Attack2" ) ) held |= Buttons.Guard;
         if ( Input.Pressed( "Jump" ) ) held |= Buttons.Jump;
         if ( Input.Pressed( "Run" ) ) held |= Buttons.Dash;
+        if ( Input.Pressed( "Use" ) ) held |= Buttons.Use;
         var move = Input.AnalogMove;
         pending = new( move.x, move.y, yaw, pitch, held );
         view.Draw( f, seat, yaw, pitch, host == null ? MathF.Min( age, 0.05f ) : 0 );
-        MatchHud.Draw( view.Camera, f, seat, Input.Down( "Score" ) );
+        MatchHud.Draw( view.Camera, f, seat, scores );
         age += Time.Delta;
     }
 

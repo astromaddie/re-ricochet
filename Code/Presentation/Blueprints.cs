@@ -2,6 +2,9 @@ namespace Bankshift;
 
 internal readonly record struct Block( Vector3 Center, Vector3 Size, Rotation Turn );
 
+internal readonly record struct Facet( Vector3 A, Vector3 B, Vector3 C, Vector3 D,
+    Vector2 UvA, Vector2 UvB, Vector2 UvC, Vector2 UvD );
+
 // One material and one draw surface per part. Adjacent plates are deliberately
 // separated to keep the launches, void and scoring objective legible in motion.
 internal sealed class Part( string name, Color tint, bool unlit = false )
@@ -11,18 +14,70 @@ internal sealed class Part( string name, Color tint, bool unlit = false )
     public readonly bool Unlit = unlit;
     public readonly List<Block> Blocks = new();
 
-    public void Box( Vector3 center, Vector3 size, float yaw = 0 ) =>
-        Blocks.Add( new( center, size, Rotation.FromYaw( yaw ) ) );
+    public readonly List<Facet> Faces = new();
 
-    public void Ring( Vector3 center, float radius, float width, float height, int sides = 32, float fill = 1 )
+    public void Beam( Vector3 from, Vector3 to, float width, float height )
+    {
+        var d = to - from;
+        Blocks.Add( new( (from + to) * 0.5f, new Vector3( d.Length, width, height ), Rotation.LookAt( d ) ) );
+    }
+
+    public void Ring3D( Vector3 center, float radius, float width, float height, Rotation rotation, int sides = 48, float fill = 1 )
     {
         float length = MathF.Tan( MathF.PI / sides ) * radius * 2 * fill;
         for ( int i = 0; i < sides; ++i )
         {
-            float yaw = 360f * i / sides;
-            Box( center + Rotation.FromYaw( yaw ).Forward * radius, new( width, length, height ), yaw );
+            var turn = rotation * Rotation.FromYaw( 360f * i / sides );
+            Blocks.Add( new( center + turn.Forward * radius, new( width, length, height ), turn ) );
         }
     }
+
+    // Radius is the distance to a flat side, as in Course.Below. Continuous UVs
+    // across the top let one seamless PBR tile span a polygon of any shape.
+    public void Prism( Vector3 top, float radius, float depth, int sides, float angle = 0 )
+    {
+        float outer = radius / MathF.Cos( MathF.PI / sides );
+        var down = Vector3.Down * depth;
+        Vector2 Uv( Vector3 d ) => new( 0.5f + d.x / (2 * outer), 0.5f + d.y / (2 * outer) );
+        Vector3 Corner( int i ) => Rotation.FromYaw( angle + (i - 0.5f) * 360f / sides ).Forward * outer;
+        var half = Uv( Vector3.Zero );
+        for ( int i = 0; i < sides; ++i )
+        {
+            var a = Corner( i );
+            var b = Corner( (i + 1) % sides );
+            Faces.Add( new( top, top + a, top + b, top, half, Uv( a ), Uv( b ), half ) );
+            Faces.Add( new( top + down, top + down + b, top + down + a, top + down, half, Uv( b ), Uv( a ), half ) );
+            Faces.Add( new( top + a, top + a + down, top + b + down, top + b,
+                new( 0, 0 ), new( 0, 1 ), new( 1, 1 ), new( 1, 0 ) ) );
+        }
+    }
+
+    public VertexBuffer BuildVertices()
+    {
+        if ( Blocks.Count * 24 + Faces.Count * 4 > 65535 )
+            throw new InvalidOperationException( $"Split oversized mesh {Name}" );
+        var buffer = new VertexBuffer();
+        buffer.Init( true );
+        foreach ( var b in Blocks ) buffer.AddCube( b.Center, b.Size, b.Turn, Color32.White );
+        foreach ( var f in Faces )
+        {
+            var normal = Vector3.Cross( f.B - f.A, f.C - f.A ).Normal;
+            var tangent = f.A == f.D ? Vector3.Forward : (f.D - f.A).Normal;
+            Vertex Point( Vector3 v, Vector2 uv ) => new( v, normal, tangent, new Vector4( uv.x, uv.y, 0, 0 ) );
+            var a = Point( f.A, f.UvA );
+            var b = Point( f.B, f.UvB );
+            var c = Point( f.C, f.UvC );
+            if ( f.A == f.D ) buffer.AddTriangle( a, b, c );
+            else buffer.AddQuad( a, b, c, Point( f.D, f.UvD ) );
+        }
+        return buffer;
+    }
+
+    public void Box( Vector3 center, Vector3 size, float yaw = 0 ) =>
+        Blocks.Add( new( center, size, Rotation.FromYaw( yaw ) ) );
+
+    public void Ring( Vector3 center, float radius, float width, float height, int sides = 32, float fill = 1 ) =>
+        Ring3D( center, radius, width, height, Rotation.Identity, sides, fill );
 }
 
 internal static class Blueprints
