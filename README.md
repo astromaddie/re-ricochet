@@ -2,14 +2,14 @@
 
 A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilots fight over a moving beacon. Knock a rival into the void for one point, or bounce your disc off a surface first for two. Hold the gold pad alone for three seconds to earn a point. First to 12 wins.
 
-![An orbital telescope and the crossing decks of Parallax seen from an upper platform](docs/parallax-pilot.png)
+![Parallax from the first launch, with the HUD, the held disc, pilots and the beacon visible](docs/native/parallax.png)
 
-*Offline Blender view from the game's eye height, using the arena meshes and texture maps. The lighting is an approximation. Players and HUD appear during play.*
+*Captured in s&box during a scripted playtest. [See all three arenas and the test results](docs/playtest.md).*
 
 ## Play the Circuit
 
 1. Extract the project and open **bankshift.sbproj** in the [s&box editor](https://sbox.game/learn/getting-started). Open **Assets/scenes/circuit.scene** and press **Play**.
-2. Start on Solstice with three bots. Run along a cyan arrow to launch toward another platform. At forks, aim your movement along the lane you want. A white bar marks a climb. Find the gold beacon on the radar.
+2. Start on Solstice with three bots. Hold **W** for the first crossing. Run along a cyan arrow to launch toward another platform. At forks, aim your movement along the lane you want. A white bar marks a climb. Find the gold beacon on the radar.
 3. Play through the rotation below, or hold **Tab** and press a number as host to switch immediately. Changing arenas starts a fresh round and keeps the players. Select a dedicated scene in **Assets/scenes/** to practice one map on repeat.
 
 | Shortcut | Arena | How to play it |
@@ -51,7 +51,7 @@ For an example mod, add [Vault Boost](Code/VaultBoost.cs) to the same object and
 | Networking, input and snapshots | [Switchyard.cs](Code/Switchyard.cs) and [FrameWire.cs](Code/Simulation/FrameWire.cs) |
 | HUD and editor preview | [MatchHud.cs](Code/Presentation/MatchHud.cs) and [CoursePreview.cs](Code/Presentation/CoursePreview.cs) |
 
-The host simulates the course definitions at 60 Hz. Extra scenery has no gameplay collision by itself. The [arena guide](docs/arenas.md#editing-a-course) explains how to change a layout and rerun traversal checks.
+The host runs at 60 Hz. Keep [Physics.config](ProjectSettings/Physics.config), the project tick rate and `Arena.Step` in sync. Extra scenery has no gameplay collision by itself. The [arena guide](docs/arenas.md#editing-a-course) explains how to change a layout and rerun traversal checks.
 
 ## Local asset tools
 
@@ -76,4 +76,4 @@ python3 -B -m unittest discover -s tools/bsp -v
 python3 -B -m unittest discover -s tools/materials -v
 ```
 
-The project passed managed compilation and headless simulation checks. Native gameplay, graphics, audio and network sessions still need an editor playtest. See the [verification notes](docs/migration.md#verification).
+All three arenas completed first-to-12 rounds in the [native s&box playtest](docs/playtest.md). The graphics host used scripted inputs and software Vulkan. Live multiplayer, audio playback, hardware performance and human play feel still need a separate check. See the [verification notes](docs/migration.md#verification).

@@ -63,6 +63,13 @@ internal sealed class Stadium : IDisposable
         disc.Box( Vector3.Forward * 8, new( 6, 3, 3 ) );
         plate = Bake( disc, luminous );
         held = Place( plate, "Throw", castShadows: false );
+        // A contrasting grip and separated rim lights keep the held disc
+        // legible against both the sunlit decks and the dark sky.
+        var rim = new Part( "Grip", Palette.Ink );
+        rim.Ring( Vector3.Zero, 9.8f, 3.2f, 3.1f, 24, 0.79f );
+        rim.Ring( Vector3.Zero, 7.65f, 1.3f, 2.3f, 24 );
+        rim.Ring( Vector3.Zero, 11.6f, 0.64f, 1.35f, 24 );
+        Place( Bake( rim, ceramic ), "Grip", held.GameObject, castShadows: false ).Tint = rim.Tint;
         var line = new Part( "Wake", Color.White, true );
         for ( int i = 0; i < 5; ++i )
             line.Box( Vector3.Backward * (12 + i * 10), new( 8, 9 - i * 1.6f, 1.2f ) );
@@ -109,12 +116,12 @@ internal sealed class Stadium : IDisposable
             case ArenaId.Solstice:
                 Camera.BackgroundColor = new Color( 0.39f, 0.73f, 0.92f );
                 key.WorldRotation = Rotation.From( 35, 206, 0 );
-                key.LightColor = new Color( 1.55f, 1.33f, 0.98f );
+                key.LightColor = new Color( 1.10f, 1.00f, 0.85f );
                 fill.Color = new Color( 0.46f, 0.62f, 0.74f );
                 foreach ( int gate in course.Gates )
                 {
                     var p = World( course.Pads[gate] );
-                    Lamp( "Portal light", p + p.Normal * 90 + Vector3.Up * 62, new Color( 1.4f, 0.26f, 2.6f ), 219 );
+                    Lamp( "Portal light", p + p.Normal * 90 + Vector3.Up * 62, new Color( 0.78f, 0.20f, 1.48f ), 205 );
                 }
                 break;
             case ArenaId.Crucible:
@@ -237,7 +244,9 @@ internal sealed class Stadium : IDisposable
             // Model tint is normalized above 1, so drive the HDR pulse via the light.
             float pulse = MathF.Sin( clock * 5 );
             marker.Tint = (Palette.Gold * (0.91f + 0.09f * pulse)).WithAlpha( 1 );
-            beaconLight.Intensity = 1 + 0.18f * pulse;
+            // Leave headroom for the sunlit porcelain and the raised orbital decks.
+            float strength = Map == ArenaId.Solstice ? 0.26f : Map == ArenaId.Parallax ? 0.55f : 1;
+            beaconLight.Intensity = strength * (1 + 0.18f * pulse);
         }
         for ( int i = 0; i < Arena.Seats; ++i )
         {
@@ -259,6 +268,8 @@ internal sealed class Stadium : IDisposable
             discs.Remove( id );
             trails.Remove( id );
         }
+        var self = f.Players[local];
+        var eye = PilotPosition( self ) + Vector3.Up * Arena.Eye;
         foreach ( var d in f.Discs )
         {
             if ( !discs.TryGetValue( d.Id, out var model ) )
@@ -269,28 +280,32 @@ internal sealed class Stadium : IDisposable
             var trail = trails[d.Id];
             model.WorldPosition = trail.WorldPosition = World( Flight.DisplayPosition( d, course, age ) );
             trail.WorldRotation = Rotation.LookAt( World( d.Velocity ) );
+            // A throw starts at the eye. Its 56-unit wake would initially
+            // run through the camera and obscure the reticle.
+            var distance = (model.WorldPosition - eye).Length;
+            model.Enabled = d.Owner != local || d.Banks > 0 || distance > 50;
+            trail.Enabled = distance > 92;
             model.WorldRotation = trail.WorldRotation * Rotation.FromYaw( clock * 600 );
             model.Tint = d.Banks > 0 ? Palette.Gold : Palette.Ivory;
             trail.Tint = Palette.Seat( d.Owner );
         }
 
-        var self = f.Players[local];
         if ( self.Respawn > 0 || f.Winner >= 0 )
         {
             Camera.WorldPosition = new Vector3( -1.36f, -1.43f, 1.83f ) * course.Rim;
             Camera.WorldRotation = Rotation.LookAt( Vector3.Up * 60 - Camera.WorldPosition );
-            held.Enabled = false;
+            held.GameObject.Enabled = false;
             return;
         }
 
-        Camera.WorldPosition = PilotPosition( self ) + Vector3.Up * Arena.Eye;
+        Camera.WorldPosition = eye;
         var look = Rotation.From( pitch, yaw, 0 );
         Camera.WorldRotation = look;
-        held.Enabled = self.Charge > 0;
+        held.GameObject.Enabled = self.Charge > 0;
         held.Tint = self.Guard > 0 ? Palette.Gold : Palette.Seat( local );
         held.WorldPosition = Camera.WorldPosition + look * new Vector3( 23, -13, -8 + MathF.Sin( clock * 4 ) * 0.3f - 12 * self.Cooldown );
-        held.WorldRotation = look * Rotation.FromRoll( self.Guard > 0 ? 65 : 12 ) * Rotation.FromYaw( clock * 175 );
-        held.WorldScale = Vector3.One * 0.47f;
+        held.WorldRotation = look * Rotation.From( self.Guard > 0 ? -48 : -21, 0, self.Guard > 0 ? -26 : -12 ) * Rotation.FromYaw( clock * 100 );
+        held.WorldScale = Vector3.One * 0.40f;
     }
 
     public void Dispose()

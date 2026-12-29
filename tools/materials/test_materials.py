@@ -9,6 +9,24 @@ import generate as g
 
 
 class SurfaceTests(unittest.TestCase):
+    def test_signal_texture_constants(self):
+        # The native compiler interprets integer texture literals as bytes.
+        # White must be written as 1.0, since 1 produces a nearly black disc.
+        text = (g.DESTINATION.parent / "signal.vmat").read_text(encoding="utf-8")
+        self.assertRegex(text, r'"F_UNLIT"\s+"1"')
+        constants = dict(re.findall(r'"(Texture\w+)"\s+"\[([^\]]+)\]"', text))
+        for key, rgb in {
+            "TextureColor": (1, 1, 1),
+            "TextureNormal": (0.5, 0.5, 1),
+            "TextureRoughness": (1, 1, 1),
+            "TextureAmbientOcclusion": (1, 1, 1),
+        }.items():
+            with self.subTest(key=key):
+                channels = constants[key].split()
+                self.assertEqual(len(channels), 4)
+                self.assertTrue(all("." in value for value in channels))
+                np.testing.assert_allclose(list(map(float, channels[:3])), rgb, atol=0.002)
+
     def test_material_bindings(self):
         self.assertEqual(set(g.STYLES), {"solstice", "crucible", "parallax", "frame"})
         expected = {

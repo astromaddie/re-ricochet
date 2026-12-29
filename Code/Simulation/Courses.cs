@@ -93,6 +93,17 @@ internal sealed class Course
 
     public int Next( int from, int goal ) => next[from,goal];
 
+    public float SpawnYaw( int seat )
+    {
+        int pad = Spawns[seat];
+        var inward = -Pads[pad];
+        if ( Id == ArenaId.Switchyard ) return Heading( inward );
+
+        // The arena center can lie between launchers. Face the closest heading
+        // with a marked route so forward movement takes the first crossing.
+        return Heading( Exits[pad].MaxBy( lane => V.Dot( lane.Axis, inward ) ).Axis );
+    }
+
     // At a fork, the edges of two painted lanes may overlap. Choose by intended
     // direction before testing the launch line, regardless of link order.
     public Lane? Launch( int from, V position, V wish )

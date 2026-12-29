@@ -1,0 +1,46 @@
+# Bankshift in s&box
+
+[Project](../README.md) · [Arena guide](arenas.md) · [Build checks](migration.md#verification) · [Native check results](native/results.txt)
+
+The Linux [s&box graphics test host](https://github.com/Facepunch/sbox-public/blob/6028e3948a7818c1318275d4bb93685871d64336/engine/Sandbox.AppSystem/TestAppSystem.cs) ran the compiled game with the Source 2 runtime and Borealis.Vulkan on Mesa llvmpipe. The three images below are 1280 × 720 camera captures with the in-game HUD.
+
+**89 native checks passed.** A scripted local pilot played against the three bots through a complete Circuit. Each round ended at the default 12-point target and the Circuit returned to Solstice. The final scores below follow the HUD order.
+
+| Arena | Local | Rook | Mica | Echo | First crossing from spawn |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Solstice | 6 | 5 | 6 | **12** | Center deck, level |
+| Crucible | 11 | 10 | 11 | **12** | South deck, up 80 units |
+| Parallax | 4 | **12** | 8 | 11 | West crossing, up 165 units |
+
+## What changed
+
+- **Clock speed.** The engine defaulted to 50 Hz despite the 60 Hz scene settings. In the first test, 185 frames at 60 fps advanced the match by just 154 ticks. [Physics.config](../ProjectSettings/Physics.config) sets the current SDK’s fixed rate to 60 Hz. Each three-second sample now advances 180 ticks. A 1,160-unit-per-second disc therefore travels at its intended speed.
+- **Spawns.** Aiming at the center on Crucible sent a forward-moving pilot between two lanes and into the furnace. Spawn and respawn now face an inward launch lane. Holding forward produced a clean first crossing on all three maps. The [simulation checks](../tests/Arenas.cs) repeat the test from all 12 seats before and after a fall.
+- **Lighting.** The native material compiler treated integer texture constants as bytes. The white base behind the arrows, discs and scenery came out nearly black. [Signal](../Assets/materials/signal.vmat) now uses normalized decimal values. Softer sunlight, gate lighting and beacon highlights preserve markings on pale decks.
+- **Throw visibility.** The wake used to cross the camera at launch. The local outgoing disc clears the eye before its model appears and the wake starts farther away. A segmented grip distinguishes the held disc from the background. Collision detection remains active throughout release.
+
+## Solstice
+
+![The central gold deck, both approach lanes and the right-hand gate during a Solstice launch](native/solstice.png)
+
+The forward launch landed within seven units of the center. A separate route reached the west gate, crossed to the east gate, rejected an immediate return and reopened after the 2.2-second cooldown.
+
+## Crucible
+
+![A first-person crossing toward the striped stacks and the elevated beacon in Crucible](native/crucible.png)
+
+The first raised landing was within one unit of the target. Direct throws at the two furnace stacks registered their first bank after 28 and 41 simulation ticks. Both shots retained the configured speed.
+
+## Parallax
+
+![The ringed planet, high and low crossings, pilots and gold beacon in Parallax](native/parallax.png)
+
+The first launch reached the high deck. A level throw after a dash on the upper crossing stayed in play at a height of 345.16 units. On a different route, a mint cell restored the spent charge and reset parry. The cell returned after seven seconds.
+
+## How the checks ran
+
+The s&box compiler built the game assembly and the native content worker compiled the five materials. The host mounted the project settings and compiled assets, loaded each scene, and drove movement, aim and buttons through s&box input. The camera rendered selected frames to bitmaps. The clock sample began halfway between fixed updates to avoid counting a partial tick at the boundary.
+
+For each arena, the pilot also jumped, parried and dashed in the air. A throw perpendicular to the rim reversed at 1,160 units per second with one bank. An outward dash stopped 32 units inside the rail and still allowed a fall and respawn. The host cycled through all three arenas with the scoreboard shortcuts and checked for one active camera and the expected lights.
+
+The gate, stack, pickup and high-shot checks used stationary opponents to isolate the interactions. The full Circuit used Bankshift’s pilot logic to drive local inputs against active bots. The test host ran without a Steam session. Live networking, audio playback, human control feel and hardware frame rates remain untested.

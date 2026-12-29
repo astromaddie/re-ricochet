@@ -49,13 +49,13 @@ The [WAD tool](../tools/wad/README.md) inventories textures and can create edita
 
 ## Verification
 
-The managed checks used [Facepunch's public engine at 6028e39](https://github.com/Facepunch/sbox-public/tree/6028e3948a7818c1318275d4bb93685871d64336), the .NET 11 SDK and local .NET 11 framework metadata. The s&box graphics test host built successfully. Linux startup stopped at the missing native Source 2 library `bin/linuxsteamrt64/libengine2.so`, before any scene loaded. The figures below come from managed code and mesh data.
+The [native playtest](playtest.md) used [Facepunch’s public engine at 6028e39](https://github.com/Facepunch/sbox-public/tree/6028e3948a7818c1318275d4bb93685871d64336), the Linux Source 2 runtime, the .NET 11 SDK and software Vulkan. It exercised scene startup, inputs, movement, disc collisions, rendering and full rounds. The following separate checks cover builds, data and simulation.
 
 - The project reader loaded `local.bankshift` and the startup scene at 60 Hz. All five scenes resolved their component types, properties and arena selections. The compiler accepted client release, server release and debug builds with API restrictions enabled.
 - Four bots in the compiled managed assembly reached the 12-point target in all four dedicated scenes. A further three rounds completed the Circuit, including its return to Solstice.
 - All 33 simulation and scene checks passed in Debug and Release. They include 122 directed launches from three approach positions per lane, 366 traversals in total. Other checks cover rim faces, solid furnace stacks, deck rebounds, gates, pickups, modifiers, retries after a fall, round transitions and network snapshots.
-- All 13 Python checks passed, including four material, five WAD and four BSP tests. The SDK's VMAT reader resolved the four new materials and all 20 maps. Earlier archive checks matched WAD names and dimensions against the BSP texture tables in both archived builds.
-- Mesh export used the managed SDK's vertex buffers. The 63 surface groups across the three new courses passed checks for index ranges, finite vertex coordinates, triangle area, face orientation and UV area. The Blender images use those meshes and the new textures. Native s&box rendering, sound and multiplayer remain unverified.
+- All 14 Python checks passed, including five material, five WAD and four BSP tests. The SDK's VMAT reader resolved the four new materials and all 20 maps. Earlier archive checks matched WAD names and dimensions against the BSP texture tables in both archived builds.
+- Mesh export used the managed SDK's vertex buffers. The 63 surface groups across the three new courses passed checks for index ranges, finite vertex coordinates, triangle area, face orientation and UV area. The Blender images use those meshes and the new textures.
 
 ### Arena regression results
 
@@ -69,9 +69,9 @@ The outward dash check starts once from the center of each pad, runs away from t
 
 - [Movement checks](../tests/MovementChecks.cs) verify that glancing contacts retain sideways motion, pilots can still fall and knockouts still receive credit. At 50 ms of client extrapolation, pilots stop at the rails, stacks and deck tops. Displayed discs stop at first contact until the host confirms the rebound.
 - [Disc checks](../tests/DiscChecks.cs) cover 120 edge and near-edge shots, 38 three-face corner shots and a throw after an aerial dash on Parallax. Simultaneous contacts now spend one bank. The flight ceiling is 340 units above the highest deck in the active arena.
-- The camera uses a five-unit near plane to separate close markings at distance. A reflection probe supplies the metallic surfaces. The beacon pulses with light intensity, glowing effects no longer cast shadows, and arena switches disable the old camera and lights before the new rig is built. Brightness and readability still require visual inspection in s&box.
+- The camera uses a five-unit near plane to separate close markings at distance. A reflection probe supplies the metallic surfaces. The beacon pulses with light intensity, glowing effects no longer cast shadows, and arena switches disable the old camera and lights before the new rig is built. See the [native camera views](playtest.md) for the updated lighting.
 
-### Native playtest checklist
+### Editor and multiplayer checklist
 
 1. Open `circuit.scene`. Check the editor overlay with the controller selected. Press Play and verify the camera, colored pilots, gold ring, textures, sound cues and HUD.
 2. Use **Tab + 1**, **2** and **3** as host. Check that the current arena and radar change together, the old lights disappear and every new round starts with the correct beacon. Use **Tab + 4** for Switchyard.

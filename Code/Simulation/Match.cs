@@ -61,11 +61,12 @@ internal sealed class Match
     {
         var p = State.Players[index];
         var position = Field.Pads[Field.Spawns[index]];
+        float yaw = Field.SpawnYaw( index );
         State.Players[index] = new Runner {
             Name = p.Name, Owner = p.Owner, Score = p.Score, Pos = position,
-            Yaw = Heading( -position ), Shield = 1.5f, Life = p.Life + 1
+            Yaw = yaw, Shield = 1.5f, Life = p.Life + 1
         };
-        input[index] = new( 0, 0, Heading( -position ), 0, Buttons.None );
+        input[index] = new( 0, 0, yaw, 0, Buttons.None );
     }
 
     public void ChangeMap( ArenaId id )

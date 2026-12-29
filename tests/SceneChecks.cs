@@ -20,6 +20,13 @@ static partial class SimulationChecks
         var startup = metadata.GetProperty( "StartupScene" ).GetString();
         int rate = metadata.GetProperty( "TickRate" ).GetInt32();
         Check( startup == "scenes/circuit.scene" && paths.Contains( startup ) && rate * Arena.Step == 1 );
+        // s&box reads the simulation clock from the project's physics settings.
+        // SceneProperties.FixedUpdateFrequency is a legacy field.
+        using var config = JsonDocument.Parse( File.ReadAllText( Path.Combine( root, "ProjectSettings", "Physics.config" ) ) );
+        var physics = config.RootElement;
+        Check( physics.GetProperty( "__type" ).GetString() == "PhysicsSettings" );
+        Check( physics.GetProperty( "UseFixedUpdate" ).GetBoolean() );
+        Check( physics.GetProperty( "FixedUpdateFrequency" ).GetInt32() == rate );
         foreach ( string path in paths ) Check( File.Exists( Asset( path ) ), path );
         Check( paths.Contains( "materials/arenas/frame.vmat" ) && paths.Contains( "materials/signal.vmat" ) );
         var identifiers = new HashSet<Guid>();

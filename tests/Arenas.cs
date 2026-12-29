@@ -8,23 +8,51 @@ static partial class SimulationChecks
     {
         foreach ( var id in Enum.GetValues<ArenaId>() )
         {
-            var game = Controlled( new Rules { FirstMap = id } );
-            var f = game.State;
-            var map = f.Course;
-            Check( map.Id == id && f.Map == id && f.HotPad == map.Beacons[0] );
+            var map = Courses.Get( id );
             Check( map.Spawns.Length == Seats && map.Spawns.Distinct().Count() == Seats );
             for ( int seat = 0; seat < Seats; seat++ )
             {
+                var game = Controlled( new Rules { FirstMap = id } );
+                var f = game.State;
+                Check( map.Id == id && f.Map == id && f.HotPad == map.Beacons[0] );
                 var p = f.Players[seat];
                 Check( map.Ground( p ) == map.Spawns[seat] );
                 Check( p.Pos == map.Pads[map.Spawns[seat]] && p.Shield > 0 );
-                Check( V.Dot( Direction( p.Yaw ), Unit( -Flat( p.Pos ) ) ) > 0.999f );
+                CheckSpawnRoute( game, seat );
                 p.Pos = -V.UnitZ * 220;
-            }
-            Tick( game, 123 );
-            for ( int seat = 0; seat < Seats; seat++ )
+                Tick( game, 123 );
                 Check( map.Ground( f.Players[seat] ) == map.Spawns[seat] && f.Players[seat].Owner == Id( seat ) );
+                CheckSpawnRoute( game, seat );
+            }
         }
+    }
+
+    static void CheckSpawnRoute( Match game, int seat )
+    {
+        var map = game.State.Course;
+        var p = game.State.Players[seat];
+        int from = map.Spawns[seat];
+        var inward = Unit( -Flat( p.Pos ) );
+        var facing = Direction( p.Yaw );
+        if ( map.Id == ArenaId.Switchyard )
+        {
+            Check( V.Dot( facing, inward ) > 0.999f );
+            return;
+        }
+
+        // Hold forward without turning, jumping or steering in flight.
+        var forward = new Command( 1, 0, p.Yaw, 0, Buttons.None );
+        int landing = from;
+        for ( int tick = 0; tick < 100 && p.Respawn == 0; ++tick )
+        {
+            game.Submit( p.Owner, forward );
+            game.Advance();
+            landing = map.Ground( p );
+            if ( landing >= 0 && landing != from ) break;
+        }
+        Check( map.Exits[from].Any( lane => lane.To == landing && V.Dot( lane.Axis, facing ) > 0.999f ),
+            $"{map.Id} spawn {from} facing {p.Yaw} landed on {landing} at {p.Pos}" );
+        Check( map.Exits[from].All( lane => V.Dot( lane.Axis, inward ) <= V.Dot( facing, inward ) + 0.001f ) );
     }
 
     static void ArenaLaunches()

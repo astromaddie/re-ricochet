@@ -1,6 +1,6 @@
 # Bankshift arena guide
 
-[Back to the project](../README.md) · [Source and archive review](migration.md) · [Material settings](../tools/materials/README.md)
+[Back to the project](../README.md) · [In-engine captures](playtest.md) · [Source and archive review](migration.md) · [Material settings](../tools/materials/README.md)
 
 The three original Ricochet maps suggested different ways to control a fight. We used their elevation patterns, launch density and special interactions as references. Bankshift has new platform arrangements, environments, materials and rules. The images below are offline Blender renders of the game meshes and surface maps. The lighting is approximate. Deck views use the 56-unit eye height with no players or HUD.
 

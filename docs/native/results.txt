@@ -1,0 +1,118 @@
+Bankshift   |   s&box native graphics host   |   Linux, software Vulkan
+Check output from the combined run. Build messages and per-frame traces omitted.
+
+Started s&box with renderer enabled = True, headless=False
+Native scene: scenes/solstice.scene
+Lights: 4, Models: 35, cameras: 1
+PASS solstice launch clock 180/180
+PASS solstice launch W launch after 24 ticks, yaw 59.98
+PASS solstice launch landing after 50 ticks, distance 6.8
+PASS solstice launch jump vertical speed 317.3
+PASS solstice launch air parry 0.22s
+PASS solstice launch air dash speed 799.0
+PASS solstice launch no runtime exceptions
+Native scene: scenes/crucible.scene
+Lights: 6, Models: 34, cameras: 1
+PASS crucible launch clock 180/180
+PASS crucible launch W launch after 22 ticks, yaw -9.23
+PASS crucible launch landing after 56 ticks, distance 0.5
+PASS crucible launch jump vertical speed 317.3
+PASS crucible launch air parry 0.22s
+PASS crucible launch air dash speed 799.0
+PASS crucible launch no runtime exceptions
+Native scene: scenes/parallax.scene
+Lights: 6, Models: 36, cameras: 1
+PASS parallax launch clock 180/180
+PASS parallax launch W launch after 18 ticks, yaw 46.78
+PASS parallax launch landing after 49 ticks, distance 6.5
+PASS parallax launch jump vertical speed 317.3
+PASS parallax launch air parry 0.22s
+PASS parallax launch air dash speed 799.0
+PASS parallax launch no runtime exceptions
+Native scene: scenes/solstice.scene
+Lights: 4, Models: 35, cameras: 1
+PASS solstice bank clock 180/180
+PASS solstice bank one throw, one charge spent
+PASS solstice bank bank count 1 incoming <-580.00006, -1004.5895, -0> outgoing <579.99976, 1004.58954, 0>
+PASS solstice bank no duplicate bank
+PASS solstice bank outward dash
+PASS solstice bank ring-out, clearance 32.00
+PASS solstice bank respawn with initial heading
+PASS solstice bank no runtime exceptions
+Native scene: scenes/crucible.scene
+Lights: 6, Models: 34, cameras: 1
+PASS crucible bank clock 180/180
+PASS crucible bank one throw, one charge spent
+PASS crucible bank bank count 1 incoming <-1160, -0.00010141042, -0> outgoing <1160, -0.00010141042, 0>
+PASS crucible bank no duplicate bank
+PASS crucible bank outward dash
+PASS crucible bank ring-out, clearance 32.00
+PASS crucible bank respawn with initial heading
+PASS crucible bank no runtime exceptions
+Native scene: scenes/parallax.scene
+Lights: 6, Models: 36, cameras: 1
+PASS parallax bank clock 180/180
+PASS parallax bank one throw, one charge spent
+PASS parallax bank bank count 1 incoming <-820.24384, -820.24384, -0> outgoing <820.244, 820.2437, 0>
+PASS parallax bank no duplicate bank
+PASS parallax bank outward dash
+PASS parallax bank ring-out, clearance 32.00
+PASS parallax bank respawn with initial heading
+PASS parallax bank no runtime exceptions
+Native scene: scenes/solstice.scene
+Lights: 4, Models: 35, cameras: 1
+PASS solstice feature clock 180/180
+PASS solstice feature launcher at 120.02 degrees
+PASS solstice feature landed at <-493.41153, 5.9042287, 0> near <-490, 0, 0>
+PASS solstice feature phase gate traversal
+PASS solstice feature gate blocks immediate return
+PASS solstice feature gate reopens after 2.2s
+PASS solstice feature no runtime exceptions
+Native scene: scenes/crucible.scene
+Lights: 6, Models: 34, cameras: 1
+PASS crucible feature clock 180/180
+PASS crucible feature furnace -217, first bank at 28 ticks
+PASS crucible feature furnace 217, first bank at 41 ticks
+PASS crucible feature no runtime exceptions
+Native scene: scenes/parallax.scene
+Lights: 6, Models: 36, cameras: 1
+PASS parallax feature clock 180/180
+PASS parallax feature launcher at -34.13 degrees
+PASS parallax feature spent a charge
+PASS parallax feature parry on cooldown
+PASS parallax feature landed at <-193.90576, -584.1298, 84> near <-200, -580, 84>
+PASS parallax feature cell restores ammo and parry
+PASS parallax feature cell unavailable before seven seconds
+PASS parallax feature cell respawn
+PASS parallax feature no runtime exceptions
+Native scene: scenes/parallax.scene
+Lights: 6, Models: 36, cameras: 1
+PASS parallax high clock 180/180
+PASS parallax high launcher at 46.78 degrees
+PASS parallax high landed at <-290.5741, 4.7104564, 165> near <-295, 0, 165>
+PASS parallax high launcher at 0.00 degrees
+PASS parallax high aerial fire at 345.16
+PASS parallax high high shot continues above the crossing
+PASS parallax high no runtime exceptions
+Native scene: scenes/circuit.scene
+Lights: 4, Models: 35, cameras: 1
+PASS circuit cycle clock 180/180
+PASS circuit cycle Tab+2 Crucible 1 camera, 6 lights
+PASS circuit cycle Tab+3 Parallax 1 camera, 6 lights
+PASS circuit cycle Tab+1 Solstice 1 camera, 4 lights
+PASS circuit cycle no runtime exceptions
+Native scene: scenes/circuit.scene
+Lights: 4, Models: 35, cameras: 1
+PASS circuit rounds clock 180/180
+PASS circuit rounds start Solstice
+PASS circuit rounds Solstice scores 6-5-6-12, 3211 ticks, 105 observed shots, 68 banks, 26 credited ring-outs
+PASS circuit rounds one camera after Solstice
+PASS circuit rounds start Crucible
+PASS circuit rounds Crucible scores 11-10-11-12, 6767 ticks, 263 observed shots, 343 banks, 36 credited ring-outs
+PASS circuit rounds one camera after Crucible
+PASS circuit rounds start Parallax
+PASS circuit rounds Parallax scores 4-12-8-11, 4023 ticks, 114 observed shots, 115 banks, 30 credited ring-outs
+PASS circuit rounds one camera after Parallax
+PASS circuit rounds completed Circuit
+PASS circuit rounds no runtime exceptions
+Checks failed: 0
