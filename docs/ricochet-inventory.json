@@ -1,0 +1,843 @@
+{
+  "format": "WAD3",
+  "builds": [
+    {
+      "build_date": "2000-11-02",
+      "archive": "https://valvearchive.com/Games/Ricochet/Builds/ricochet_2000-11-02.zip",
+      "member": "ricochet/ricochet.wad",
+      "crc32": "d730a39d",
+      "size": 1233312,
+      "sha256": "779da7ed44c25a40a11dd86701e1faea1bd76a819bb9bd09d6d0d5095e1c5518"
+    },
+    {
+      "build_date": "2002-07-12",
+      "archive": "https://valvearchive.com/Games/Ricochet/Builds/ricochet_2002-07-12.zip",
+      "member": "ricochet/ricochet.wad",
+      "crc32": "d730a39d",
+      "size": 1233312,
+      "sha256": "779da7ed44c25a40a11dd86701e1faea1bd76a819bb9bd09d6d0d5095e1c5518"
+    }
+  ],
+  "byte_identical": true,
+  "dimensions": {
+    "16x16": 6,
+    "16x256": 24,
+    "32x32": 1,
+    "64x64": 17,
+    "128x32": 3,
+    "128x128": 2,
+    "256x32": 2,
+    "256x256": 10
+  },
+  "summary": {
+    "texture_entries": 65,
+    "masked": 1,
+    "external_names_matched": 30,
+    "shared_by_all_three_maps": 27,
+    "not_referenced_by_these_maps": 35,
+    "dimension_mismatches": 0,
+    "unresolved_references": 0
+  },
+  "frame_groups": {
+    "arrow1": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "discbut1": [
+      "0",
+      "a"
+    ],
+    "light1": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "light2": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "light3": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "square1": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ]
+  },
+  "maps": [
+    {
+      "path": "ricochet/maps/rc_arena.bsp",
+      "version": 30,
+      "wads": [
+        "ricochet.wad"
+      ],
+      "identical_in_both_builds": true,
+      "sha256": "0a305f8792703f38666306d64723dd90d4f4b7a8df053c9216243431a379c67b",
+      "counts": {
+        "embedded": 0,
+        "external": 29,
+        "missing_indices": 0
+      }
+    },
+    {
+      "path": "ricochet/maps/rc_deathmatch.bsp",
+      "version": 30,
+      "wads": [
+        "ricochet.wad"
+      ],
+      "identical_in_both_builds": true,
+      "sha256": "ef715a6121cd626d6541974ca37772e0212617bb714c2af5c844d8b37b31ca8a",
+      "counts": {
+        "embedded": 0,
+        "external": 28,
+        "missing_indices": 0
+      }
+    },
+    {
+      "path": "ricochet/maps/rc_deathmatch2.bsp",
+      "version": 30,
+      "wads": [
+        "ricochet.wad"
+      ],
+      "identical_in_both_builds": true,
+      "sha256": "2e12c394b35cb3ff6489656a7d60898a050201b83b0f5c9bef37c1f617bd6550",
+      "counts": {
+        "embedded": 0,
+        "external": 27,
+        "missing_indices": 0
+      }
+    }
+  ],
+  "textures": [
+    {
+      "index": 0,
+      "name": "+0ARROW1",
+      "miptex": "+0arrow1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "+0DISCBUT1",
+      "miptex": "+0discbut1",
+      "width": 128,
+      "height": 128,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 2,
+      "name": "+0LIGHT1",
+      "miptex": "+0light1",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 3,
+      "name": "+0LIGHT2",
+      "miptex": "+0light2",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 4,
+      "name": "+0LIGHT3",
+      "miptex": "+0light3",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 5,
+      "name": "+0SQUARE1",
+      "miptex": "+0square1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 6,
+      "name": "+1ARROW1",
+      "miptex": "+1arrow1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 7,
+      "name": "+1LIGHT1",
+      "miptex": "+1light1",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 8,
+      "name": "+1LIGHT2",
+      "miptex": "+1light2",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 9,
+      "name": "+1LIGHT3",
+      "miptex": "+1light3",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 10,
+      "name": "+1SQUARE1",
+      "miptex": "+1square1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 11,
+      "name": "+2ARROW1",
+      "miptex": "+2arrow1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 12,
+      "name": "+2LIGHT1",
+      "miptex": "+2light1",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 13,
+      "name": "+2LIGHT2",
+      "miptex": "+2light2",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 14,
+      "name": "+2LIGHT3",
+      "miptex": "+2light3",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 15,
+      "name": "+2SQUARE1",
+      "miptex": "+2square1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 16,
+      "name": "+3ARROW1",
+      "miptex": "+3arrow1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 17,
+      "name": "+3LIGHT1",
+      "miptex": "+3light1",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 18,
+      "name": "+3LIGHT2",
+      "miptex": "+3light2",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 19,
+      "name": "+3LIGHT3",
+      "miptex": "+3light3",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 20,
+      "name": "+3SQUARE1",
+      "miptex": "+3square1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 21,
+      "name": "+4ARROW1",
+      "miptex": "+4arrow1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 22,
+      "name": "+4LIGHT1",
+      "miptex": "+4light1",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 23,
+      "name": "+4LIGHT2",
+      "miptex": "+4light2",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 24,
+      "name": "+4LIGHT3",
+      "miptex": "+4light3",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 25,
+      "name": "+4SQUARE1",
+      "miptex": "+4square1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 26,
+      "name": "+5ARROW1",
+      "miptex": "+5arrow1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 27,
+      "name": "+5LIGHT1",
+      "miptex": "+5light1",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 28,
+      "name": "+5LIGHT2",
+      "miptex": "+5light2",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 29,
+      "name": "+5LIGHT3",
+      "miptex": "+5light3",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 30,
+      "name": "+5SQUARE1",
+      "miptex": "+5square1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 31,
+      "name": "+6ARROW1",
+      "miptex": "+6arrow1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 32,
+      "name": "+6LIGHT1",
+      "miptex": "+6light1",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 33,
+      "name": "+6LIGHT2",
+      "miptex": "+6light2",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 34,
+      "name": "+6LIGHT3",
+      "miptex": "+6light3",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 35,
+      "name": "+6SQUARE1",
+      "miptex": "+6square1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 36,
+      "name": "+7ARROW1",
+      "miptex": "+7arrow1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 37,
+      "name": "+7LIGHT1",
+      "miptex": "+7light1",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 38,
+      "name": "+7LIGHT2",
+      "miptex": "+7light2",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 39,
+      "name": "+7LIGHT3",
+      "miptex": "+7light3",
+      "width": 16,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 40,
+      "name": "+7SQUARE1",
+      "miptex": "+7square1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 41,
+      "name": "+ADISCBUT1",
+      "miptex": "+adiscbut1",
+      "width": 128,
+      "height": 128,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 42,
+      "name": "AAATRIGGER",
+      "miptex": "aaatrigger",
+      "width": 16,
+      "height": 16,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 43,
+      "name": "ARROW1",
+      "miptex": "arrow1",
+      "width": 64,
+      "height": 64,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 44,
+      "name": "BLACK",
+      "miptex": "black",
+      "width": 16,
+      "height": 16,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 45,
+      "name": "BUMPER1",
+      "miptex": "bumper1",
+      "width": 256,
+      "height": 32,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 46,
+      "name": "CLIP",
+      "miptex": "clip",
+      "width": 32,
+      "height": 32,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 47,
+      "name": "DISC_BLUE1",
+      "miptex": "disc_blue1",
+      "width": 256,
+      "height": 256,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 48,
+      "name": "DISC_BLUE2",
+      "miptex": "disc_blue2",
+      "width": 256,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 49,
+      "name": "DISC_BLUE3",
+      "miptex": "disc_blue3",
+      "width": 256,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 50,
+      "name": "DISC_DUAL1",
+      "miptex": "disc_dual1",
+      "width": 256,
+      "height": 256,
+      "masked": false,
+      "maps": [
+        "rc_deathmatch"
+      ]
+    },
+    {
+      "index": 51,
+      "name": "DISC_RED1",
+      "miptex": "disc_red1",
+      "width": 256,
+      "height": 256,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 52,
+      "name": "DISC_RED2",
+      "miptex": "disc_red2",
+      "width": 256,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 53,
+      "name": "DISC_RED3",
+      "miptex": "disc_red3",
+      "width": 256,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 54,
+      "name": "SCROLLPLAS1",
+      "miptex": "scrollplas1",
+      "width": 256,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 55,
+      "name": "SCROLLPLAS2",
+      "miptex": "scrollplas2",
+      "width": 256,
+      "height": 256,
+      "masked": false,
+      "maps": []
+    },
+    {
+      "index": 56,
+      "name": "SKY",
+      "miptex": "sky",
+      "width": 16,
+      "height": 16,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 57,
+      "name": "SQUAREBLUE",
+      "miptex": "squareblue",
+      "width": 16,
+      "height": 16,
+      "masked": false,
+      "maps": [
+        "rc_arena"
+      ]
+    },
+    {
+      "index": 58,
+      "name": "SQUARERED",
+      "miptex": "squarered",
+      "width": 16,
+      "height": 16,
+      "masked": false,
+      "maps": [
+        "rc_arena"
+      ]
+    },
+    {
+      "index": 59,
+      "name": "SQUAREYEL",
+      "miptex": "squareyel",
+      "width": 16,
+      "height": 16,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 60,
+      "name": "STRIP1A",
+      "miptex": "strip1a",
+      "width": 256,
+      "height": 32,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 61,
+      "name": "TRIM_BLUE1",
+      "miptex": "trim_blue1",
+      "width": 128,
+      "height": 32,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 62,
+      "name": "TRIM_RED1",
+      "miptex": "trim_red1",
+      "width": 128,
+      "height": 32,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 63,
+      "name": "TRIM_YELLOW1",
+      "miptex": "trim_yellow1",
+      "width": 128,
+      "height": 32,
+      "masked": false,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    },
+    {
+      "index": 64,
+      "name": "{BLUE",
+      "miptex": "{blue",
+      "width": 256,
+      "height": 256,
+      "masked": true,
+      "maps": [
+        "rc_arena",
+        "rc_deathmatch",
+        "rc_deathmatch2"
+      ]
+    }
+  ],
+  "skipped": []
+}

@@ -16,7 +16,25 @@ The public [Valve Half-Life SDK at b1b5cf5](https://github.com/ValveSoftware/hal
 
 The [fork's build](https://github.com/astromaddie/ricochet-vr/blob/e180d2616135152b5cc5d9990391dda134541df4/game/CMakeLists.txt) targets GoldSrc-compatible client and server libraries. Its [Steam Frame notes](https://github.com/astromaddie/ricochet-vr/blob/e180d2616135152b5cc5d9990391dda134541df4/docs/STEAM_FRAME.md) describe an external Steam installation for the game assets. The native controller, display and account integration are specific to that platform.
 
-No original WAD, BSP, model or sound files were supplied. The [HL1 SDK license](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/LICENSE) describes modified Valve games running on the Half-Life 1 engine. Do not assume it grants Source 2 distribution rights. Bankshift contains independently written C# and original geometry and effects.
+The [HL1 SDK license](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/LICENSE) describes modified Valve games running on the Half-Life 1 engine. Do not assume it grants Source 2 distribution rights. Bankshift contains independently written C# and original geometry and effects.
+
+## Archive findings
+
+The [Valve Archive build directory](https://valvearchive.com/Games/Ricochet/Builds/) contains ZIPs dated November 2, 2000 and July 12, 2002. Both include `ricochet/ricochet.wad` directly. The WAD and each of the three BSPs matched byte for byte across the two builds. No GCF was needed.
+
+The WAD is 1,233,312 bytes and contains 65 uncompressed WAD3 texture entries. The SHA-256 digest of the WAD in both builds is `779da7ed44c25a40a11dd86701e1faea1bd76a819bb9bd09d6d0d5095e1c5518`. The [texture inventory](ricochet-inventory.json) records both archive URLs, hashes, texture names, sizes, frame groups and map references. It contains metadata only.
+
+Each BSP is version 30 and lists only `ricochet.wad` in its worldspawn WAD field. All external texture names and pixel dimensions matched the WAD. Names were compared without regard to case.
+
+| Map | External textures | Embedded textures | Entries unique to this map among the three |
+| --- | ---: | ---: | --- |
+| rc_arena | 29 | 0 | `squareblue`, `squarered` |
+| rc_deathmatch | 28 | 0 | `disc_dual1` |
+| rc_deathmatch2 | 27 | 0 | None |
+
+Together the maps reference 30 distinct entries. All three share 27, including the eight frames each of `arrow1` and `square1`. The remaining 35 WAD entries do not appear in these maps' texture tables. These counts include utility surfaces such as `clip` and `aaatrigger`. A texture table describes dependencies, so the counts alone cannot establish which surfaces appear on screen.
+
+For original mods, group numbered frames by material when planning animations. The importer currently writes each frame separately. Bankshift builds its own lane markings, beacon and models. The archive review added no original assets to the game.
 
 ## Design decisions
 
@@ -25,11 +43,9 @@ No original WAD, BSP, model or sound files were supplied. The [HL1 SDK license](
 - **The host** simulates 60 fixed steps per second. Clients send controls, never scores, hit results or player transforms. Full snapshots at 30 Hz let a late joiner recover state. The view extrapolates motion for up to 50 ms. There is no lag compensation or client movement prediction with reconciliation.
 - **Procedural meshes** render the same grid and launch lanes used by the simulation. The orange walls reflect discs. Players can fall off the edge. The arena does not load BSP collision.
 
-## Original material needed for further conversion
+## Asset tools
 
-A WAD3 is a texture archive. Supply the WADs referenced by the desired maps and one or more BSP v30 files or editable map sources. The BSP audit distinguishes embedded textures from external references, reports spawn points and brush bounds, and lists entity links. It does not build Source 2 geometry. A WAD import creates editable materials only. Animated textures, trigger behavior, coordinate alignment and collision need separate validation.
-
-For direct adaptation, supply the source revision to use and any models, animations, HUD graphics or sound assets to retain. Keep a record of permissions for distribution. No Steam files are fetched, installed or modified by this project.
+The [WAD tool](../tools/wad/README.md) inventories textures and can create editable materials from your own archives. The [BSP tool](../tools/bsp/README.md) identifies embedded textures, external references, spawns, brush bounds and entity links. Geometry, animation and collision require separate work. No Steam files are fetched, installed or modified by this project.
 
 ## Verification
 
@@ -38,7 +54,7 @@ The managed checks used [Facepunch's public engine at 6028e39](https://github.co
 - The s&box project reader loaded `local.bankshift`. Startup scene and project timing matched. The scene component types and property names resolved against the engine and compiled game.
 - The s&box managed compiler accepted the client release, server release and debug builds with API restrictions enabled. A managed four-bot simulation run from the compiled game assembly produced a winner at tick 5,560.
 - All 18 simulation checks passed. They cover the 24 directed launch routes, swept impacts, bank shots, parries, bot matches, modifier limits, seat changes, snapshots, scoring and round restart.
-- Five WAD and four BSP checks passed using synthetic inputs. The original binary game assets were unavailable for inspection or conversion.
+- Five WAD and four BSP checks passed using synthetic inputs. The WAD inventory and BSP texture-table readers were also checked against both archived builds. No original textures or geometry were exported.
 - The overview is an offline Blender render generated from the game's stage data. It verifies spatial layout and does not establish runtime rendering quality.
 
 ### Native playtest checklist

@@ -6,7 +6,7 @@ A first-person disc sport for [s&box](https://sbox.game/), built on Source 2. Fo
 
 *Blender overview made from the same geometry and colors the game builds at runtime. Lighting differs from s&box.*
 
-This is an original project with its own arena, rules, characters and effects. It includes a [review of the GoldSrc source](docs/migration.md), a WAD importer and a BSP inspection tool. No Valve game code, Steam assets or original maps are included. The game does not need a GoldSrc installation.
+This is an original project with its own arena, rules, characters and effects. It includes a [review of the GoldSrc source](docs/migration.md), a [texture inventory for the archived builds](docs/migration.md#archive-findings), a WAD importer and a BSP inspection tool. No Valve game code, Steam assets or original maps are included. The game does not need a GoldSrc installation.
 
 ## Run in the editor
 
