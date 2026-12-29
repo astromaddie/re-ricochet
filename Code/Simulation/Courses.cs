@@ -17,7 +17,7 @@ internal sealed class Course
     public readonly V[] Pads, Normals, Walls;
     public readonly int[] Spawns, Beacons, Gates, Cells;
     public readonly Drum[] Drums;
-    public readonly float Radius, Rim;
+    public readonly float Radius, Rim, CornerRadius, DiscCeiling;
     public readonly Lane[][] Exits;
     public readonly string Hint;
     readonly int[,] next;
@@ -31,6 +31,8 @@ internal sealed class Course
         Pads = pads;
         Radius = radius;
         Rim = rim;
+        CornerRadius = radius / MathF.Cos( MathF.PI / sides );
+        DiscCeiling = Pads.Max( p => p.Z ) + 340;
         Spawns = spawns;
         Beacons = beacons;
         Gates = gates ?? [];
@@ -106,6 +108,41 @@ internal sealed class Course
             choice = lane;
         }
         return choice is Lane selected && V.Dot( offset, selected.Axis ) >= selected.Trigger ? choice : null;
+    }
+
+    // Keep pilots, their first-person disc and the extrapolated client view on
+    // the inner side of the rails. A glancing contact slides and still falls.
+    public V MovePilot( V start, ref V velocity, float duration, out bool landed )
+    {
+        V point = start + velocity * duration;
+        const float clearance = 32;
+        foreach ( var face in Walls )
+        {
+            float overlap = V.Dot( point, face ) - (Rim - clearance);
+            if ( overlap <= 0 ) continue;
+            point -= face * overlap;
+            velocity -= face * MathF.Max( 0, V.Dot( velocity, face ) );
+        }
+        foreach ( var stack in Drums )
+        {
+            if ( point.Z >= stack.Top ) continue;
+            var offset = Flat( point - stack.Center );
+            float limit = stack.Radius + 16;
+            if ( offset.LengthSquared() >= limit * limit ) continue;
+            var outward = offset.LengthSquared() < 0.001f ? V.UnitX : Unit( offset );
+            point += outward * limit - offset;
+            velocity -= outward * MathF.Min( 0, V.Dot( velocity, outward ) );
+        }
+
+        // One-way decks permit a recovery dash from underneath.
+        int below = Below( point );
+        landed = below >= 0 && start.Z >= Pads[below].Z && point.Z <= Pads[below].Z;
+        if ( landed )
+        {
+            point.Z = Pads[below].Z;
+            velocity.Z = 0;
+        }
+        return point;
     }
 
     public int NearestPad( V p )

@@ -5,6 +5,8 @@ namespace Bankshift;
 
 internal static class Flight
 {
+    const float ContactTolerance = 0.000001f; // seconds
+
     // Sweep a disc against the expanded player cylinder. Intersect the XY and
     // vertical time intervals so a high shot can clear a grounded player.
     static float Contact( V offset, V velocity )
@@ -54,19 +56,27 @@ internal static class Flight
             }
             float t = gap / speed;
             if ( speed > 0 ) leave = MathF.Min( leave, t );
-            else if ( t > enter ) { enter = t; face = n; }
-            if ( enter > leave ) return;
+            else
+            {
+                // Faces entered together form a single edge or vertex hit.
+                if ( t > enter + ContactTolerance ) face = n;
+                else if ( MathF.Abs( t - enter ) <= ContactTolerance ) face += n;
+                enter = MathF.Max( enter, t );
+            }
+            // A reflected shot can still touch an adjacent face at t=0.
+            // It must enter the solid for a nonzero interval to bank again.
+            if ( enter >= leave - ContactTolerance ) return;
         }
-        if ( enter >= -0.000001f && enter < time )
+        if ( enter >= -ContactTolerance && enter < time )
         {
             time = MathF.Max( 0, enter );
-            normal = face;
+            normal = Unit( face );
         }
     }
 
     static readonly V[] StackFaces = Enumerable.Range( 0, 16 ).Select( i => Direction( 22.5f * i ) ).ToArray();
 
-    static float Rebound( Disc d, Course map, out V normal )
+    static float Rebound( Disc d, Course map, float duration, out V normal )
     {
         float best = float.PositiveInfinity;
         normal = V.Zero;
@@ -75,7 +85,7 @@ internal static class Flight
             float closing = V.Dot( face, d.Velocity );
             if ( closing <= 0.0001f ) continue;
             float t = MathF.Max( 0, (map.Rim - V.Dot( face, d.Pos )) / closing );
-            if ( MathF.Abs( best - t ) < 0.000001f )
+            if ( MathF.Abs( best - t ) < ContactTolerance )
             {
                 // At a rim vertex reflect in the corner bisector.
                 normal = Unit( normal + face );
@@ -87,14 +97,24 @@ internal static class Flight
         {
             foreach ( var stack in map.Drums )
                 Solid( d, stack.Center + V.UnitZ * stack.Top, stack.Top + 325, stack.Radius, StackFaces, ref best, ref normal );
+            float reach = map.CornerRadius + Flat( d.Velocity ).Length() * duration;
+            float height = 48 + MathF.Abs( d.Velocity.Z ) * duration;
             foreach ( var pad in map.Pads )
             {
-                if ( MathF.Abs( d.Pos.Z - pad.Z ) > 140 ||
-                    Flat( d.Pos - pad ).LengthSquared() > 300 * 300 ) continue;
+                if ( MathF.Abs( d.Pos.Z - pad.Z ) > height ||
+                    Flat( d.Pos - pad ).LengthSquared() > reach * reach ) continue;
                 Solid( d, pad, 48, map.Radius, map.Normals, ref best, ref normal );
             }
         }
         return best;
+    }
+
+    // Between host snapshots, stop a wake at its first surface. Only the host
+    // can decide that a disc survived the collision and changed direction.
+    public static V DisplayPosition( Disc d, Course map, float age )
+    {
+        if ( age <= 0 ) return d.Pos;
+        return d.Pos + d.Velocity * MathF.Min( age, Rebound( d, map, age, out _ ) );
     }
 
     public static bool Advance( Disc d, Runner[] players, Rules rules, Action<Cue, V> sound, Course map = null )
@@ -108,7 +128,7 @@ internal static class Flight
         // Consume residual time on a bounce instead of snapping to a wall.
         for ( int pass = 0; pass < 5 && left > 0; ++pass )
         {
-            float wall = Rebound( d, map, out var normal );
+            float wall = Rebound( d, map, left, out var normal );
             float t = MathF.Min( left, wall );
             int victim = -1;
             for ( int i = 0; i < players.Length; ++i )
@@ -122,7 +142,7 @@ internal static class Flight
             }
             d.Pos += d.Velocity * t;
             left -= t;
-            if ( d.Pos.Z < -50 || d.Pos.Z > 340 ) return false;
+            if ( d.Pos.Z < -50 || d.Pos.Z > map.DiscCeiling ) return false;
             if ( victim >= 0 )
             {
                 var p = players[victim];

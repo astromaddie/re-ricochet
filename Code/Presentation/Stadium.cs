@@ -26,7 +26,7 @@ internal sealed class Stadium : IDisposable
         Map = course.Id;
         Camera = Node( "Pilot camera" ).AddComponent<CameraComponent>();
         Camera.IsMainCamera = true;
-        Camera.ZNear = 1.1f;
+        Camera.ZNear = 5;
         Camera.ZFar = 28000;
         Camera.FieldOfView = fov;
         Lighting( course );
@@ -62,7 +62,7 @@ internal sealed class Stadium : IDisposable
         disc.Ring( Vector3.Zero, 5.7f, 1.4f, 2, 12, 0.75f );
         disc.Box( Vector3.Forward * 8, new( 6, 3, 3 ) );
         plate = Bake( disc, luminous );
-        held = Place( plate, "Throw" );
+        held = Place( plate, "Throw", castShadows: false );
         var line = new Part( "Wake", Color.White, true );
         for ( int i = 0; i < 5; ++i )
             line.Box( Vector3.Backward * (12 + i * 10), new( 8, 9 - i * 1.6f, 1.2f ) );
@@ -87,6 +87,19 @@ internal sealed class Stadium : IDisposable
         var key = Node( "Key" ).AddComponent<DirectionalLight>();
         var fill = Node( "Skylight" ).AddComponent<AmbientLight>();
         key.Shadows = true;
+        // Standard's metallic response needs a reflection source. Use the
+        // engine's filtered environment map and keep the authored diffuse fill.
+        var reflections = Node( "Arena reflections" ).AddComponent<EnvmapProbe>();
+        reflections.Mode = EnvmapProbe.EnvmapProbeMode.CustomTexture;
+        reflections.Bounds = BBox.FromPositionAndSize( Vector3.Zero, 6000 );
+        reflections.Texture = Texture.Load( "textures/cubemaps/default2.vtex" );
+        reflections.TintColor = Map switch
+        {
+            ArenaId.Solstice => new Color( 0.64f, 0.79f, 0.88f ),
+            ArenaId.Crucible => new Color( 0.55f, 0.36f, 0.29f ),
+            ArenaId.Parallax => new Color( 0.36f, 0.38f, 0.63f ),
+            _ => new Color( 0.44f, 0.47f, 0.61f )
+        };
         var bloom = Camera.GameObject.AddComponent<Bloom>();
         bloom.Threshold = 0.88f;
         bloom.Strength = Map == ArenaId.Solstice ? 0.13f : 0.28f;
@@ -141,18 +154,18 @@ internal sealed class Stadium : IDisposable
         return Model.Builder.AddMesh( mesh ).Create();
     }
 
-    ModelRenderer Place( Model model, string name, GameObject parent = null )
+    ModelRenderer Place( Model model, string name, GameObject parent = null, bool castShadows = true )
     {
         var r = Node( name, parent ).AddComponent<ModelRenderer>();
+        if ( !castShadows ) r.RenderType = ModelRenderer.ShadowRenderType.Off;
         r.Model = model;
         return r;
     }
 
     ModelRenderer Surface( Part part, Material material = null )
     {
-        var r = Place( Bake( part, material ?? (part.Unlit ? luminous : ceramic) ), part.Name );
+        var r = Place( Bake( part, material ?? (part.Unlit ? luminous : ceramic) ), part.Name, castShadows: !part.Unlit );
         r.Tint = part.Tint;
-        if ( part.Unlit ) r.RenderType = ModelRenderer.ShadowRenderType.Off;
         return r;
     }
 
@@ -193,8 +206,8 @@ internal sealed class Stadium : IDisposable
             var suit = pilots[i] = Node( $"Pilot {i + 1}" );
             Place( chassis, "Shell", suit ).Tint = Palette.Seat( i );
             Place( black, "Frame", suit ).Tint = Palette.Ink;
-            Place( visor, "Optics", suit ).Tint = Palette.Ivory;
-            barriers[i] = Place( halo, "Barrier", suit );
+            Place( visor, "Optics", suit, castShadows: false ).Tint = Palette.Ivory;
+            barriers[i] = Place( halo, "Barrier", suit, castShadows: false );
         }
     }
 
@@ -203,6 +216,13 @@ internal sealed class Stadium : IDisposable
         float clock = f.Tick * Arena.Step + age;
         if ( f.Winner >= 0 ) age = 0;
         var course = f.Course;
+        Vector3 PilotPosition( Runner pilot )
+        {
+            if ( age <= 0 ) return World( pilot.Pos );
+            var velocity = pilot.Velocity;
+            return World( course.MovePilot( pilot.Pos, ref velocity, age, out _ ) );
+        }
+
         for ( int i = 0; i < cells.Length; ++i )
         {
             cells[i].Enabled = cellLights[i].Enabled = f.CellWait[i] <= 0;
@@ -214,7 +234,10 @@ internal sealed class Stadium : IDisposable
             var target = course.Pads[f.HotPad];
             marker.WorldPosition = World( target - course.Pads[course.Beacons[0]] );
             beaconLight.WorldPosition = World( target ) + Vector3.Up * 97;
-            marker.Tint = Palette.Gold * (1.05f + MathF.Sin( clock * 5 ) * 0.18f);
+            // Model tint is normalized above 1, so drive the HDR pulse via the light.
+            float pulse = MathF.Sin( clock * 5 );
+            marker.Tint = (Palette.Gold * (0.91f + 0.09f * pulse)).WithAlpha( 1 );
+            beaconLight.Intensity = 1 + 0.18f * pulse;
         }
         for ( int i = 0; i < Arena.Seats; ++i )
         {
@@ -222,7 +245,7 @@ internal sealed class Stadium : IDisposable
             var body = pilots[i];
             body.Enabled = i != local && p.Respawn <= 0;
             if ( !body.Enabled ) continue;
-            body.WorldPosition = World( p.Pos + p.Velocity * age ) + Vector3.Up * (1 + MathF.Sin( clock * 5 + i ));
+            body.WorldPosition = PilotPosition( p ) + Vector3.Up * (1 + MathF.Sin( clock * 5 + i ));
             body.WorldRotation = Rotation.From( p.Stun > 0 ? -13 : 0, p.Yaw, 0 );
             barriers[i].Enabled = p.Guard > 0 || p.Shield > 0;
             barriers[i].Tint = p.Guard > 0 ? Palette.Gold : Palette.Ice;
@@ -240,11 +263,11 @@ internal sealed class Stadium : IDisposable
         {
             if ( !discs.TryGetValue( d.Id, out var model ) )
             {
-                discs[d.Id] = model = Place( plate, "Flight" );
-                trails[d.Id] = Place( ribbon, "Wake" );
+                discs[d.Id] = model = Place( plate, "Flight", castShadows: false );
+                trails[d.Id] = Place( ribbon, "Wake", castShadows: false );
             }
             var trail = trails[d.Id];
-            model.WorldPosition = trail.WorldPosition = World( d.Pos + d.Velocity * age );
+            model.WorldPosition = trail.WorldPosition = World( Flight.DisplayPosition( d, course, age ) );
             trail.WorldRotation = Rotation.LookAt( World( d.Velocity ) );
             model.WorldRotation = trail.WorldRotation * Rotation.FromYaw( clock * 600 );
             model.Tint = d.Banks > 0 ? Palette.Gold : Palette.Ivory;
@@ -260,7 +283,7 @@ internal sealed class Stadium : IDisposable
             return;
         }
 
-        Camera.WorldPosition = World( self.Pos + self.Velocity * age ) + Vector3.Up * Arena.Eye;
+        Camera.WorldPosition = PilotPosition( self ) + Vector3.Up * Arena.Eye;
         var look = Rotation.From( pitch, yaw, 0 );
         Camera.WorldRotation = look;
         held.Enabled = self.Charge > 0;
@@ -272,6 +295,10 @@ internal sealed class Stadium : IDisposable
 
     public void Dispose()
     {
-        if ( root.IsValid() ) root.Destroy();
+        if ( !root.IsValid() ) return;
+        // Destroy is deferred past PreRender. Remove the old light rig and
+        // main camera now, before the next arena is constructed.
+        root.Enabled = false;
+        root.Destroy();
     }
 }

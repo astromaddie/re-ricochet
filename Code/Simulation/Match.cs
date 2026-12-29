@@ -228,31 +228,9 @@ internal sealed class Match
             }
         }
 
-        float before = p.Pos.Z;
         p.Velocity = lateral + V.UnitZ * (z - Gravity * Step);
-        p.Pos += p.Velocity * Step;
-        // Slide along the furnaces. Removing only inward speed preserves a
-        // glancing dash, and a downward collision still leaves the pilot falling.
-        foreach ( var stack in Field.Drums )
-        {
-            if ( p.Pos.Z >= stack.Top ) continue;
-            var offset = Flat( p.Pos - stack.Center );
-            float clearance = stack.Radius + 16;
-            if ( offset.LengthSquared() >= clearance * clearance ) continue;
-            var outward = offset.LengthSquared() < 0.001f ? V.UnitX : Unit( offset );
-            p.Pos += outward * clearance - offset;
-            var correction = outward * MathF.Min( 0, V.Dot( lateral, outward ) );
-            p.Velocity -= correction;
-            lateral -= correction;
-        }
-        // One-way landing surfaces let a falling pilot dash up from below.
-        int below = Field.Below( p.Pos );
-        if ( below >= 0 && before >= Field.Pads[below].Z && p.Pos.Z <= Field.Pads[below].Z )
-        {
-            p.Pos = Flat( p.Pos ) + V.UnitZ * Field.Pads[below].Z;
-            p.Velocity = lateral;
-            p.LaunchTime = 0;
-        }
+        p.Pos = Field.MovePilot( p.Pos, ref p.Velocity, Step, out bool landed );
+        if ( landed ) p.LaunchTime = 0;
         if ( p.Pos.Z < -215 )
         {
             p.Respawn = 2;

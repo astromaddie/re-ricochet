@@ -14,7 +14,8 @@ static partial class SimulationChecks
             SweptCollisions, GuardAndReturn, RingOutCredit, UncreditedFalls,
             BeaconControl, RoundRestart, BotMatch, SnapshotRoundTrip, SnapshotIsolation,
             ArenaSpawns, ArenaLaunches, RaisedPlatforms, ArenaRims, FurnaceCover, FurnacePilots,
-            SolsticeGates, ParallaxCells, ArenaSnapshots, ArenaRotation, ModifierMap, SceneCatalog
+            SolsticeGates, ParallaxCells, ArenaSnapshots, ArenaRotation, ModifierMap, SceneCatalog,
+            DiscPhysics, PerimeterMovement, ClientMotion
         ];
 
         var failures = 0;

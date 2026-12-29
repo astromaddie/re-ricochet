@@ -62,8 +62,17 @@ internal sealed class Part( string name, Color tint, bool unlit = false )
         foreach ( var f in Faces )
         {
             var normal = Vector3.Cross( f.B - f.A, f.C - f.A ).Normal;
-            var tangent = f.A == f.D ? Vector3.Forward : (f.D - f.A).Normal;
-            Vertex Point( Vector3 v, Vector2 uv ) => new( v, normal, tangent, new Vector4( uv.x, uv.y, 0, 0 ) );
+            // Standard flips the sampled normal's Y component. Account for
+            // mirrored UVs on undersides and side walls in the tangent sign.
+            var uv1 = f.UvB - f.UvA;
+            var uv2 = f.UvC - f.UvA;
+            float det = uv1.x * uv2.y - uv2.x * uv1.y;
+            float orientation = det < 0 ? -1 : 1;
+            var tangent = ((f.B - f.A) * uv2.y - (f.C - f.A) * uv1.y).Normal * orientation;
+            Vertex Point( Vector3 v, Vector2 uv ) => new( v, normal, tangent, new Vector4( uv.x, uv.y, 0, 0 ) )
+            {
+                Tangent = new Vector4( tangent, -orientation )
+            };
             var a = Point( f.A, f.UvA );
             var b = Point( f.B, f.UvB );
             var c = Point( f.C, f.UvC );
