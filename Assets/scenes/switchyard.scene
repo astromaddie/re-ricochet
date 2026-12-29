@@ -1,0 +1,64 @@
+{
+  "__guid": "3810ff89-34cc-4068-ab53-d95acd3647f1",
+  "GameObjects": [
+    {
+      "__guid": "4479aaed-8fa3-407a-86ab-28c8dc708066",
+      "Name": "Switchyard",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "Components": [
+        {
+          "__type": "Bankshift.Switchyard",
+          "__guid": "6db77999-dc47-4426-b8ae-3c342ac442b6",
+          "HostLobby": false,
+          "TargetScore": 12,
+          "EnableBeacon": true,
+          "DiscSpeed": 1160,
+          "Knockback": 585,
+          "MaxBanks": 3,
+          "BotPrecision": 0.62,
+          "FieldOfView": 93,
+          "EffectsVolume": 0.65
+        }
+      ],
+      "Flags": 0,
+      "Children": []
+    },
+    {
+      "__guid": "5f50897b-8c23-46cb-a925-71c5439f093a",
+      "Name": "Last light",
+      "Rotation": "-0.19134,0.46194,0.331414,0.800103",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.DirectionalLight",
+          "__guid": "a586cb63-7fb7-4fe5-9b48-9108cd53f58c",
+          "LightColor": "1.3,1.12,1.04,1",
+          "SkyColor": "0.28,0.35,0.55,1",
+          "Shadows": true
+        },
+        {
+          "__type": "Sandbox.AmbientLight",
+          "__guid": "1e27caba-a263-4c99-954d-44161eabc691",
+          "Color": "0.24,0.31,0.55,1"
+        }
+      ],
+      "Flags": 0,
+      "Children": []
+    }
+  ],
+  "SceneProperties": {
+    "FixedUpdateFrequency": 60,
+    "MaxFixedUpdates": 5,
+    "NetworkFrequency": 60,
+    "NetworkInterpolation": true,
+    "TimeScale": 1,
+    "UseFixedUpdate": true,
+    "Metadata": {
+      "Title": "Switchyard"
+    }
+  },
+  "ResourceVersion": 3,
+  "__references": [],
+  "__version": 3
+}

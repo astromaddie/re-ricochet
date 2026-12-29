@@ -1,0 +1,16 @@
+.bin/
+.cache/
+.local/
+*.sln*
+Code/*.csproj*
+**/bin/
+**/obj/
+*.v*_c
+*.generated.*
+*.meta
+.vs/
+.idea/
+__pycache__/
+*.wad
+*.bsp
+Assets/materials/imported_wad/

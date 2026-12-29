@@ -1,0 +1,17 @@
+{
+  "Title": "Bankshift",
+  "Type": "game",
+  "Org": "local",
+  "Ident": "bankshift",
+  "Schema": 1,
+  "PublishUsedAssetsOnly": true,
+  "PackageReferences": [],
+  "Metadata": {
+    "MaxPlayers": 4,
+    "MinPlayers": 1,
+    "TickRate": 60,
+    "GameNetworkType": "Multiplayer",
+    "StartupScene": "scenes/switchyard.scene"
+  },
+  "Resources": "materials/signal.vmat"
+}

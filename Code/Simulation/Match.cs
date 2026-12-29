@@ -1,0 +1,302 @@
+using V = System.Numerics.Vector3;
+using static Bankshift.Arena;
+
+namespace Bankshift;
+
+internal sealed class Match
+{
+    public readonly Frame State = new();
+    readonly Rules rules;
+    readonly Command[] input = new Command[Seats];
+    readonly int[] received = new int[Seats];
+    int serial, objective;
+    float feedTime, rotateTime;
+    public Action<Cue, V> Sound { get; set; }
+    static readonly string[] Bots = { "Kite", "Rook", "Mica", "Echo" };
+
+    public Match( Rules rules )
+    {
+        this.rules = rules;
+        State.Target = rules.Target;
+        for ( int i = 0; i < Seats; ++i ) Seat( i, Guid.Empty, Bots[i] );
+        BeginRound();
+    }
+
+    public int Find( Guid id ) => id == Guid.Empty ? -1 : Array.FindIndex( State.Players, p => p.Owner == id );
+
+    public int Join( Guid id, string name )
+    {
+        if ( id == Guid.Empty ) return -1;
+        int index = Find( id );
+        if ( index >= 0 ) return index;
+        index = Array.FindIndex( State.Players, p => p.Owner == Guid.Empty );
+        if ( index >= 0 )
+        {
+            name = new string( (name ?? "").Where( c => char.IsLetterOrDigit( c ) || c == ' ' || c == '_' ).Take( 16 ).ToArray() ).Trim();
+            Seat( index, id, name.Length == 0 ? $"Pilot {index + 1}" : name );
+        }
+        return index;
+    }
+
+    public void Leave( Guid id )
+    {
+        int index = Find( id );
+        if ( index >= 0 ) Seat( index, Guid.Empty, Bots[index] );
+    }
+
+    void Seat( int index, Guid owner, string name )
+    {
+        var old = State.Players[index];
+        State.Discs.RemoveAll( d => d.Owner == index );
+        foreach ( var other in State.Players )
+            if ( other?.LastHit == index ) other.LastHit = -1;
+        State.Players[index] = new Runner { Owner = owner, Name = name, Life = old?.Life ?? 0 };
+        Spawn( index );
+    }
+
+    void Spawn( int index )
+    {
+        var p = State.Players[index];
+        var position = Pad( Home[index] );
+        State.Players[index] = new Runner {
+            Name = p.Name, Owner = p.Owner, Score = p.Score, Pos = position,
+            Yaw = Heading( -position ), Shield = 1.5f, Life = p.Life + 1
+        };
+        input[index] = new( 0, 0, Heading( -position ), 0, Buttons.None );
+    }
+
+    void BeginRound()
+    {
+        State.Winner = -1;
+        State.WinnerName = "";
+        State.WinnerOwner = Guid.Empty;
+        State.Restart = 0;
+        State.Countdown = 3;
+        State.Feed = "";
+        State.Discs.Clear();
+        objective = 0;
+        Rotate();
+        for ( int i = 0; i < Seats; ++i )
+        {
+            State.Players[i].Score = 0;
+            Spawn( i );
+        }
+    }
+
+    void Rotate()
+    {
+        State.HotPad = rules.Objective ? Arena.Rotation[objective++ % Arena.Rotation.Length] : -1;
+        rotateTime = 18;
+        foreach ( var p in State.Players ) p.Capture = 0;
+    }
+
+    public void Submit( Guid owner, Command value )
+    {
+        int index = Find( owner );
+        if ( index < 0 ) return;
+        var edges = received[index] == State.Tick ? input[index].Held & ~Buttons.Fire : Buttons.None;
+        var clean = value.Sanitize();
+        input[index] = clean with { Held = clean.Held | edges };
+        received[index] = State.Tick;
+    }
+
+    public void Advance()
+    {
+        ++State.Tick;
+        if ( State.Winner >= 0 )
+        {
+            State.Restart -= Step;
+            if ( State.Restart <= 0 ) BeginRound();
+            return;
+        }
+        if ( State.Countdown > 0 )
+        {
+            State.Countdown = Down( State.Countdown );
+            return;
+        }
+        if ( (feedTime -= Step) <= 0 ) State.Feed = "";
+
+        for ( int i = 0; i < Seats; ++i )
+        {
+            var p = State.Players[i];
+            if ( p.Respawn > 0 )
+            {
+                if ( (p.Respawn = Down( p.Respawn )) == 0 ) Spawn( i );
+                continue;
+            }
+            if ( p.Owner == Guid.Empty )
+                input[i] = Pilot.Think( State, i, rules );
+            else if ( State.Tick - received[i] > 15 )
+                input[i] = new( 0, 0, p.Yaw, p.Pitch, Buttons.None );
+            Move( i, p, input[i] );
+            // Button edges last one simulation step even if the client stops sending.
+            input[i] = input[i] with { Held = input[i].Held & Buttons.Fire };
+            if ( State.Winner >= 0 ) return;
+        }
+
+        for ( int i = State.Discs.Count - 1; i >= 0; --i )
+        {
+            var d = State.Discs[i];
+            if ( !Flight.Advance( d, State.Players, rules, Sound ) ) State.Discs.RemoveAt( i );
+        }
+        if ( rules.Objective ) Capture();
+    }
+
+    static float Down( float timer ) => MathF.Max( 0, timer - Step );
+
+    void Move( int seat, Runner p, Command cmd )
+    {
+        p.Yaw = cmd.Yaw;
+        p.Pitch = cmd.Pitch;
+        p.Shield = Down( p.Shield );
+        p.Stun = Down( p.Stun );
+        p.Guard = Down( p.Guard );
+        p.Cooldown = Down( p.Cooldown );
+        p.GuardWait = Down( p.GuardWait );
+        p.DashWait = Down( p.DashWait );
+        p.HitFlash = Down( p.HitFlash );
+        p.CreditTime = Down( p.CreditTime );
+        p.LaunchTime = Down( p.LaunchTime );
+        if ( p.Charge < 2 && (p.Recharge = Down( p.Recharge )) == 0 )
+        {
+            p.Charge++;
+            p.Recharge = 0.9f;
+        }
+
+        var forward = Direction( cmd.Yaw );
+        var wish = forward * cmd.Forward + new V( -forward.Y, forward.X, 0 ) * cmd.Left;
+        if ( wish.LengthSquared() > 1 ) wish = Unit( wish );
+        var actions = p.Stun > 0 ? Buttons.None : cmd.Held;
+        bool ground = p.Grounded;
+        var lateral = Flat( p.Velocity );
+        float z = p.Velocity.Z;
+        if ( p.Stun == 0 && p.LaunchTime == 0 )
+        {
+            var delta = wish * 325 - lateral;
+            float limit = (ground ? 2850 : 640) * Step;
+            lateral += Unit( delta ) * MathF.Min( delta.Length(), limit );
+        }
+        if ( (actions & Buttons.Dash) != 0 && p.DashWait <= 0 )
+        {
+            lateral = (wish.LengthSquared() < 0.01f ? forward : Unit( wish )) * 760;
+            z = MathF.Max( z, 145 );
+            p.LaunchTime = 0.16f;
+            p.DashWait = 1.7f;
+            Sound?.Invoke( Cue.Dash, p.Pos );
+        }
+        else if ( ground && p.Stun <= 0 )
+        {
+            if ( (actions & Buttons.Jump) != 0 )
+            {
+                z = 335;
+                Sound?.Invoke( Cue.Jump, p.Pos );
+            }
+            else
+            {
+                int tile = Floor( p.Pos );
+                var offset = p.Pos - Pad( tile );
+                foreach ( var lane in Lanes( tile ) )
+                {
+                    float along = V.Dot( offset, lane );
+                    if ( along < 93 || MathF.Abs( V.Cross( offset, lane ).Z ) > 52 || V.Dot( wish, lane ) < 0.72f ) continue;
+                    const float duration = 0.68f;
+                    lateral = lane * ((Spacing - along) / duration);
+                    z = Gravity * (duration + Step) / 2;
+                    p.LaunchTime = duration - 0.055f;
+                    Sound?.Invoke( Cue.Jump, p.Pos );
+                    break;
+                }
+            }
+        }
+
+        float before = p.Pos.Z;
+        p.Velocity = lateral + V.UnitZ * (z - Gravity * Step);
+        p.Pos += p.Velocity * Step;
+        if ( before >= 0 && p.Pos.Z <= 0 && Floor( p.Pos ) >= 0 )
+        {
+            p.Pos = Flat( p.Pos );
+            p.Velocity = lateral;
+            p.LaunchTime = 0;
+        }
+        if ( p.Pos.Z < -215 )
+        {
+            p.Respawn = 2;
+            p.Capture = 0;
+            Sound?.Invoke( Cue.Drop, p.Pos );
+            if ( p.CreditTime > 0 && p.LastHit >= 0 )
+                Award( p.LastHit, p.Banked ? 2 : 1, (p.Banked ? "banked " : "ejected ") + p.Name );
+            else
+                Message( p.Name + " fell" );
+            return;
+        }
+
+        if ( (actions & Buttons.Guard) != 0 && p.GuardWait == 0 )
+        {
+            p.Guard = 0.22f;
+            p.GuardWait = 1.4f;
+            p.Shield = 0;
+            Sound?.Invoke( Cue.Guard, p.Pos );
+        }
+        if ( (actions & Buttons.Fire) != 0 && p.Charge > 0 && p.Cooldown == 0 && p.Guard == 0 && p.Pos.Z >= 0 )
+        {
+            var aim = Direction( p.Yaw, p.Pitch );
+            if ( p.Charge == 2 ) p.Recharge = 0.9f;
+            p.Charge--;
+            p.Cooldown = 0.32f;
+            p.Shield = 0;
+            int tile = p.Grounded ? Floor( p.Pos ) : -1;
+            var context = new ThrowContext( seat, tile, !p.Grounded, tile >= 0 && tile == State.HotPad );
+            var tune = new DiscTuning { Speed = rules.DiscSpeed, PushMultiplier = 1 };
+            foreach ( var mod in rules.Modifiers ) mod.OnThrow( context, ref tune );
+            float speed = float.IsFinite( tune.Speed ) ? Math.Clamp( tune.Speed, 400, 3500 ) : rules.DiscSpeed;
+            float push = float.IsFinite( tune.PushMultiplier ) ? Math.Clamp( tune.PushMultiplier, 0.25f, 3 ) : 1;
+            State.Discs.Add( new Disc {
+                Id = ++serial, Owner = seat, Pos = p.Pos + V.UnitZ * Eye, Velocity = aim * speed,
+                PushMultiplier = push
+            } );
+            Sound?.Invoke( Cue.Throw, p.Pos );
+        }
+    }
+
+    void Capture()
+    {
+        int alone = -1;
+        for ( int i = 0; i < Seats; ++i )
+        {
+            var r = State.Players[i];
+            if ( r.Respawn > 0 || !r.Grounded || Floor( r.Pos ) != State.HotPad ) continue;
+            if ( alone >= 0 ) { alone = -1; break; }
+            alone = i;
+        }
+
+        for ( int i = 0; i < Seats; ++i )
+        {
+            var r = State.Players[i];
+            r.Capture = i == alone ? r.Capture + Step : 0;
+            if ( r.Capture + 0.00001f < 3 ) continue;
+            Award( i, 1, "claimed the beacon" );
+            Rotate();
+            return;
+        }
+        if ( (rotateTime -= Step) <= 0 ) Rotate();
+    }
+
+    void Message( string message )
+    {
+        State.Feed = message;
+        feedTime = 3f;
+    }
+
+    void Award( int seat, int points, string reason )
+    {
+        var p = State.Players[seat];
+        p.Score += points;
+        Message( $"{p.Name} {reason}  +{points}" );
+        Sound?.Invoke( Cue.Point, p.Pos );
+        if ( p.Score < State.Target ) return;
+        State.Winner = seat;
+        State.WinnerName = p.Name;
+        State.WinnerOwner = p.Owner;
+        State.Restart = 5;
+    }
+}

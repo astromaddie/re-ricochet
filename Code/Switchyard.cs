@@ -1,0 +1,152 @@
+using Sandbox.Network;
+
+namespace Bankshift;
+
+[Title( "Switchyard" )]
+public sealed class Switchyard : Component, Component.INetworkListener
+{
+    [Property] public bool HostLobby { get; set; } = false;
+    [Property, Range( 1, 100 )] public int TargetScore { get; set; } = 12;
+    [Property] public bool EnableBeacon { get; set; } = true;
+    [Property, Range( 400, 3500 )] public float DiscSpeed { get; set; } = 1160;
+    [Property, Range( 150, 1500 )] public float Knockback { get; set; } = 585;
+    [Property, Range( 0, 12 )] public int MaxBanks { get; set; } = 3;
+    [Property, Range( 0, 1 )] public float BotPrecision { get; set; } = 0.62f;
+    [Property, Range( 60, 115 )] public float FieldOfView { get; set; } = 93;
+    [Property, Range( 0, 1 )] public float EffectsVolume { get; set; } = 0.65f;
+    [Property] public Material DeckMaterial { get; set; }
+
+    Match host;
+    Frame remote;
+    Stadium view;
+    float yaw, pitch, age;
+    int life, sequence;
+    Command pending;
+    bool firePressed;
+    readonly Dictionary<Guid, int> sequences = new();
+
+    protected override void OnStart()
+    {
+        if ( HostLobby && !Networking.IsActive && !Networking.IsConnecting )
+            Networking.CreateLobby( new LobbyConfig {
+                MaxPlayers = Arena.Seats, Hidden = true, Privacy = LobbyPrivacy.Private,
+                DestroyWhenHostLeaves = true
+            } );
+
+        if ( Networking.IsHost )
+        {
+            host = new Match( new Rules {
+                Modifiers = GetComponents<IDiscModifier>().ToArray(),
+                Target = Math.Clamp( TargetScore, 1, 100 ),
+                Objective = EnableBeacon,
+                DiscSpeed = Math.Clamp( DiscSpeed, 400, 3500 ),
+                Impulse = Math.Clamp( Knockback, 150, 1500 ),
+                Banks = Math.Clamp( MaxBanks, 0, 12 ),
+                BotPrecision = Math.Clamp( BotPrecision, 0, 1 )
+            } );
+            host.Sound = ( cue, position ) => PlayCue( (int)cue, Stadium.World( position ) );
+            if ( !Application.IsHeadless ) OnActive( Connection.Local );
+            foreach ( var c in Connection.All ) OnActive( c );
+        }
+        if ( !Application.IsHeadless ) view = new Stadium( DeckMaterial, FieldOfView );
+    }
+
+    public void OnActive( Connection channel )
+    {
+        if ( host == null || channel.IsDedicatedServer ) return;
+        host.Join( channel.Id, channel.DisplayName );
+    }
+
+    public void OnDisconnected( Connection channel )
+    {
+        host?.Leave( channel.Id );
+        sequences.Remove( channel.Id );
+    }
+
+    [Rpc.Host( NetFlags.Unreliable )]
+    void MoveInput( int serial, float forward, float left, float aim, float tilt, bool fire )
+    {
+        var id = Rpc.Caller.Id;
+        if ( host == null || host.Find( id ) < 0 ) return;
+        if ( sequences.TryGetValue( id, out int last ) && serial <= last ) return;
+        sequences[id] = serial;
+        host.Submit( id, new( forward, left, aim, tilt, fire ? Buttons.Fire : Buttons.None ) );
+    }
+
+    // Send short-lived actions reliably, independently from the analog stream.
+    [Rpc.Host]
+    void Tap( float forward, float left, float aim, float tilt, int edges, bool fire )
+    {
+        host?.Submit( Rpc.Caller.Id, new( forward, left, aim, tilt, ((Buttons)edges & ~Buttons.Fire) | (fire ? Buttons.Fire : Buttons.None) ) );
+    }
+
+    [Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Unreliable )]
+    void Snapshot( byte[] packet )
+    {
+        if ( Networking.IsHost ) return;
+        var next = FrameWire.Read( packet );
+        if ( remote != null && next.Tick <= remote.Tick ) return;
+        remote = next;
+        age = 0;
+    }
+
+    [Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Unreliable )]
+    void PlayCue( int cue, Vector3 position )
+    {
+        if ( view != null ) Effects.Play( (Cue)cue, position, EffectsVolume );
+    }
+
+    protected override void OnFixedUpdate()
+    {
+        if ( view != null && life > 0 )
+        {
+            if ( host != null )
+                host.Submit( Connection.Local.Id, pending );
+            else
+            {
+                MoveInput( ++sequence, pending.Forward, pending.Left, yaw, pitch, (pending.Held & Buttons.Fire) != 0 );
+                var edges = pending.Held & ~Buttons.Fire;
+                if ( edges != 0 ) Tap( pending.Forward, pending.Left, yaw, pitch, (int)edges, (pending.Held & Buttons.Fire) != 0 );
+            }
+            pending = pending with { Held = pending.Held & Buttons.Fire };
+            firePressed = false;
+        }
+        if ( host == null ) return;
+        host.Advance();
+        if ( Networking.IsActive && host.State.Tick % 2 == 0 && Connection.All.Count > (Networking.IsDedicatedServer ? 0 : 1) )
+            Snapshot( FrameWire.Write( host.State ) );
+    }
+
+    protected override void OnUpdate()
+    {
+        var f = host?.State ?? remote;
+        if ( f == null || view == null ) return;
+        int seat = Array.FindIndex( f.Players, p => p.Owner == Connection.Local.Id );
+        if ( seat < 0 ) return;
+        var p = f.Players[seat];
+        if ( life != p.Life )
+        {
+            life = p.Life;
+            yaw = p.Yaw;
+            pitch = p.Pitch;
+            pending = default;
+            firePressed = false;
+        }
+        var look = Input.AnalogLook;
+        yaw = (yaw + look.yaw) % 360;
+        pitch = Math.Clamp( pitch + look.pitch, -78, 78 );
+        var held = pending.Held & ~Buttons.Fire;
+        firePressed |= Input.Pressed( "Attack1" );
+        if ( firePressed || Input.Down( "Attack1" ) ) held |= Buttons.Fire;
+        if ( Input.Pressed( "Attack2" ) ) held |= Buttons.Guard;
+        if ( Input.Pressed( "Jump" ) ) held |= Buttons.Jump;
+        if ( Input.Pressed( "Run" ) ) held |= Buttons.Dash;
+        var move = Input.AnalogMove;
+        pending = new( move.x, move.y, yaw, pitch, held );
+        view.Draw( f, seat, yaw, pitch, host == null ? MathF.Min( age, 0.05f ) : 0 );
+        MatchHud.Draw( view.Camera, f, seat, Input.Down( "Score" ) );
+        age += Time.Delta;
+    }
+
+    protected override void OnDestroy() => view?.Dispose();
+}

@@ -1,0 +1,81 @@
+using System.IO;
+using V = System.Numerics.Vector3;
+
+namespace Bankshift;
+
+// Host -> clients only. Complete snapshots let a dropped packet or a late join
+// recover on the very next tick. No authority, physics or inputs are decoded.
+internal static class FrameWire
+{
+    static void WriteVector( BinaryWriter b, V v )
+    {
+        b.Write( v.X ); b.Write( v.Y ); b.Write( v.Z );
+    }
+
+    static V ReadVector( BinaryReader b ) => new( b.ReadSingle(), b.ReadSingle(), b.ReadSingle() );
+
+    public static byte[] Write( Frame f )
+    {
+        using var stream = new MemoryStream( 1024 );
+        using var b = new BinaryWriter( stream );
+        b.Write( f.Tick );
+        b.Write( f.Target );
+        b.Write( f.Winner );
+        b.Write( f.WinnerName );
+        b.Write( f.WinnerOwner.ToByteArray() );
+        b.Write( f.HotPad );
+        b.Write( f.Countdown );
+        b.Write( f.Restart );
+        b.Write( f.Feed );
+        foreach ( var p in f.Players )
+        {
+            b.Write( p.Owner.ToByteArray() );
+            b.Write( p.Name );
+            b.Write( p.Life );
+            b.Write( p.Score );
+            WriteVector( b, p.Pos );
+            WriteVector( b, p.Velocity );
+            b.Write( p.Yaw ); b.Write( p.Pitch );
+            b.Write( p.Respawn ); b.Write( p.Shield ); b.Write( p.Stun );
+            b.Write( p.HitFlash ); b.Write( p.Capture );
+            b.Write( p.DashWait ); b.Write( p.Guard ); b.Write( p.GuardWait );
+            b.Write( p.Cooldown ); b.Write( p.Charge );
+        }
+        b.Write( f.Discs.Count );
+        foreach ( var d in f.Discs )
+        {
+            b.Write( d.Id ); b.Write( d.Owner ); b.Write( d.Banks );
+            WriteVector( b, d.Pos );
+            WriteVector( b, d.Velocity );
+        }
+        return stream.ToArray();
+    }
+
+    public static Frame Read( byte[] data )
+    {
+        using var stream = new MemoryStream( data );
+        using var b = new BinaryReader( stream );
+        var f = new Frame {
+            Tick = b.ReadInt32(), Target = b.ReadInt32(), Winner = b.ReadInt32(),
+            WinnerName = b.ReadString(), WinnerOwner = new Guid( b.ReadBytes( 16 ) ),
+            HotPad = b.ReadInt32(), Countdown = b.ReadSingle(), Restart = b.ReadSingle(), Feed = b.ReadString()
+        };
+        for ( int i = 0; i < f.Players.Length; ++i )
+        {
+            f.Players[i] = new Runner {
+                Owner = new Guid( b.ReadBytes( 16 ) ), Name = b.ReadString(),
+                Life = b.ReadInt32(), Score = b.ReadInt32(), Pos = ReadVector( b ), Velocity = ReadVector( b ),
+                Yaw = b.ReadSingle(), Pitch = b.ReadSingle(), Respawn = b.ReadSingle(), Shield = b.ReadSingle(),
+                Stun = b.ReadSingle(), HitFlash = b.ReadSingle(), Capture = b.ReadSingle(), DashWait = b.ReadSingle(),
+                Guard = b.ReadSingle(), GuardWait = b.ReadSingle(), Cooldown = b.ReadSingle(), Charge = b.ReadInt32()
+            };
+        }
+        int count = b.ReadInt32();
+        for ( int i = 0; i < count; ++i )
+            f.Discs.Add( new Disc {
+                Id = b.ReadInt32(), Owner = b.ReadInt32(), Banks = b.ReadInt32(),
+                Pos = ReadVector( b ), Velocity = ReadVector( b )
+            } );
+        return f;
+    }
+}
