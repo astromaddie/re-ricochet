@@ -93,6 +93,10 @@ internal static class Flight
         if ( tab != null && tab.Lift > 0 )
             Solid( d, pad, Course.DeckDepth, 0, tab.Normals, ref time, ref face, tab.Distances, tab );
         if ( time >= best ) return;
+        // An inbound shot exactly level with the lip grazes the bend of a
+        // descending arrow. It never enters the solid below that plane.
+        if ( tab != null && tab.Lift < 0 && d.Pos.Z == pad.Z && d.Velocity.Z == 0 &&
+            V.Dot( face, tab.RampNormal ) > 0.999f ) return;
         if ( face != V.UnitZ )
         {
             var hit = d.Pos - pad + d.Velocity * time;

@@ -63,7 +63,7 @@ internal sealed class NeonDecks
         var side = Vector3.Cross( Vector3.Up, axis );
         Vector3 Local( float x, float y, float z ) => center + axis * x + side * y + Vector3.Up * z;
         // Carry the same UVs across the bend so the animated outline
-        // stays continuous from the flat lip to the raised tip.
+        // stays continuous from the flat lip to the tip.
         var left = Local( tab.Root, tab.HalfBase, 0.25f );
         var right = Local( tab.Root, -tab.HalfBase, 0.25f );
         var tip = Local( lane.End, 0, tab.Lift + 0.25f );

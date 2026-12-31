@@ -12,8 +12,8 @@ internal readonly record struct Lane( int To, V Axis, float Trigger, float Width
     public float Across( V delta ) => MathF.Abs( V.Cross( Axis, delta ).Z );
 }
 
-// A flat lip overlaps the rim. Only uphill routes bend upwards, beginning
-// at the firing line outside the deck. The underside tapers to the point.
+// The lip stays flush with the rim. The signed incline begins beyond
+// the deck at the firing line. The underside tapers to the point.
 internal sealed class LaunchTab
 {
     public readonly Lane Lane;
@@ -38,8 +38,13 @@ internal sealed class LaunchTab
         var side = V.Cross( V.UnitZ, lane.Axis );
         var run = lane.End - Root;
         var slope = lane.Axis * (HalfBase / run);
-        // A readable minimum incline for small rises and a cap for steep jumps.
-        float degrees = rise > 0 ? Math.Clamp( 15 + rise / 16, 15, 32 ) : 0;
+        // A shallow, consistent dip keeps the top visible from the deck.
+        float degrees = rise switch
+        {
+            < 0 => -10,
+            > 0 => Math.Clamp( 15 + rise / 16, 15, 32 ),
+            _ => 0
+        };
         Slope = MathF.Tan( degrees * Rad );
         Lift = Height( lane.End );
         RampNormal = Unit( V.UnitZ - lane.Axis * Slope );
@@ -48,6 +53,13 @@ internal sealed class LaunchTab
         Normals = [-lane.Axis, Unit( slope + side ), Unit( slope - side ), underside];
         float tip = V.Dot( Normals[1], lane.Axis ) * lane.End;
         Distances = [-Root, tip, tip, V.Dot( underside, lane.Axis * lane.End + V.UnitZ * Lift )];
+        // A descending wedge is convex. Clip it against both the flat lip
+        // and the sloped top so a disc can clear the space above the tip.
+        if ( Lift < 0 )
+        {
+            Normals = [.. Normals, RampNormal];
+            Distances = [.. Distances, RampDistance];
+        }
     }
 
     public float Height( float along ) => Slope * MathF.Max( 0, along - Lane.Trigger );
