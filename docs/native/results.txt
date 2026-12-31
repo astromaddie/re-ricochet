@@ -1,86 +1,92 @@
-Re:Ricochet   |   s&box native graphics host   |   Linux, software Vulkan
-179 checks from the combined run. Build messages and per-frame traces omitted.
-VR inputs were simulated. Pose checks used stationary opponents.
+Re:Ricochet    /    s&box graphics test host
+Linux x64 · Borealis.Vulkan · llvmpipe · 1280 × 720 · 60 Hz
 
-Started s&box with renderer enabled = True, headless=False
-Native scene: scenes/solstice.scene
-Lights: 4, Models: 26, cameras: 1
-PASS solstice colors clock 180/180
-PASS solstice colors active ten-bone pilot
-PASS solstice colors one nebula
-PASS solstice colors tilted disc with visible rim
-PASS solstice colors head and both limb pairs in local bounds
-PASS solstice colors reject seat outside 0 to 3
-PASS solstice colors live colour 1 on the same mesh
-PASS solstice colors live colour 2 on the same mesh
-PASS solstice colors live colour 3 on the same mesh
-PASS solstice colors live colour 4 on the same mesh
-PASS solstice colors no orphan grip during release
-PASS solstice colors empty hand after both charges
-PASS solstice colors raised parry and restored grip
-PASS solstice colors no runtime exceptions
-Native scene: scenes/crucible.scene
-Lights: 6, Models: 25, cameras: 1
-PASS crucible colors clock 180/180
-PASS crucible colors active ten-bone pilot
-PASS crucible colors one nebula
-PASS crucible colors tilted disc with visible rim
-PASS crucible colors head and both limb pairs in local bounds
-PASS crucible colors reject seat outside 0 to 3
-PASS crucible colors live colour 1 on the same mesh
-PASS crucible colors live colour 2 on the same mesh
-PASS crucible colors live colour 3 on the same mesh
-PASS crucible colors live colour 4 on the same mesh
-PASS crucible colors no orphan grip during release
-PASS crucible colors empty hand after both charges
-PASS crucible colors raised parry and restored grip
-PASS crucible colors no runtime exceptions
-Native scene: scenes/parallax.scene
-Lights: 6, Models: 27, cameras: 1
-PASS parallax colors clock 180/180
-PASS parallax colors active ten-bone pilot
-PASS parallax colors one nebula
-PASS parallax colors tilted disc with visible rim
-PASS parallax colors head and both limb pairs in local bounds
-PASS parallax colors reject seat outside 0 to 3
-PASS parallax colors live colour 1 on the same mesh
-PASS parallax colors live colour 2 on the same mesh
-PASS parallax colors live colour 3 on the same mesh
-PASS parallax colors live colour 4 on the same mesh
-PASS parallax colors no orphan grip during release
-PASS parallax colors empty hand after both charges
-PASS parallax colors raised parry and restored grip
-PASS parallax colors no runtime exceptions
-Native scene: scenes/solstice.scene
-Lights: 4, Models: 26, cameras: 1
-PASS solstice launch clock 180/180
-PASS solstice launch W launch after 24 ticks, yaw 59.98
-PASS solstice launch landing after 50 ticks, distance 6.8
+Modern Circuit and uniform checks
+PASS solstice launch local seat zero
+PASS solstice launch modern arena and nebula
+PASS solstice launch one camera
+PASS solstice launch animated triangular arrows and side lights
+PASS solstice launch colored light per pad
+PASS solstice launch red and blue neon deck patterns
+PASS solstice launch 180 fixed ticks complete the countdown
+PASS solstice launch pad 4, spawn yaw 60.0
+PASS solstice launch launch from separate tab at 152.04 beyond deck bound 143.23
+PASS solstice launch W launch after 33 ticks
+PASS solstice launch pad 4 to 6, flight 49 ticks, landing error 0.53
 PASS solstice launch jump vertical speed 317.3
 PASS solstice launch air parry 0.22s
 PASS solstice launch air dash speed 799.0
 PASS solstice launch no runtime exceptions
-Native scene: scenes/crucible.scene
-Lights: 6, Models: 25, cameras: 1
-PASS crucible launch clock 180/180
-PASS crucible launch W launch after 22 ticks, yaw -9.23
-PASS crucible launch landing after 56 ticks, distance 0.5
+PASS crucible launch local seat zero
+PASS crucible launch modern arena and nebula
+PASS crucible launch one camera
+PASS crucible launch animated triangular arrows and side lights
+PASS crucible launch colored light per pad
+PASS crucible launch red and blue neon deck patterns
+PASS crucible launch 180 fixed ticks complete the countdown
+PASS crucible launch pad 0, spawn yaw -3.2
+PASS crucible launch launch from separate tab at 146.62 beyond deck bound 137.41
+PASS crucible launch W launch after 32 ticks
+PASS crucible launch pad 0 to 1, flight 56 ticks, landing error 0.53
 PASS crucible launch jump vertical speed 317.3
 PASS crucible launch air parry 0.22s
 PASS crucible launch air dash speed 799.0
 PASS crucible launch no runtime exceptions
-Native scene: scenes/parallax.scene
-Lights: 6, Models: 27, cameras: 1
-PASS parallax launch clock 180/180
-PASS parallax launch W launch after 18 ticks, yaw 46.78
-PASS parallax launch landing after 49 ticks, distance 6.5
+PASS parallax launch local seat zero
+PASS parallax launch modern arena and nebula
+PASS parallax launch one camera
+PASS parallax launch animated triangular arrows and side lights
+PASS parallax launch colored light per pad
+PASS parallax launch red and blue neon deck patterns
+PASS parallax launch 180 fixed ticks complete the countdown
+PASS parallax launch pad 0, spawn yaw 46.8
+PASS parallax launch launch from separate tab at 135.79 beyond deck bound 125.56
+PASS parallax launch W launch after 30 ticks
+PASS parallax launch pad 0 to 8, flight 49 ticks, landing error 5.11
 PASS parallax launch jump vertical speed 317.3
 PASS parallax launch air parry 0.22s
 PASS parallax launch air dash speed 799.0
 PASS parallax launch no runtime exceptions
-Native scene: scenes/solstice.scene
-Lights: 4, Models: 26, cameras: 1
-PASS solstice vr clock 180/180
+PASS solstice climb local seat zero
+PASS solstice climb modern arena and nebula
+PASS solstice climb one camera
+PASS solstice climb 180 fixed ticks complete the countdown
+PASS solstice climb at least one uphill route
+PASS solstice climb launch from separate tab at 152.04 beyond deck bound 143.23
+PASS solstice climb W launch after 33 ticks
+PASS solstice climb pad 0 to 7, flight 56 ticks, landing error 0.53
+PASS solstice climb launch from separate tab at 152.04 beyond deck bound 143.23
+PASS solstice climb W launch after 33 ticks
+PASS solstice climb pad 7 to 0, flight 56 ticks, landing error 0.53
+PASS solstice climb no runtime exceptions
+PASS crucible climb local seat zero
+PASS crucible climb modern arena and nebula
+PASS crucible climb one camera
+PASS crucible climb 180 fixed ticks complete the countdown
+PASS crucible climb at least one uphill route
+PASS crucible climb launch from separate tab at 146.63 beyond deck bound 137.41
+PASS crucible climb W launch after 32 ticks
+PASS crucible climb pad 3 to 11, flight 53 ticks, landing error 0.53
+PASS crucible climb launch from separate tab at 146.63 beyond deck bound 137.41
+PASS crucible climb W launch after 32 ticks
+PASS crucible climb pad 11 to 3, flight 53 ticks, landing error 0.53
+PASS crucible climb no runtime exceptions
+PASS parallax climb local seat zero
+PASS parallax climb modern arena and nebula
+PASS parallax climb one camera
+PASS parallax climb 180 fixed ticks complete the countdown
+PASS parallax climb at least one uphill route
+PASS parallax climb launch from separate tab at 135.79 beyond deck bound 125.56
+PASS parallax climb W launch after 30 ticks
+PASS parallax climb pad 12 to 16, flight 56 ticks, landing error 0.53
+PASS parallax climb launch from separate tab at 135.79 beyond deck bound 125.56
+PASS parallax climb W launch after 30 ticks
+PASS parallax climb pad 16 to 12, flight 56 ticks, landing error 0.53
+PASS parallax climb no runtime exceptions
+PASS solstice vr local seat zero
+PASS solstice vr modern arena and nebula
+PASS solstice vr one camera
+PASS solstice vr 180 fixed ticks complete the countdown
 PASS solstice vr stereo camera and near plane
 PASS solstice vr spawn-aligned headset
 PASS solstice vr room-scale lean
@@ -93,9 +99,10 @@ PASS solstice vr shot follows right aim pose
 PASS solstice vr shot starts at rendered grip
 PASS solstice vr desktop restored after VR
 PASS solstice vr no runtime exceptions
-Native scene: scenes/crucible.scene
-Lights: 6, Models: 25, cameras: 1
-PASS crucible vr clock 180/180
+PASS crucible vr local seat zero
+PASS crucible vr modern arena and nebula
+PASS crucible vr one camera
+PASS crucible vr 180 fixed ticks complete the countdown
 PASS crucible vr stereo camera and near plane
 PASS crucible vr spawn-aligned headset
 PASS crucible vr room-scale lean
@@ -108,9 +115,10 @@ PASS crucible vr shot follows right aim pose
 PASS crucible vr shot starts at rendered grip
 PASS crucible vr desktop restored after VR
 PASS crucible vr no runtime exceptions
-Native scene: scenes/parallax.scene
-Lights: 6, Models: 27, cameras: 1
-PASS parallax vr clock 180/180
+PASS parallax vr local seat zero
+PASS parallax vr modern arena and nebula
+PASS parallax vr one camera
+PASS parallax vr 180 fixed ticks complete the countdown
 PASS parallax vr stereo camera and near plane
 PASS parallax vr spawn-aligned headset
 PASS parallax vr room-scale lean
@@ -123,105 +131,421 @@ PASS parallax vr shot follows right aim pose
 PASS parallax vr shot starts at rendered grip
 PASS parallax vr desktop restored after VR
 PASS parallax vr no runtime exceptions
-Native scene: scenes/solstice.scene
-Lights: 4, Models: 26, cameras: 1
-PASS solstice bank clock 180/180
-PASS solstice bank one throw, one charge spent
-PASS solstice bank bank count 1 incoming <-580.00006, -1004.5895, -0> outgoing <579.99976, 1004.58954, 0>
-PASS solstice bank no duplicate bank
-PASS solstice bank outward dash
-PASS solstice bank ring-out, clearance 32.00
-PASS solstice bank respawn with initial heading
+PASS solstice plasma local seat zero
+PASS solstice plasma modern arena and nebula
+PASS solstice plasma one camera
+PASS solstice plasma 180 fixed ticks complete the countdown
+PASS solstice plasma uniform color 1.00, 0.05, 0.42, 1.00
+PASS solstice plasma desktop throw consumed a charge
+PASS solstice plasma desktop eye origin and speed
+PASS solstice plasma head-height shot 290.0 units from pilot
+PASS solstice plasma disc follows shot, banked=False, tint=1.00, 0.05, 0.42, 1.00
+PASS solstice plasma Disc light follows shot at -271.0872,634.9867,376 in disc color
+PASS solstice plasma Textured Plasma wake core and halo follow shot in uniform color, 11 samples
+PASS solstice plasma disc and Disc light removed before afterglow
+PASS solstice plasma Plasma burst and Plasma wake fully decayed
+PASS solstice plasma no runtime exceptions
+PASS crucible plasma local seat zero
+PASS crucible plasma modern arena and nebula
+PASS crucible plasma one camera
+PASS crucible plasma 180 fixed ticks complete the countdown
+PASS crucible plasma uniform color 0.02, 0.90, 1.00, 1.00
+PASS crucible plasma desktop throw consumed a charge
+PASS crucible plasma desktop eye origin and speed
+PASS crucible plasma head-height shot 290.0 units from pilot
+PASS crucible plasma disc follows shot, banked=False, tint=0.02, 0.90, 1.00, 1.00
+PASS crucible plasma Disc light follows shot at -53.5712,-482.6266,468 in disc color
+PASS crucible plasma Textured Plasma wake core and halo follow shot in uniform color, 11 samples
+PASS crucible plasma disc and Disc light removed before afterglow
+PASS crucible plasma Plasma burst and Plasma wake fully decayed
+PASS crucible plasma no runtime exceptions
+PASS parallax plasma local seat zero
+PASS parallax plasma modern arena and nebula
+PASS parallax plasma one camera
+PASS parallax plasma 180 fixed ticks complete the countdown
+PASS parallax plasma uniform color 0.21, 1.00, 0.17, 1.00
+PASS parallax plasma desktop throw consumed a charge
+PASS parallax plasma desktop eye origin and speed
+PASS parallax plasma head-height shot 290.0 units from pilot
+PASS parallax plasma disc follows shot, banked=False, tint=0.21, 1.00, 0.17, 1.00
+PASS parallax plasma Disc light follows shot at -39.4968,-408.429,520 in disc color
+PASS parallax plasma Textured Plasma wake core and halo follow shot in uniform color, 11 samples
+PASS parallax plasma disc and Disc light removed before afterglow
+PASS parallax plasma Plasma burst and Plasma wake fully decayed
+PASS parallax plasma no runtime exceptions
+PASS solstice bank local seat zero
+PASS solstice bank modern arena and nebula
+PASS solstice bank one camera
+PASS solstice bank 180 fixed ticks complete the countdown
+PASS solstice bank uniform color 1.00, 0.05, 0.42, 1.00
+PASS solstice bank desktop throw consumed a charge
+PASS solstice bank desktop eye origin and speed
+PASS solstice bank clear incoming shot
+PASS solstice bank disc follows shot, banked=False, tint=1.00, 0.05, 0.42, 1.00
+PASS solstice bank Disc light follows shot at -460.8133,-810.9255,56 in disc color
+PASS solstice bank Textured Plasma wake core and halo follow shot in uniform color, 4 samples
+PASS solstice bank one rail reflection, new velocity=<-19.511286, 1159.8358, 0>
+PASS solstice bank Plasma burst, shock, filaments and colored light
+PASS solstice bank disc follows shot, banked=True, tint=1.00, 0.70, 0.16, 1.00
+PASS solstice bank Disc light follows shot at -525.4009,-783.5376,56 in disc color
+PASS solstice bank Textured Plasma wake core and halo follow shot in uniform color, 12 samples
+PASS solstice bank path includes bank contact
+PASS solstice bank bank flash fades
+PASS solstice bank disc and Disc light removed before afterglow
+PASS solstice bank Plasma burst and Plasma wake fully decayed
 PASS solstice bank no runtime exceptions
-Native scene: scenes/crucible.scene
-Lights: 6, Models: 25, cameras: 1
-PASS crucible bank clock 180/180
-PASS crucible bank one throw, one charge spent
-PASS crucible bank bank count 1 incoming <-1160, -0.00010141042, -0> outgoing <1160, -0.00010141042, 0>
-PASS crucible bank no duplicate bank
-PASS crucible bank outward dash
-PASS crucible bank ring-out, clearance 32.00
-PASS crucible bank respawn with initial heading
+PASS crucible bank local seat zero
+PASS crucible bank modern arena and nebula
+PASS crucible bank one camera
+PASS crucible bank 180 fixed ticks complete the countdown
+PASS crucible bank uniform color 0.02, 0.90, 1.00, 1.00
+PASS crucible bank desktop throw consumed a charge
+PASS crucible bank desktop eye origin and speed
+PASS crucible bank clear incoming shot
+PASS crucible bank disc follows shot, banked=False, tint=0.02, 0.90, 1.00, 1.00
+PASS crucible bank Disc light follows shot at -822.6888,-6.3867,56 in disc color
+PASS crucible bank Textured Plasma wake core and halo follow shot in uniform color, 4 samples
+PASS crucible bank one rail reflection, new velocity=<994.6918, 596.8151, 0>
+PASS crucible bank Plasma burst, shock, filaments and colored light
+PASS crucible bank disc follows shot, banked=True, tint=1.00, 0.70, 0.16, 1.00
+PASS crucible bank Disc light follows shot at -831.2639,63.2417,56 in disc color
+PASS crucible bank Textured Plasma wake core and halo follow shot in uniform color, 12 samples
+PASS crucible bank path includes bank contact
+PASS crucible bank bank flash fades
+PASS crucible bank disc and Disc light removed before afterglow
+PASS crucible bank Plasma burst and Plasma wake fully decayed
 PASS crucible bank no runtime exceptions
-Native scene: scenes/parallax.scene
-Lights: 6, Models: 27, cameras: 1
-PASS parallax bank clock 180/180
-PASS parallax bank one throw, one charge spent
-PASS parallax bank bank count 1 incoming <-820.24384, -820.24384, -0> outgoing <820.244, 820.2437, 0>
-PASS parallax bank no duplicate bank
-PASS parallax bank outward dash
-PASS parallax bank ring-out, clearance 32.00
-PASS parallax bank respawn with initial heading
+PASS parallax bank local seat zero
+PASS parallax bank modern arena and nebula
+PASS parallax bank one camera
+PASS parallax bank 180 fixed ticks complete the countdown
+PASS parallax bank uniform color 0.21, 1.00, 0.17, 1.00
+PASS parallax bank desktop throw consumed a charge
+PASS parallax bank desktop eye origin and speed
+PASS parallax bank clear incoming shot
+PASS parallax bank disc follows shot, banked=False, tint=0.21, 1.00, 0.17, 1.00
+PASS parallax bank Disc light follows shot at -740.5546,-749.5866,56 in disc color
+PASS parallax bank Textured Plasma wake core and halo follow shot in uniform color, 4 samples
+PASS parallax bank one rail reflection, new velocity=<281.34134, 1125.3652, 0>
+PASS parallax bank Plasma burst, shock, filaments and colored light
+PASS parallax bank disc follows shot, banked=True, tint=1.00, 0.70, 0.16, 1.00
+PASS parallax bank Disc light follows shot at -795.8525,-706.415,56 in disc color
+PASS parallax bank Textured Plasma wake core and halo follow shot in uniform color, 12 samples
+PASS parallax bank path includes bank contact
+PASS parallax bank bank flash fades
+PASS parallax bank disc and Disc light removed before afterglow
+PASS parallax bank Plasma burst and Plasma wake fully decayed
 PASS parallax bank no runtime exceptions
-Native scene: scenes/solstice.scene
-Lights: 4, Models: 26, cameras: 1
-PASS solstice feature clock 180/180
-PASS solstice feature launcher at 120.02 degrees
-PASS solstice feature landed at <-493.41153, 5.9042287, 0> near <-490, 0, 0>
-PASS solstice feature phase gate traversal
-PASS solstice feature gate blocks immediate return
-PASS solstice feature gate reopens after 2.2s
-PASS solstice feature no runtime exceptions
-Native scene: scenes/crucible.scene
-Lights: 6, Models: 25, cameras: 1
-PASS crucible feature clock 180/180
-PASS crucible feature furnace -217, first bank at 28 ticks
-PASS crucible feature furnace 217, first bank at 41 ticks
-PASS crucible feature no runtime exceptions
-Native scene: scenes/parallax.scene
-Lights: 6, Models: 27, cameras: 1
-PASS parallax feature clock 180/180
-PASS parallax feature launcher at -34.13 degrees
-PASS parallax feature spent a charge
-PASS parallax feature parry on cooldown
-PASS parallax feature landed at <-193.90576, -584.1298, 84> near <-200, -580, 84>
-PASS parallax feature cell restores ammo and parry
-PASS parallax feature cell unavailable before seven seconds
-PASS parallax feature cell respawn
-PASS parallax feature no runtime exceptions
-Native scene: scenes/parallax.scene
-Lights: 6, Models: 27, cameras: 1
-PASS parallax high clock 180/180
-PASS parallax high launcher at 46.78 degrees
-PASS parallax high landed at <-290.5741, 4.7104564, 165> near <-295, 0, 165>
-PASS parallax high launcher at 0.00 degrees
-PASS parallax high aerial fire at 345.16
-PASS parallax high high shot continues above the crossing
-PASS parallax high no runtime exceptions
-Native scene: scenes/circuit.scene
-Lights: 4, Models: 26, cameras: 1
-PASS circuit cycle clock 180/180
-PASS circuit cycle Tab+2 Crucible 1 camera, 6 lights
-PASS circuit cycle Tab+3 Parallax 1 camera, 6 lights
-PASS circuit cycle Tab+1 Solstice 1 camera, 4 lights
-PASS circuit cycle no runtime exceptions
-Native scene: scenes/circuit.scene
-Lights: 4, Models: 26, cameras: 1
-PASS circuit rounds clock 180/180
-PASS circuit rounds start Solstice
-PASS circuit rounds Solstice scores 6-5-6-12, 3211 ticks, 105 observed shots, 68 banks, 26 credited ring-outs
-PASS circuit rounds one camera after Solstice
-PASS circuit rounds start Crucible
-PASS circuit rounds Crucible scores 11-10-11-12, 6767 ticks, 263 observed shots, 343 banks, 36 credited ring-outs
-PASS circuit rounds one camera after Crucible
-PASS circuit rounds start Parallax
-PASS circuit rounds Parallax scores 4-12-8-11, 4023 ticks, 114 observed shots, 115 banks, 30 credited ring-outs
-PASS circuit rounds one camera after Parallax
-PASS circuit rounds completed Circuit
-PASS circuit rounds no runtime exceptions
-Native scene: scenes/solstice.scene
-Lights: 4, Models: 35, cameras: 1
-PASS solstice legacy clock 180/180
-PASS solstice legacy previous sky replaces the nebula
-PASS solstice legacy no runtime exceptions
-Native scene: scenes/crucible.scene
-Lights: 6, Models: 34, cameras: 1
-PASS crucible legacy clock 180/180
-PASS crucible legacy previous sky replaces the nebula
-PASS crucible legacy no runtime exceptions
-Native scene: scenes/parallax.scene
-Lights: 6, Models: 36, cameras: 1
-PASS parallax legacy clock 180/180
-PASS parallax legacy previous sky replaces the nebula
-PASS parallax legacy no runtime exceptions
-Checks failed: 0
+PASS solstice bots local seat zero
+PASS solstice bots modern arena and nebula
+PASS solstice bots one camera
+PASS solstice bots 180 fixed ticks complete the countdown
+PASS solstice bots fresh first-to-12 match, local input from Pilot.Think and three host bots
+PASS solstice bots full match, winner=3, scores=2-9-9-12, 3530 ticks, observed 124 shots, 76 banks, 29 ejections and 2 beacon awards
+PASS solstice bots intermission restarted this arena with reset scores
+PASS solstice bots no runtime exceptions
+PASS crucible bots local seat zero
+PASS crucible bots modern arena and nebula
+PASS crucible bots one camera
+PASS crucible bots 180 fixed ticks complete the countdown
+PASS crucible bots fresh first-to-12 match, local input from Pilot.Think and three host bots
+PASS crucible bots full match, winner=2, scores=5-4-12-5, 3503 ticks, observed 152 shots, 155 banks, 22 ejections and 1 beacon awards
+PASS crucible bots intermission restarted this arena with reset scores
+PASS crucible bots no runtime exceptions
+PASS parallax bots local seat zero
+PASS parallax bots modern arena and nebula
+PASS parallax bots one camera
+PASS parallax bots 180 fixed ticks complete the countdown
+PASS parallax bots fresh first-to-12 match, local input from Pilot.Think and three host bots
+PASS parallax bots full match, winner=1, scores=8-12-6-10, 4667 ticks, observed 204 shots, 199 banks, 28 ejections and 7 beacon awards
+PASS parallax bots intermission restarted this arena with reset scores
+PASS parallax bots no runtime exceptions
+PASS solstice colors active ten-bone pilot
+PASS solstice colors visible charged disc and matching color
+PASS solstice colors reject invalid uniform seats
+PASS solstice colors live suit, disc and light switch to uniform 1
+PASS solstice colors live suit, disc and light switch to uniform 2
+PASS solstice colors live suit, disc and light switch to uniform 3
+PASS solstice colors live suit, disc and light switch to uniform 4
+PASS solstice colors raised parry and gold disc
+PASS solstice colors no held disc or light during release
+PASS solstice colors empty hand after both charges
+PASS solstice colors no runtime exceptions
+
+Classic Circuit checks, including the bank retest after the trail sampler fix
+PASS rc_arena launch local seat zero
+PASS rc_arena launch expected RcArena, loaded RcArena
+PASS rc_arena launch single classic sky
+PASS rc_arena launch 8 red and blue unshadowed spill lights
+PASS rc_arena launch arena beams
+PASS rc_arena launch one camera
+PASS rc_arena launch animated WAD arrow advanced
+PASS rc_arena launch 180 fixed ticks complete the countdown
+PASS rc_arena launch spawn at marked pad 2 with launch lane
+PASS rc_arena launch spawn heading 15.34, trigger 15.34
+PASS rc_arena launch W launch after 28 ticks
+PASS rc_arena launch pad 2 to 6, relay=False, flight 60 ticks, landing error 0.00
+PASS rc_arena launch desktop trigger creates a shot
+PASS rc_arena launch no runtime exceptions
+PASS rc_deathmatch launch local seat zero
+PASS rc_deathmatch launch expected RcDeathmatch, loaded RcDeathmatch
+PASS rc_deathmatch launch single classic sky
+PASS rc_deathmatch launch 10 red and blue unshadowed spill lights
+PASS rc_deathmatch launch arena beams
+PASS rc_deathmatch launch one camera
+PASS rc_deathmatch launch animated WAD arrow advanced
+PASS rc_deathmatch launch 180 fixed ticks complete the countdown
+PASS rc_deathmatch launch spawn at marked pad 1 with launch lane
+PASS rc_deathmatch launch spawn heading 90.00, trigger 90.00
+PASS rc_deathmatch launch W launch after 29 ticks
+PASS rc_deathmatch launch pad 1 to 2, relay=False, flight 54 ticks, landing error 1.00
+PASS rc_deathmatch launch desktop trigger creates a shot
+PASS rc_deathmatch launch no runtime exceptions
+PASS rc_deathmatch2 launch local seat zero
+PASS rc_deathmatch2 launch expected RcDeathmatch2, loaded RcDeathmatch2
+PASS rc_deathmatch2 launch single classic sky
+PASS rc_deathmatch2 launch 18 red and blue unshadowed spill lights
+PASS rc_deathmatch2 launch arena beams
+PASS rc_deathmatch2 launch one camera
+PASS rc_deathmatch2 launch animated WAD arrow advanced
+PASS rc_deathmatch2 launch 180 fixed ticks complete the countdown
+PASS rc_deathmatch2 launch spawn at marked pad 0 with launch lane
+PASS rc_deathmatch2 launch spawn heading 90.00, trigger 90.00
+PASS rc_deathmatch2 launch W launch after 29 ticks
+PASS rc_deathmatch2 launch pad 0 to 1, relay=False, flight 54 ticks, landing error 0.00
+PASS rc_deathmatch2 launch desktop trigger creates a shot
+PASS rc_deathmatch2 launch no runtime exceptions
+PASS rc_arena vr local seat zero
+PASS rc_arena vr expected RcArena, loaded RcArena
+PASS rc_arena vr single classic sky
+PASS rc_arena vr 8 red and blue unshadowed spill lights
+PASS rc_arena vr arena beams
+PASS rc_arena vr one camera
+PASS rc_arena vr animated WAD arrow advanced
+PASS rc_arena vr 180 fixed ticks complete the countdown
+PASS rc_arena vr stereo camera and near plane
+PASS rc_arena vr spawn-aligned headset
+PASS rc_arena vr room-scale lean
+PASS rc_arena vr snap pivots at head
+PASS rc_arena vr held stick stays latched
+PASS rc_arena vr manual recenter
+PASS rc_arena vr hide untracked hand
+PASS rc_arena vr tracked trigger to host
+PASS rc_arena vr shot follows right aim pose
+PASS rc_arena vr shot starts at rendered grip
+PASS rc_arena vr desktop restored after VR
+PASS rc_arena vr no runtime exceptions
+PASS rc_deathmatch vr local seat zero
+PASS rc_deathmatch vr expected RcDeathmatch, loaded RcDeathmatch
+PASS rc_deathmatch vr single classic sky
+PASS rc_deathmatch vr 10 red and blue unshadowed spill lights
+PASS rc_deathmatch vr arena beams
+PASS rc_deathmatch vr one camera
+PASS rc_deathmatch vr animated WAD arrow advanced
+PASS rc_deathmatch vr 180 fixed ticks complete the countdown
+PASS rc_deathmatch vr stereo camera and near plane
+PASS rc_deathmatch vr spawn-aligned headset
+PASS rc_deathmatch vr room-scale lean
+PASS rc_deathmatch vr snap pivots at head
+PASS rc_deathmatch vr held stick stays latched
+PASS rc_deathmatch vr manual recenter
+PASS rc_deathmatch vr hide untracked hand
+PASS rc_deathmatch vr tracked trigger to host
+PASS rc_deathmatch vr shot follows right aim pose
+PASS rc_deathmatch vr shot starts at rendered grip
+PASS rc_deathmatch vr desktop restored after VR
+PASS rc_deathmatch vr no runtime exceptions
+PASS rc_deathmatch2 vr local seat zero
+PASS rc_deathmatch2 vr expected RcDeathmatch2, loaded RcDeathmatch2
+PASS rc_deathmatch2 vr single classic sky
+PASS rc_deathmatch2 vr 18 red and blue unshadowed spill lights
+PASS rc_deathmatch2 vr arena beams
+PASS rc_deathmatch2 vr one camera
+PASS rc_deathmatch2 vr animated WAD arrow advanced
+PASS rc_deathmatch2 vr 180 fixed ticks complete the countdown
+PASS rc_deathmatch2 vr stereo camera and near plane
+PASS rc_deathmatch2 vr spawn-aligned headset
+PASS rc_deathmatch2 vr room-scale lean
+PASS rc_deathmatch2 vr snap pivots at head
+PASS rc_deathmatch2 vr held stick stays latched
+PASS rc_deathmatch2 vr manual recenter
+PASS rc_deathmatch2 vr hide untracked hand
+PASS rc_deathmatch2 vr tracked trigger to host
+PASS rc_deathmatch2 vr shot follows right aim pose
+PASS rc_deathmatch2 vr shot starts at rendered grip
+PASS rc_deathmatch2 vr desktop restored after VR
+PASS rc_deathmatch2 vr no runtime exceptions
+PASS classic cycle local seat zero
+PASS classic cycle expected RcArena, loaded RcArena
+PASS classic cycle single classic sky
+PASS classic cycle 8 red and blue unshadowed spill lights
+PASS classic cycle arena beams
+PASS classic cycle one camera
+PASS classic cycle animated WAD arrow advanced
+PASS classic cycle 180 fixed ticks complete the countdown
+PASS classic cycle expected RcDeathmatch, loaded RcDeathmatch
+PASS classic cycle single classic sky
+PASS classic cycle 10 red and blue unshadowed spill lights
+PASS classic cycle arena beams
+PASS classic cycle one camera
+PASS classic cycle Tab+6 starts a fresh round in rc_deathmatch
+PASS classic cycle expected RcDeathmatch2, loaded RcDeathmatch2
+PASS classic cycle single classic sky
+PASS classic cycle 18 red and blue unshadowed spill lights
+PASS classic cycle arena beams
+PASS classic cycle one camera
+PASS classic cycle Tab+7 starts a fresh round in rc_deathmatch2
+PASS classic cycle expected RcArena, loaded RcArena
+PASS classic cycle single classic sky
+PASS classic cycle 8 red and blue unshadowed spill lights
+PASS classic cycle arena beams
+PASS classic cycle one camera
+PASS classic cycle Tab+5 starts a fresh round in rc_arena
+PASS classic cycle no runtime exceptions
+PASS classic rounds local seat zero
+PASS classic rounds expected RcArena, loaded RcArena
+PASS classic rounds single classic sky
+PASS classic rounds 8 red and blue unshadowed spill lights
+PASS classic rounds arena beams
+PASS classic rounds one camera
+PASS classic rounds animated WAD arrow advanced
+PASS classic rounds 180 fixed ticks complete the countdown
+PASS classic rounds classic rotation enabled
+PASS classic rounds expected RcArena, loaded RcArena
+PASS classic rounds single classic sky
+PASS classic rounds 8 red and blue unshadowed spill lights
+PASS classic rounds arena beams
+PASS classic rounds one camera
+PASS classic rounds rc_arena match point fixture, actual shot
+PASS classic rounds rc_arena ejection awarded to local pilot, score=12, feed=Unnammed Player ejected Target 1  +1
+PASS classic rounds round restarted on rc_deathmatch
+PASS classic rounds expected RcDeathmatch, loaded RcDeathmatch
+PASS classic rounds single classic sky
+PASS classic rounds 10 red and blue unshadowed spill lights
+PASS classic rounds arena beams
+PASS classic rounds one camera
+PASS classic rounds rc_deathmatch match point fixture, actual shot
+PASS classic rounds rc_deathmatch ejection awarded to local pilot, score=12, feed=Unnammed Player ejected Target 1  +1
+PASS classic rounds round restarted on rc_deathmatch2
+PASS classic rounds expected RcDeathmatch2, loaded RcDeathmatch2
+PASS classic rounds single classic sky
+PASS classic rounds 18 red and blue unshadowed spill lights
+PASS classic rounds arena beams
+PASS classic rounds one camera
+PASS classic rounds rc_deathmatch2 match point fixture, actual shot
+PASS classic rounds rc_deathmatch2 ejection awarded to local pilot, score=12, feed=Unnammed Player ejected Target 1  +1
+PASS classic rounds round restarted on rc_arena
+PASS classic rounds no runtime exceptions
+PASS rc_arena bots local seat zero
+PASS rc_arena bots expected RcArena, loaded RcArena
+PASS rc_arena bots single classic sky
+PASS rc_arena bots 8 red and blue unshadowed spill lights
+PASS rc_arena bots arena beams
+PASS rc_arena bots one camera
+PASS rc_arena bots animated WAD arrow advanced
+PASS rc_arena bots 180 fixed ticks complete the countdown
+PASS rc_arena bots fresh first-to-12 match, local input from Pilot.Think and three host bots
+PASS rc_arena bots full match, winner=3, scores=8-6-9-12, 8599 ticks, observed 402 shots, 320 banks, 32 ejections and 0 beacon awards
+PASS rc_arena bots intermission restarted this arena with reset scores
+PASS rc_arena bots no runtime exceptions
+PASS rc_deathmatch bots local seat zero
+PASS rc_deathmatch bots expected RcDeathmatch, loaded RcDeathmatch
+PASS rc_deathmatch bots single classic sky
+PASS rc_deathmatch bots 10 red and blue unshadowed spill lights
+PASS rc_deathmatch bots arena beams
+PASS rc_deathmatch bots one camera
+PASS rc_deathmatch bots animated WAD arrow advanced
+PASS rc_deathmatch bots 180 fixed ticks complete the countdown
+PASS rc_deathmatch bots fresh first-to-12 match, local input from Pilot.Think and three host bots
+PASS rc_deathmatch bots full match, winner=2, scores=11-7-12-9, 12368 ticks, observed 674 shots, 277 banks, 38 ejections and 0 beacon awards
+PASS rc_deathmatch bots intermission restarted this arena with reset scores
+PASS rc_deathmatch bots no runtime exceptions
+PASS rc_deathmatch2 bots local seat zero
+PASS rc_deathmatch2 bots expected RcDeathmatch2, loaded RcDeathmatch2
+PASS rc_deathmatch2 bots single classic sky
+PASS rc_deathmatch2 bots 18 red and blue unshadowed spill lights
+PASS rc_deathmatch2 bots arena beams
+PASS rc_deathmatch2 bots one camera
+PASS rc_deathmatch2 bots animated WAD arrow advanced
+PASS rc_deathmatch2 bots 180 fixed ticks complete the countdown
+PASS rc_deathmatch2 bots fresh first-to-12 match, local input from Pilot.Think and three host bots
+PASS rc_deathmatch2 bots full match, winner=1, scores=8-12-11-8, 17587 ticks, observed 1023 shots, 284 banks, 39 ejections and 0 beacon awards
+PASS rc_deathmatch2 bots intermission restarted this arena with reset scores
+PASS rc_deathmatch2 bots no runtime exceptions
+PASS rc_arena bank local seat zero
+PASS rc_arena bank expected RcArena, loaded RcArena
+PASS rc_arena bank single classic sky
+PASS rc_arena bank 8 red and blue unshadowed spill lights
+PASS rc_arena bank arena beams
+PASS rc_arena bank one camera
+PASS rc_arena bank animated WAD arrow advanced
+PASS rc_arena bank 180 fixed ticks complete the countdown
+PASS rc_arena bank uniform color 0.16, 0.97, 0.98, 1.00
+PASS rc_arena bank desktop throw consumed a charge
+PASS rc_arena bank desktop rail origin and speed
+PASS rc_arena bank clear incoming shot
+PASS rc_arena bank disc follows shot, banked=False, tint=0.16, 0.97, 0.98, 1.00
+PASS rc_arena bank Disc light follows shot at -851.028,-550.5983,40 in disc color
+PASS rc_arena bank Textured Plasma wake core and halo follow shot in uniform color, 13 samples
+PASS rc_arena bank one rail reflection, new velocity=<1148.1943, 165.07584, 0>
+PASS rc_arena bank Plasma burst, shock, filaments and colored light
+PASS rc_arena bank disc follows shot, banked=True, tint=1.00, 0.70, 0.16, 1.00
+PASS rc_arena bank Disc light follows shot at -831.9703,-483.0821,40 in disc color
+PASS rc_arena bank Textured Plasma wake core and halo follow shot in uniform color, 14 samples
+PASS rc_arena bank path includes bank contact
+PASS rc_arena bank bank flash fades
+PASS rc_arena bank disc and Disc light removed before afterglow
+PASS rc_arena bank Plasma burst and Plasma wake fully decayed
+PASS rc_arena bank no runtime exceptions
+PASS rc_deathmatch bank local seat zero
+PASS rc_deathmatch bank expected RcDeathmatch, loaded RcDeathmatch
+PASS rc_deathmatch bank single classic sky
+PASS rc_deathmatch bank 10 red and blue unshadowed spill lights
+PASS rc_deathmatch bank arena beams
+PASS rc_deathmatch bank one camera
+PASS rc_deathmatch bank animated WAD arrow advanced
+PASS rc_deathmatch bank 180 fixed ticks complete the countdown
+PASS rc_deathmatch bank uniform color 1.00, 0.24, 0.66, 1.00
+PASS rc_deathmatch bank desktop throw consumed a charge
+PASS rc_deathmatch bank desktop rail origin and speed
+PASS rc_deathmatch bank clear incoming shot
+PASS rc_deathmatch bank disc follows shot, banked=False, tint=1.00, 0.24, 0.66, 1.00
+PASS rc_deathmatch bank Disc light follows shot at -697.5035,-750.3759,40 in disc color
+PASS rc_deathmatch bank Textured Plasma wake core and halo follow shot in uniform color, 13 samples
+PASS rc_deathmatch bank one rail reflection, new velocity=<281.3415, 1125.3655, 0>
+PASS rc_deathmatch bank Plasma burst, shock, filaments and colored light
+PASS rc_deathmatch bank disc follows shot, banked=True, tint=1.00, 0.70, 0.16, 1.00
+PASS rc_deathmatch bank Disc light follows shot at -752.801,-707.2038,40 in disc color
+PASS rc_deathmatch bank Textured Plasma wake core and halo follow shot in uniform color, 14 samples
+PASS rc_deathmatch bank path includes bank contact
+PASS rc_deathmatch bank bank flash fades
+PASS rc_deathmatch bank disc and Disc light removed before afterglow
+PASS rc_deathmatch bank Plasma burst and Plasma wake fully decayed
+PASS rc_deathmatch bank no runtime exceptions
+PASS rc_deathmatch2 bank local seat zero
+PASS rc_deathmatch2 bank expected RcDeathmatch2, loaded RcDeathmatch2
+PASS rc_deathmatch2 bank single classic sky
+PASS rc_deathmatch2 bank 18 red and blue unshadowed spill lights
+PASS rc_deathmatch2 bank arena beams
+PASS rc_deathmatch2 bank one camera
+PASS rc_deathmatch2 bank animated WAD arrow advanced
+PASS rc_deathmatch2 bank 180 fixed ticks complete the countdown
+PASS rc_deathmatch2 bank uniform color 0.42, 1.00, 0.21, 1.00
+PASS rc_deathmatch2 bank desktop throw consumed a charge
+PASS rc_deathmatch2 bank desktop rail origin and speed
+PASS rc_deathmatch2 bank clear incoming shot
+PASS rc_deathmatch2 bank disc follows shot, banked=False, tint=0.42, 1.00, 0.21, 1.00
+PASS rc_deathmatch2 bank Disc light follows shot at 489.8833,-1137.629,40 in disc color
+PASS rc_deathmatch2 bank Textured Plasma wake core and halo follow shot in uniform color, 13 samples
+PASS rc_deathmatch2 bank one rail reflection, new velocity=<-1127.3052, 273.46497, 0>
+PASS rc_deathmatch2 bank Plasma burst, shock, filaments and colored light
+PASS rc_deathmatch2 bank disc follows shot, banked=True, tint=1.00, 0.70, 0.16, 1.00
+PASS rc_deathmatch2 bank Disc light follows shot at 447.0987,-1193.227,40 in disc color
+PASS rc_deathmatch2 bank Textured Plasma wake core and halo follow shot in uniform color, 14 samples
+PASS rc_deathmatch2 bank path includes bank contact
+PASS rc_deathmatch2 bank bank flash fades
+PASS rc_deathmatch2 bank disc and Disc light removed before afterglow
+PASS rc_deathmatch2 bank Plasma burst and Plasma wake fully decayed
+PASS rc_deathmatch2 bank no runtime exceptions
+
+543 checks passed across the two suites.

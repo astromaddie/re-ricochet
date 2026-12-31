@@ -8,22 +8,33 @@ A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilo
 
 ![Parallax from the first launch, with the HUD, the held disc, pilots and the beacon visible](docs/native/parallax.png)
 
-*Captured in s&box during a scripted playtest. [See all three arenas and the test results](docs/playtest.md).*
+*Captured in s&box during a scripted playtest. [See both rotations and the test results](docs/playtest.md).*
 
 ## Play the Circuit
 
 1. Clone or extract the project and open [**re-ricochet.sbproj**](re-ricochet.sbproj) in the [s&box editor](https://sbox.game/learn/getting-started). Open **Assets/scenes/circuit.scene** and press **Play**.
-2. Start on Solstice with three bots. Hold **W** for the first crossing. Run along a cyan arrow to launch toward another platform. At forks, aim your movement along the lane you want. A white bar marks a climb. Find the gold beacon on the radar.
+2. Start on Solstice with three bots. Hold **W** for the first crossing. Use the entire black deck to dodge. To launch, run outward onto a yellow triangle beyond the rim. A white bar marks a climb. Two mark a rise of at least 200 units. Find the gold beacon on the radar.
 3. Play through the rotation below, or hold **Tab** and press a number as host to switch immediately. Changing arenas starts a fresh round and keeps the players. Select a dedicated scene in **Assets/scenes/** to practice one map on repeat.
 
 | Shortcut | Arena | How to play it |
 | --- | --- | --- |
-| Tab + 1 | [Solstice](docs/arenas.md#solstice) | Fight across seven level decks. Press E on either violet gate pad to flank through the opposite gate. |
-| Tab + 2 | [Crucible](docs/arenas.md#crucible) | Reach the upper pair of hexagons. Use striped furnace stacks for cover and bank shots. |
-| Tab + 3 | [Parallax](docs/arenas.md#parallax) | Cross above or below a rival. Collect a mint cell to refill throws and reset dash and parry. |
+| Tab + 1 | [Solstice](docs/arenas.md#solstice) | Climb from the central hub to either high balcony. Press E on either violet gate pad to flank through the opposite gate. |
+| Tab + 2 | [Crucible](docs/arenas.md#crucible) | Take the high walkways or slip underneath. Use striped furnace stacks for cover and bank shots. |
+| Tab + 3 | [Parallax](docs/arenas.md#parallax) | Cross beneath the four-deck upper orbit or take a side route to the top. Collect a mint cell to refill throws and reset dash and parry. |
 | Tab + 4 | [Switchyard](docs/switchyard.png) | Practice on the original Re:Ricochet grid, available separately from the three-map rotation. |
+| Tab + 5 | [rc_arena](Assets/scenes/rc_arena.scene) | Work the two loops, bank off the yellow rails or throw through a violet portal. |
+| Tab + 6 | [rc_deathmatch](Assets/scenes/rc_deathmatch.scene) | Take a corner launcher and let the second jump carry you to the upper tier. |
+| Tab + 7 | [rc_deathmatch2](Assets/scenes/rc_deathmatch2.scene) | Drop through three levels of decks and intercept opponents at the two recharge cells. |
 
-[See overhead and deck-level views, route details and design references](docs/arenas.md). Re:Ricochet is an independent fan project inspired by Valve’s Ricochet. The arena layouts, space panorama and gameplay code were built for this project. The [player mesh and seven textures](tools/player/README.md) come from Valve’s Ricochet. No GoldSrc installation is needed.
+## Play the Classic Circuit
+
+Open [**Assets/scenes/classic.scene**](Assets/scenes/classic.scene) to cycle through the three imported maps. The classic scenes start with ring-out scoring and the beacon disabled. Host shortcuts change the arena and keep your session’s rules. Run along the animated yellow arrows to launch. Level desktop shots line up with the thin reflective rails.
+
+Both circuits use the original red and blue geometric patterns on black, with emission masks and coloured spill lights. The classic decks keep their original texture coordinates. The six original sky faces surround the play space. The modern Circuit keeps its own nebula and the optional earlier backdrops. [Explore all six layouts](docs/arenas.md).
+
+Re:Ricochet is an independent fan project. The original maps, WAD textures, sky and [player model](tools/player/README.md) come from Valve’s Ricochet. The new disc is modelled after the held and flying models in the supplied July 2002 archive. All converted assets needed to play are included.
+
+## Controls
 
 | Default control | Action |
 | --- | --- |
@@ -54,6 +65,14 @@ On Index controllers, use the left A and B buttons for X and Y. Turn your left w
 
 [Verification and headset checklist](docs/playtest.md#vr-checks). This build has been tested with simulated poses. Physical headset testing is still pending.
 
+## Disc and plasma
+
+![The eight deployed points and glowing inner and outer tracks of a disc in flight](docs/native/disc.png)
+
+The [disc mesh](Code/Presentation/DiscModel.cs) has a hollow 16-sided grip and eight swept points that extend in flight. A [metal shader](Assets/shaders/disc_metal.shader) lights the rim in the pilot’s colour. A travelling point light illuminates nearby surfaces. A bank turns the disc gold, throws sparks away from the contact and leaves the original pilot colour in the fading trail.
+
+The [wake and burst code](Code/Presentation/Plasma.cs) uses a 0.21-second position history and keeps the exact contact in the path. A portal breaks the path. The [alpha profiles](Code/Presentation/PlasmaMaterials.cs) soften each layer. The host sends the bounce point and normal, and each client draws the effect locally.
+
 ## Player uniforms
 
 ![Staged s&box comparison of the four uniforms with matching discs on Solstice](docs/native/uniforms.png)
@@ -72,16 +91,17 @@ The [cloth shader](Assets/shaders/ricochet_cloth.shader) dyes the original orang
 
 ## Mod the game
 
-With editor gizmos visible, select the arena controller to see pad indices, spawn positions and launch arcs. Change **Starting Arena** to preview another course. The full scene, lighting and camera are built at play time. Disable **Rotate Arenas** to repeat the current course. The component also controls the score limit, disc speed, knockback, maximum bounces, bot precision, field of view and effects volume. Disable **Enable Beacon** to score only on ring-outs. Enable **Use Previous Skyboxes** to restore the earlier backdrops and lighting. Assign **Deck Material** to override the arena's floor VMAT.
+With editor gizmos visible, select the arena controller to see pad indices, spawn positions and launch arcs. Change **Starting Arena** to preview another course. The full scene, lighting and camera are built at play time. Disable **Rotate Arenas** to repeat the current course. The component also controls the score limit, disc speed, knockback, maximum bounces, bot precision, field of view and effects volume. Disable **Enable Beacon** to score only on ring-outs. On the modern maps, enable **Use Previous Skyboxes** to restore the earlier backdrops and lighting. Assign **Deck Material** to override the modern floor VMAT.
 
 For an example mod, add [Vault Boost](Code/VaultBoost.cs) to the same object and set **Speed Scale** to 1.5. Compare ground and aerial throws. To create another mod, implement [IDiscModifier](Code/Simulation/IDiscModifier.cs) in a component in `Code/`. The host calls enabled modifiers in order when a pilot throws. The context includes the arena ID, seat, pad index (−1 in flight), airborne status and beacon occupancy. Set `Speed` in world units per second and scale `PushMultiplier`. The host clamps the results. A parried disc keeps the tuning.
 
 | Change | Start here |
 | --- | --- |
-| Pads, launch connections, rim, spawns and beacon sequence | [Courses.cs](Code/Simulation/Courses.cs) |
+| Pads, launch connections, rim, spawns and beacon sequence | [ModernCourses.cs](Code/Simulation/ModernCourses.cs) and [Courses.cs](Code/Simulation/Courses.cs) |
+| Classic geometry, launchers and lighting | [Importer](tools/classic/README.md), [ClassicLayout.cs](Code/Simulation/ClassicLayout.cs) and [ClassicWorld.cs](Code/Presentation/ClassicWorld.cs) |
 | Geometry, gates, pickups, furnace stacks and rails | [Coursescapes.cs](Code/Presentation/Coursescapes.cs) |
 | Scenery and lighting | [Nebula.cs](Code/Presentation/Nebula.cs), [Backdrops.cs](Code/Presentation/Backdrops.cs) and [Stadium.cs](Code/Presentation/Stadium.cs) |
-| Deck and frame textures | [Material generator and VMAT guide](tools/materials/README.md) |
+| Deck patterns, launcher surfaces and custom finishes | [NeonDecks.cs](Code/Presentation/NeonDecks.cs), [WAD materials](Assets/classic/materials/) and [optional deck finishes](tools/materials/README.md) |
 | Movement, abilities, scoring and round progression | [Match.cs](Code/Simulation/Match.cs) |
 | Swept collisions, reflections and parries | [Flight.cs](Code/Simulation/Flight.cs) |
 | Bot navigation and aim | [Pilot.cs](Code/Simulation/Pilot.cs) |
@@ -92,6 +112,13 @@ For an example mod, add [Vault Boost](Code/VaultBoost.cs) to the same object and
 The host runs at 60 Hz. Keep [Physics.config](ProjectSettings/Physics.config), the project tick rate and `Arena.Step` in sync. Extra scenery has no gameplay collision by itself. The [arena guide](docs/arenas.md#editing-a-course) explains how to change a layout and rerun traversal checks.
 
 ## Local asset tools
+
+The [classic importer](tools/classic/README.md) rebuilds the three levels, all 65 WAD materials and six sky faces with Python 3.10 or later. To compare the output with the included assets, use a separate destination.
+
+```sh
+python3 tools/classic/import_levels.py /path/to/ricochet_2002-07-12.zip --output /tmp/classic-check
+diff -qr Assets/classic /tmp/classic-check
+```
 
 Read the [GoldSrc source review and archive findings](docs/migration.md) for background. Use Python 3.9 or later. The first two commands print JSON inventories. The third creates a folder of PNGs, VMATs and a manifest under `Assets/materials/imported_wad/`.
 
@@ -109,9 +136,10 @@ The simulation and scene checks use the .NET 10 SDK. Archive tests use synthetic
 
 ```sh
 dotnet run --project tests/Simulation.csproj -c Release
+python3 -B -m unittest discover -s tools/classic -v
 python3 -B -m unittest discover -s tools/wad -v
 python3 -B -m unittest discover -s tools/bsp -v
 python3 -B -m unittest discover -s tools/materials -v
 ```
 
-All three arenas completed first-to-12 rounds in the [native s&box playtest](docs/playtest.md). The graphics host used scripted inputs and software Vulkan. Live multiplayer, audio playback, hardware performance and human play feel still need a separate check. See the [verification notes](docs/migration.md#verification).
+See the [native s&box playtest](docs/playtest.md) for results and in-game captures. The graphics host used scripted inputs and software Vulkan. Live multiplayer, audio playback, hardware performance and human play feel still need a separate check. See the [verification notes](docs/migration.md#verification).

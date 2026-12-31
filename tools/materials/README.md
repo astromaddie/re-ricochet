@@ -21,7 +21,9 @@ To compare the earlier lighting and scenery, enable **Use Previous Skyboxes** on
 
 ## Decks and frames
 
-The four opaque s&box Standard materials under [Assets/materials/arenas](../../Assets/materials/arenas) use one UV tile per face. The table describes the base colors at white model tint. The default nebula setting darkens the stock decks and brightens the cyan launch markings. Assigning a custom **Deck Material** bypasses the stock deck tint.
+The modern Circuit uses the original red and blue [WAD materials](../../Assets/classic/materials) by default. [NeonDecks.cs](../../Code/Presentation/NeonDecks.cs) assigns the first motif to Solstice, the second to Crucible and the third to Parallax. The central Solstice platform uses the split design. Yellow triangles use eight animation frames on the projecting launchers. Rebuild these surfaces with the [classic importer](../classic/README.md).
+
+The earlier deck finishes are still under [Assets/materials/arenas](../../Assets/materials/arenas). Assign one as **Deck Material** to change the modern deck faces. Leave the field empty to restore the WAD patterns. The frame material remains in use on walls and furnace stacks.
 
 | VMAT | Size | Surface |
 | --- | --- | --- |

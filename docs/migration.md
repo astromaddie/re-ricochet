@@ -16,7 +16,7 @@ The public [Valve Half-Life SDK at b1b5cf5](https://github.com/ValveSoftware/hal
 
 The [fork's build](https://github.com/astromaddie/ricochet-vr/blob/e180d2616135152b5cc5d9990391dda134541df4/game/CMakeLists.txt) targets GoldSrc-compatible client and server libraries. Its [Steam Frame notes](https://github.com/astromaddie/ricochet-vr/blob/e180d2616135152b5cc5d9990391dda134541df4/docs/STEAM_FRAME.md) describe an external Steam installation for the game assets. The native controller, display and account integration are specific to that platform.
 
-The [HL1 SDK license](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/LICENSE) describes modified Valve games running on the Half-Life 1 engine. Do not assume it grants Source 2 distribution rights. Re:Ricochet contains independently written C#, original arena geometry and effects, and the [owner-supplied Ricochet player model and textures](../tools/player/README.md).
+The [HL1 SDK license](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/LICENSE) describes modified Valve games running on the Half-Life 1 engine. Do not assume it grants Source 2 distribution rights. Re:Ricochet combines independently written C# and original modern courses with two sets of owner-supplied assets. The [player model and textures](../tools/player/README.md) came from a separate mesh export. The classic maps, WAD and sky came from Valve’s July 12, 2002 build of *Ricochet*.
 
 ## Archive findings
 
@@ -34,32 +34,72 @@ Each BSP is version 30 and lists only `ricochet.wad` in its worldspawn WAD field
 
 Together the maps reference 30 distinct entries. All three share 27, including the eight frames each of `arrow1` and `square1`. The remaining 35 WAD entries do not appear in these maps' texture tables. These counts include utility surfaces such as `clip` and `aaatrigger`. A texture table describes dependencies, so the counts alone cannot establish which surfaces appear on screen.
 
-For original mods, group numbered frames by material when planning animations. The importer currently writes each frame separately. Re:Ricochet builds its own lane markings, beacon and discs. The archive supplied design references and metadata. The layouts and arena materials were created for Re:Ricochet. See the [three new arenas](arenas.md) for the design cues taken from each map.
+## Classic level import
+
+Open [classic.scene](../Assets/scenes/classic.scene) for a three-map rotation starting with `rc_arena`. The classic scenes default to ring-outs with the beacon disabled. Hosts can select [rc_arena](../Assets/scenes/rc_arena.scene) with **Tab + 5**, [rc_deathmatch](../Assets/scenes/rc_deathmatch.scene) with **Tab + 6** and [rc_deathmatch2](../Assets/scenes/rc_deathmatch2.scene) with **Tab + 7**. A shortcut changes the map and retains the active scene’s rules.
+
+The [level importer](../tools/classic/README.md) reads ten files from a local copy of the supplied ZIP or its extracted `ricochet` directory. To inspect the output separately, run this from the project root.
+
+```sh
+python3 tools/classic/import_levels.py /path/to/ricochet_2002-07-12.zip --output /tmp/classic-check
+```
+
+Omit `--output` to rebuild [Assets/classic](../Assets/classic/). The ZIP and directory imports each produced 185 files that matched byte for byte. The game reads the converted data directly.
+
+| Map | Landing surfaces | Jump brushes | Directed launches | Distinct deck heights |
+| --- | ---: | ---: | ---: | ---: |
+| rc_arena | 12 | 16 | 16 | 1 |
+| rc_deathmatch | 9 | 24 | 20 | 2 |
+| rc_deathmatch2 | 18 | 44 | 44 | 3 |
+
+Four of the 84 jump brushes are midair relays on `rc_deathmatch`. Each extends an existing jump, giving **80 directed launch routes** across the three maps. On `rc_arena`, eight decks form two launch loops. Players can walk onto the four small tiles around the central pickup. The four side portals carry pilots and discs between loops. These connections are separate from the launch count.
+
+- [Layout conversion](../tools/classic/layout.py) records deck and rail footprints, heights, spawns, triggers and pickup positions in [layouts.json](../Assets/classic/layouts.json). [ClassicLayout.cs](../Code/Simulation/ClassicLayout.cs) uses those convex shapes for the host simulation. Checking both the footprint and height lets a pilot land on the right floor where decks overlap.
+- [Geometry conversion](../tools/classic/geometry.py) triangulates visible BSP faces, projects the original texture axes and groups surfaces by material. Each map gets a mesh JSON with light positions and beam endpoints. The archive lacks the shared laser sprite, so [ClassicWorld.cs](../Code/Presentation/ClassicWorld.cs) draws additive ribbons at those endpoints.
+- [Material conversion](../tools/classic/materials.py) produces 65 WAD materials and six unlit sky faces. Each animation frame has its own VMAT. The arrow and square animations run at five frames per second. Emission masks preserve the red and blue palette colors while nearby point lights illuminate other surfaces. The `{blue` texture consists entirely of transparent palette index 255, so the renderer skips its faces.
+
+## Modern courses
+
+[The modern Circuit](../Assets/scenes/circuit.scene) still opens on Solstice. The imported maps informed the gates, elevated routes and stacked crossings. [ModernCourses.cs](../Code/Simulation/ModernCourses.cs) defines 47 pads and 87 two-way connections. The [arena guide](arenas.md) shows how to play both rotations.
+
+| Course | Earlier pads | Current pads | Earlier vertical span | Current vertical span | Two-way links |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Solstice | 7 | 13 | 0 | 320 | 24 |
+| Crucible | 10 | 14 | 160 | 412 | 25 |
+| Parallax | 12 | 20 | 165 | 464 | 38 |
+
+The modern decks use the original WAD motifs across their top and bottom faces. [NeonDecks.cs](../Code/Presentation/NeonDecks.cs) projects one pattern per polygon and uses the animated arrow and square frames on the outboard launchers. The 174 triangular tabs support players and reflect shots. [Launcher tests](../tests/LauncherChecks.cs) check every route for walkable space, launch intent, tip and side boundaries, and rebounds. [Disc checks](../tests/DiscChecks.cs) cover the flat joins between the wedges and the decks.
 
 ## Design decisions
 
 - **s&box** supplies a Source 2 editor, managed components, input and network transport. This project targets its game format. A CS2 or Alyx Workshop add-on needs its own host integration.
-- **Re:Ricochet** plays as a four-player free-for-all with replenishing throws, timed parries, aerial dashes and a rotating control point. Classic item behavior, tournament queues, team modes and original map layouts are outside this build.
+- **Re:Ricochet** plays as a four-player free-for-all with replenishing throws, timed parries, aerial dashes and an optional rotating control point. Classic item locations provide a recharge that restores both throws and clears dash and parry cooldowns. The original item effects, tournament queues and team modes remain outside this build.
 - **The host** simulates 60 fixed steps per second. Clients send controls, never scores, hit results or player transforms. Full snapshots at 30 Hz let a late joiner recover state. The view extrapolates motion for up to 50 ms. There is no lag compensation or client movement prediction with reconciliation.
-- **Procedural meshes** use the same pad coordinates, side counts and launch graph as the simulation. Orange walls reflect discs. The new courses also support rebounds off raised decks and the Crucible stacks. The host tracks the selected arena, both cell timers and each pilot's gate cooldown in every snapshot. The game uses no BSP collision.
+- **Modern course meshes** use the same pad coordinates, side counts and launch graph as the simulation. Orange walls reflect discs. The new courses also support rebounds off raised decks and the Crucible stacks. The host tracks the selected arena, both cell timers and each pilot's gate cooldown in every snapshot. Classic maps use collision data extracted from the BSPs at import time.
 
 ## Asset tools
 
-The [WAD tool](../tools/wad/README.md) inventories textures and can create editable materials from your own archives. The [BSP tool](../tools/bsp/README.md) identifies embedded textures, external references, spawns, brush bounds and entity links. Geometry, animation and collision require separate work. No Steam files are fetched, installed or modified by this project.
+The [WAD tool](../tools/wad/README.md) inventories textures and can create editable materials from your own archives. The [BSP tool](../tools/bsp/README.md) identifies embedded textures, external references, spawns, brush bounds and entity links. The [classic importer](../tools/classic/import_levels.py) combines these readers with map-specific geometry, animation and collision conversion. No Steam files are fetched, installed or modified by this project.
 
 ## Verification
 
 The [native playtest](playtest.md) used [Facepunch’s public engine at 6028e39](https://github.com/Facepunch/sbox-public/tree/6028e3948a7818c1318275d4bb93685871d64336), the Linux Source 2 runtime, the .NET 11 SDK and software Vulkan. It exercised scene startup, inputs, movement, disc collisions, rendering and full rounds. The following separate checks cover builds, data and simulation.
 
-- The project reader loaded `local.re-ricochet` and the startup scene at 60 Hz. All five scenes resolved their component types, properties and arena selections. The compiler accepted client release, server release and debug builds with API restrictions enabled.
-- Four bots in the compiled managed assembly reached the 12-point target in all four dedicated scenes. A further three rounds completed the Circuit, including its return to Solstice.
-- All 40 simulation and scene checks passed in Debug and Release. They include 122 directed launches from three approach positions per lane, 366 traversals in total. Other checks cover rim faces, solid furnace stacks, deck rebounds, gates, pickups, modifiers, retries after a fall, round transitions and network snapshots.
-- All 14 Python checks passed, including five material, five WAD and four BSP tests. The SDK's VMAT reader resolved the four new materials and all 20 maps. Earlier archive checks matched WAD names and dimensions against the BSP texture tables in both archived builds.
-- Mesh export used the managed SDK's vertex buffers. The 63 surface groups across the three new courses passed checks for index ranges, finite vertex coordinates, triangle area, face orientation and UV area. The archived Blender images use those meshes with the previous backdrops.
+- The s&box project reader loaded `local.re-ricochet` at 60 Hz. Client release, server release and debug builds passed with the API whitelist enabled. The content worker compiled all 71 classic materials and the disc material. The SDK shader compiler built the new disc shader.
+- All 44 simulation and scene checks passed in Debug and Release. The suite covers nine scene files, 198 launch directions across the three modern arenas and Switchyard, and 80 directed classic launches. Three approach positions for each modern direction give 594 traversals. The classic checks also cover all 34 full-height rail faces, four portals, relays, recovery and collection during real airborne crossings.
+- Four bots completed both three-map rotations to 12 points in the simulation, including the return to each opening map. See the [native results](playtest.md) for separate matches played through desktop inputs in the Linux renderer.
+- All 20 Python checks passed across the classic importer, material generator, WAD and BSP tools. Imports from the supplied ZIP and its extracted game directory each reproduced all 185 files in `Assets/classic` byte for byte.
+- Converted render meshes contain 2,146 triangles on `rc_arena`, 1,626 on `rc_deathmatch` and 2,989 on `rc_deathmatch2`. The conversion checks included vertex indices, winding, tangent frames and material references.
+
+### Disc reconstruction
+
+The supplied `disc.mdl` and `p_disc.mdl` use a 16-sided ring with an inner radius of about 4.03 and an outer radius of 6.68. Eight tips extend to about 11.83 in flight. [DiscModel.cs](../Code/Presentation/DiscModel.cs) uses that profile for a new bevelled mesh. Re:Ricochet thickens the edge to keep level throws visible and animates the blades over 0.2 seconds. The held version retracts them. The [shader](../Assets/shaders/disc_metal.shader) separates the polished metal from the lit tracks, so changing a uniform also changes the light.
+
+Each [wake](../Code/Presentation/Plasma.cs) stores up to 32 positions and expires them after 0.21 seconds. The host supplies the exact bank point and normal. Clients draw ten independently moving sparks, a short flash and reflected light, with a pool capped at eight simultaneous impacts. Only the flight simulation determines collisions. The point lights, mesh and trail have no gameplay collision.
 
 ### Arena regression results
 
-The outward dash check starts once from the center of each pad, runs away from the arena center and records crossings of the perimeter plane. The normal map check compares the tangent basis in the SDK vertex buffers against the UV directions on the deck and frame prisms. Counts show failures before and after the fixes.
+These historical measurements cover the earlier layouts shown in the [archived gallery](arenas.md#archived-blender-gallery). The outward dash check starts once from the center of each pad, runs away from the arena center and records crossings of the perimeter plane. The normal map check compares the tangent basis in the SDK vertex buffers against the UV directions on the deck and frame prisms. Counts show failures before and after the fixes.
 
 | Arena | Dashes crossing the wall | Incorrect normal map orientation on triangles |
 | --- | ---: | ---: |
@@ -74,8 +114,9 @@ The outward dash check starts once from the center of each pad, runs away from t
 ### Editor and multiplayer checklist
 
 1. Open `circuit.scene`. Check the editor overlay with the controller selected. Press Play and verify the camera, colored pilots, gold ring, textures, sound cues and HUD.
-2. Use **Tab + 1**, **2** and **3** as host. Check that the current arena and radar change together, the old lights disappear and every new round starts with the correct beacon. Use **Tab + 4** for Switchyard.
-3. Dash toward the perimeter on each arena and check that the camera stays inside while you fall. On Solstice, cross a gate twice and check the 2.2-second lockout. On Crucible, bank a disc off each stack. On Parallax, launch through both crossings, spend a charge and collect each mint cell. Check the seven-second return on the radar.
-4. On Parallax, take the high crossing from pad 8 to pad 10, dash at the apex and throw level. Watch the projectile through the landing. Set Max Banks to 1 and aim at a raised platform edge to check for one visible rebound and one sound cue. Check scoring for a banked knockout, a solo beacon capture and an unassisted fall. Expect two, one and zero points.
-5. Enable Vault Boost and compare ground and aerial throws. Assign a custom deck VMAT and inspect its compiled texture maps under all three lighting setups.
-6. In a private lobby, have a second client join mid-round. Check map changes, pickup visibility, scoring, ownership after a parry, input latency, disconnects and bot replacement.
+2. Use **Tab + 1**, **2** and **3** as host. Check that the current arena and radar change together, the old lights disappear and every new round starts with the correct beacon. Use **Tab + 4** for Switchyard. Open `classic.scene` and try **Tab + 5**, **6** and **7** with the beacon off.
+3. Dash toward the perimeter on each arena and check that the camera stays inside while you fall. On Solstice, cross a gate twice and check the 2.2-second lockout. On Crucible, bank a disc off each stack. On Parallax, try both inner crossings and climb to the upper orbit. Spend a charge and collect each mint cell. Check the seven-second return on the radar.
+4. On Parallax, take the inner crossing from pad 8 to pad 10, dash at the apex and throw level. Watch the projectile through the landing. Set Max Banks to 1 and aim at a raised platform edge to check for one visible rebound and one sound cue. Check scoring for a banked knockout, a solo beacon capture and an unassisted fall. Expect two, one and zero points.
+5. On `rc_arena`, walk onto the central tiles, collect a recharge and throw a disc through a side portal. Test a corner relay on `rc_deathmatch` and a top-to-bottom jump on `rc_deathmatch2`.
+6. Enable Vault Boost and compare ground and aerial throws. Assign a custom deck VMAT and inspect its compiled texture maps under all three lighting setups.
+7. In a private lobby, have a second client join mid-round. Check map changes, pickup visibility, scoring, ownership after a parry, input latency, disconnects and bot replacement.
