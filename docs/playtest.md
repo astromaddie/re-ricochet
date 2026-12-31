@@ -4,7 +4,7 @@
 
 The Linux [s&box graphics test host](https://github.com/Facepunch/sbox-public/blob/6028e3948a7818c1318275d4bb93685871d64336/engine/Sandbox.AppSystem/TestAppSystem.cs) ran the compiled game with the Source 2 runtime and Borealis.Vulkan on Mesa llvmpipe. The three images below are 1280 × 720 camera captures with the in-game HUD.
 
-**89 native checks passed.** A scripted local pilot played against the three bots through a complete Circuit. Each round ended at the default 12-point target and the Circuit returned to Solstice. The final scores below follow the HUD order.
+**89 native desktop checks passed.** A scripted local pilot played against the three bots through a complete Circuit. Each round ended at the default 12-point target and the Circuit returned to Solstice. The final scores below follow the HUD order.
 
 | Arena | Local | Rook | Mica | Echo | First crossing from spawn |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -44,3 +44,16 @@ The s&box compiler built the game assembly and the native content worker compile
 For each arena, the pilot also jumped, parried and dashed in the air. A throw perpendicular to the rim reversed at 1,160 units per second with one bank. An outward dash stopped 32 units inside the rail and still allowed a fall and respawn. The host cycled through all three arenas with the scoreboard shortcuts and checked for one active camera and the expected lights.
 
 The gate, stack, pickup and high-shot checks used stationary opponents to isolate the interactions. The full Circuit used Re:Ricochet’s pilot logic to drive local inputs against active bots. The test host ran without a Steam session. Live networking, audio playback, human control feel and hardware frame rates remain untested.
+
+## VR checks
+
+The [engine’s OpenXR startup](https://github.com/Facepunch/sbox-public/blob/6028e3948a7818c1318275d4bb93685871d64336/engine/Sandbox.Engine/Platform/VR/VRSystem.cs) requires Windows. The Linux graphics host supplied synthetic headset and controller poses at the input boundary. It rendered the world-space UI to a single camera image. It did not connect a headset or submit frames to an OpenXR compositor.
+
+All three arenas passed the same 13 checks, including camera eye selection, lean, snap-turn pivot, recentering, loss of hand tracking, throw origin and direction, and switching back to desktop. [Five simulation tests](../tests/VrChecks.cs) also check analog thresholds, movement, aim, charge consumption and collisions between the pilot and the release point.
+
+### Check on a headset
+
+1. Launch s&box on Windows with `-vr` and open the Circuit. Confirm a comfortable image in both eyes and correct tracking while leaning. Use `-vrdebug` for OpenXR diagnostics.
+2. Check seated and standing recentering, wrist readability, aim at arm’s length and tracking recovery after putting a controller down.
+3. Check snap turns, jumps, dashes, gate transitions and respawns for comfort. Confirm a held trigger repeats throws and a held parry does not retrigger.
+4. Join from a second desktop client on the same build. Check shot placement, scores, controller latency and frame timing.

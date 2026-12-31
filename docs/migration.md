@@ -53,7 +53,7 @@ The [native playtest](playtest.md) used [Facepunch’s public engine at 6028e39]
 
 - The project reader loaded `local.re-ricochet` and the startup scene at 60 Hz. All five scenes resolved their component types, properties and arena selections. The compiler accepted client release, server release and debug builds with API restrictions enabled.
 - Four bots in the compiled managed assembly reached the 12-point target in all four dedicated scenes. A further three rounds completed the Circuit, including its return to Solstice.
-- All 33 simulation and scene checks passed in Debug and Release. They include 122 directed launches from three approach positions per lane, 366 traversals in total. Other checks cover rim faces, solid furnace stacks, deck rebounds, gates, pickups, modifiers, retries after a fall, round transitions and network snapshots.
+- All 38 simulation and scene checks passed in Debug and Release. They include 122 directed launches from three approach positions per lane, 366 traversals in total. Other checks cover rim faces, solid furnace stacks, deck rebounds, gates, pickups, modifiers, retries after a fall, round transitions and network snapshots.
 - All 14 Python checks passed, including five material, five WAD and four BSP tests. The SDK's VMAT reader resolved the four new materials and all 20 maps. Earlier archive checks matched WAD names and dimensions against the BSP texture tables in both archived builds.
 - Mesh export used the managed SDK's vertex buffers. The 63 surface groups across the three new courses passed checks for index ranges, finite vertex coordinates, triangle area, face orientation and UV area. The Blender images use those meshes and the new textures.
 

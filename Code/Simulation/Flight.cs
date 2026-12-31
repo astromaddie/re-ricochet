@@ -109,6 +109,25 @@ internal static class Flight
         return best;
     }
 
+    public static V LimitReach( V offset )
+    {
+        float length = offset.Length();
+        if ( !float.IsFinite( length ) ) return V.Zero;
+        return length > 32 ? offset * (32 / length) : offset;
+    }
+
+    // Reuse the disc sweep so a tracked throw cannot start through a wall,
+    // a deck or a furnace. Stop one unit short of the first contact.
+    public static V ReleasePoint( V eye, V offset, Course map )
+    {
+        offset = LimitReach( offset );
+        float length = offset.Length();
+        if ( length < 0.001f ) return eye;
+        var ray = new Disc { Pos = eye, Velocity = offset / length };
+        float contact = Rebound( ray, map, length + 1, out _ );
+        return eye + ray.Velocity * Math.Clamp( contact - 1, 0, length );
+    }
+
     // Between host snapshots, stop a wake at its first surface. Only the host
     // can decide that a disc survived the collision and changed direction.
     public static V DisplayPosition( Disc d, Course map, float age )

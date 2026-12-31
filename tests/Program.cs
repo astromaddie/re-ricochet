@@ -15,7 +15,8 @@ static partial class SimulationChecks
             BeaconControl, RoundRestart, BotMatch, SnapshotRoundTrip, SnapshotIsolation,
             ArenaSpawns, ArenaLaunches, RaisedPlatforms, ArenaRims, FurnaceCover, FurnacePilots,
             SolsticeGates, ParallaxCells, ArenaSnapshots, ArenaRotation, ModifierMap, SceneCatalog,
-            DiscPhysics, PerimeterMovement, ClientMotion
+            DiscPhysics, PerimeterMovement, ClientMotion,
+            VrTriggerEdges, VrSnapTurns, VrWalkAndAim, VrReleaseBounds, VrThrowOrigins
         ];
 
         var failures = 0;

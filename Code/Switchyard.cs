@@ -21,6 +21,8 @@ public sealed class Switchyard : Component, Component.INetworkListener
     Match host;
     Frame remote;
     Stadium view;
+    VrRig vr;
+    Transform previousAnchor;
     float yaw, pitch, age;
     int life, sequence;
     Command pending;
@@ -72,20 +74,27 @@ public sealed class Switchyard : Component, Component.INetworkListener
     }
 
     [Rpc.Host( NetFlags.Unreliable )]
-    void MoveInput( int serial, float forward, float left, float aim, float tilt, bool fire )
+    void MoveInput( int serial, float forward, float left, float aim, float tilt, bool fire, Vector3 hand )
     {
         var id = Rpc.Caller.Id;
         if ( host == null || host.Find( id ) < 0 ) return;
         if ( sequences.TryGetValue( id, out int last ) && serial <= last ) return;
         sequences[id] = serial;
-        host.Submit( id, new( forward, left, aim, tilt, fire ? Buttons.Fire : Buttons.None ) );
+        host.Submit( id, new( forward, left, aim, tilt, fire ? Buttons.Fire : Buttons.None )
+        {
+            ReleaseOffset = new( hand.x, hand.y, hand.z )
+        } );
     }
 
     // Send short-lived actions reliably, independently from the analog stream.
     [Rpc.Host]
-    void Tap( float forward, float left, float aim, float tilt, int edges, bool fire )
+    void Tap( float forward, float left, float aim, float tilt, int edges, bool fire, Vector3 hand )
     {
-        host?.Submit( Rpc.Caller.Id, new( forward, left, aim, tilt, ((Buttons)edges & ~Buttons.Fire) | (fire ? Buttons.Fire : Buttons.None) ) );
+        var buttons = ((Buttons)edges & ~Buttons.Fire) | (fire ? Buttons.Fire : Buttons.None);
+        host?.Submit( Rpc.Caller.Id, new( forward, left, aim, tilt, buttons )
+        {
+            ReleaseOffset = new( hand.x, hand.y, hand.z )
+        } );
     }
 
     [Rpc.Broadcast( NetFlags.HostOnly | NetFlags.Unreliable )]
@@ -112,9 +121,11 @@ public sealed class Switchyard : Component, Component.INetworkListener
                 host.Submit( Connection.Local.Id, pending );
             else
             {
-                MoveInput( ++sequence, pending.Forward, pending.Left, yaw, pitch, (pending.Held & Buttons.Fire) != 0 );
+                bool fire = (pending.Held & Buttons.Fire) != 0;
+                var hand = fire ? Stadium.World( pending.ReleaseOffset ) : Vector3.Zero;
+                MoveInput( ++sequence, pending.Forward, pending.Left, pending.Yaw, pending.Pitch, fire, hand );
                 var edges = pending.Held & ~Buttons.Fire;
-                if ( edges != 0 ) Tap( pending.Forward, pending.Left, yaw, pitch, (int)edges, (pending.Held & Buttons.Fire) != 0 );
+                if ( edges != 0 ) Tap( pending.Forward, pending.Left, pending.Yaw, pending.Pitch, (int)edges, fire, hand );
             }
             pending = pending with { Held = pending.Held & Buttons.Fire };
             firePressed = false;
@@ -146,8 +157,15 @@ public sealed class Switchyard : Component, Component.INetworkListener
         }
         int seat = Array.FindIndex( f.Players, p => p.Owner == Connection.Local.Id );
         if ( seat < 0 ) return;
+        VrSample? tracking = Game.IsRunningInVR && Input.VR is { } input ? VrSample.Read( input ) : null;
+        Drive( f, seat, scores, tracking );
+        if ( vr != null && Input.VR != null ) Input.VR.Anchor = vr.Anchor;
+    }
+
+    void Drive( Frame f, int seat, bool scores, VrSample? tracking )
+    {
         var p = f.Players[seat];
-        if ( life != p.Life )
+        if ( life != p.Life || tracking.HasValue != (vr != null) )
         {
             life = p.Life;
             yaw = p.Yaw;
@@ -155,6 +173,31 @@ public sealed class Switchyard : Component, Component.INetworkListener
             pending = default;
             firePressed = false;
         }
+        if ( tracking is VrSample sample )
+        {
+            if ( vr == null )
+            {
+                previousAnchor = Input.VR?.Anchor ?? new Transform( Vector3.Zero );
+                vr = new VrRig();
+            }
+            var command = vr.Update( sample, p );
+            var edges = pending.Held & ~Buttons.Fire;
+            firePressed |= (command.Held & Buttons.Fire) != 0;
+            pending = command with { Held = command.Held | edges | (firePressed ? Buttons.Fire : Buttons.None) };
+        }
+        else
+        {
+            EndVr();
+            DesktopInput();
+        }
+
+        view.Draw( f, seat, yaw, pitch, host == null ? MathF.Min( age, 0.05f ) : 0, vr );
+        if ( vr == null ) MatchHud.Draw( view.Camera, f, seat, scores );
+        age += Time.Delta;
+    }
+
+    void DesktopInput()
+    {
         var look = Input.AnalogLook;
         yaw = (yaw + look.yaw) % 360;
         pitch = Math.Clamp( pitch + look.pitch, -78, 78 );
@@ -167,10 +210,18 @@ public sealed class Switchyard : Component, Component.INetworkListener
         if ( Input.Pressed( "Use" ) ) held |= Buttons.Use;
         var move = Input.AnalogMove;
         pending = new( move.x, move.y, yaw, pitch, held );
-        view.Draw( f, seat, yaw, pitch, host == null ? MathF.Min( age, 0.05f ) : 0 );
-        MatchHud.Draw( view.Camera, f, seat, scores );
-        age += Time.Delta;
     }
 
-    protected override void OnDestroy() => view?.Dispose();
+    void EndVr()
+    {
+        if ( vr == null ) return;
+        if ( Input.VR != null ) Input.VR.Anchor = previousAnchor;
+        vr = null;
+    }
+
+    protected override void OnDestroy()
+    {
+        EndVr();
+        view?.Dispose();
+    }
 }

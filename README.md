@@ -37,6 +37,23 @@ A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilo
 
 For private play, stop the game, select the object named after the scene and enable **Host Lobby** on its **Re:Ricochet Arena** component. Start play and use the s&box invite controls. Check the editor's lobby privacy setting, which can override the requested privacy. Use the same revision on every client. Joining players replace bots. A departing player's seat resets to a bot, and the lobby ends when the host leaves.
 
+## Play in VR
+
+**Experimental Windows OpenXR support.** Connect the headset and both controllers, set the active OpenXR runtime, then start s&box with the `-vr` launch option and play the project. The game uses the desktop controls above when no VR session is active. The tested SDK requires Windows for headset output.
+
+| Controller | Action |
+| --- | --- |
+| Left stick | Move relative to the direction you’re looking. Click to recenter |
+| Right stick | Flick left or right to turn 30°. Return to center between turns |
+| Right trigger | Aim with the right controller and squeeze to throw. Hold to repeat |
+| Left trigger | Squeeze to parry. Release before the next parry |
+| Right A / B | Jump / dash |
+| Left X / Y | Use gate / hold for scoreboard and controls |
+
+On Index controllers, use the left A and B buttons for X and Y. Turn your left wrist toward you for ammo, score and cooldowns. The dotted line shows your throwing direction. The host limits hand reach to 32 units and checks for obstructions between your pilot and the release point. Both desktop and VR clients must use the same project revision.
+
+[Verification and headset checklist](docs/playtest.md#vr-checks). This build has been tested with simulated poses. Physical headset testing is still pending.
+
 ## Mod the game
 
 With editor gizmos visible, select the arena controller to see pad indices, spawn positions and launch arcs. Change **Starting Arena** to preview another course. The full scene, lighting and camera are built at play time. Disable **Rotate Arenas** to repeat the current course. The component also controls the score limit, disc speed, knockback, maximum bounces, bot precision, field of view and effects volume. Disable **Enable Beacon** to score only on ring-outs. Assign **Deck Material** to override the arena's floor VMAT.
@@ -53,6 +70,7 @@ For an example mod, add [Vault Boost](Code/VaultBoost.cs) to the same object and
 | Swept collisions, reflections and parries | [Flight.cs](Code/Simulation/Flight.cs) |
 | Bot navigation and aim | [Pilot.cs](Code/Simulation/Pilot.cs) |
 | Networking, input and snapshots | [Switchyard.cs](Code/Switchyard.cs) and [FrameWire.cs](Code/Simulation/FrameWire.cs) |
+| OpenXR poses, controls and spatial displays | [VrRig.cs](Code/Presentation/VrRig.cs), [VrControls.cs](Code/Simulation/VrControls.cs) and [VrHud.cs](Code/Presentation/VrHud.cs) |
 | HUD and editor preview | [MatchHud.cs](Code/Presentation/MatchHud.cs) and [CoursePreview.cs](Code/Presentation/CoursePreview.cs) |
 
 The host runs at 60 Hz. Keep [Physics.config](ProjectSettings/Physics.config), the project tick rate and `Arena.Step` in sync. Extra scenery has no gameplay collision by itself. The [arena guide](docs/arenas.md#editing-a-course) explains how to change a layout and rerun traversal checks.

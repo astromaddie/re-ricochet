@@ -18,6 +18,10 @@ static partial class SimulationChecks
         Check( project.RootElement.GetProperty( "Ident" ).GetString() == "re-ricochet" );
         Check( File.Exists( Path.Combine( root, "presentation", "description.md" ) ) );
         var metadata = project.RootElement.GetProperty( "Metadata" );
+        var modes = metadata.GetProperty( "ControlModes" );
+        Check( modes.GetProperty( "Keyboard" ).GetBoolean() );
+        Check( modes.GetProperty( "VR" ).GetBoolean() );
+        Check( !modes.GetProperty( "Gamepad" ).GetBoolean() );
         var paths = project.RootElement.GetProperty( "Resources" ).GetString()
             .Split( '\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries ).ToHashSet();
         var startup = metadata.GetProperty( "StartupScene" ).GetString();

@@ -10,6 +10,7 @@
     "MaxPlayers": 4,
     "MinPlayers": 1,
     "TickRate": 60,
+    "ControlModes": { "Keyboard": true, "VR": true, "Gamepad": false },
     "GameNetworkType": "Multiplayer",
     "StartupScene": "scenes/circuit.scene"
   },

@@ -280,7 +280,8 @@ internal sealed class Match
             float speed = float.IsFinite( tune.Speed ) ? Math.Clamp( tune.Speed, 400, 3500 ) : rules.DiscSpeed;
             float push = float.IsFinite( tune.PushMultiplier ) ? Math.Clamp( tune.PushMultiplier, 0.25f, 3 ) : 1;
             State.Discs.Add( new Disc {
-                Id = ++serial, Owner = seat, Pos = p.Pos + V.UnitZ * Eye, Velocity = aim * speed,
+                Id = ++serial, Owner = seat, Velocity = aim * speed,
+                Pos = Flight.ReleasePoint( p.Pos + V.UnitZ * Eye, cmd.ReleaseOffset, Field ),
                 PushMultiplier = push
             } );
             Sound?.Invoke( Cue.Throw, p.Pos );

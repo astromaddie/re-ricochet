@@ -56,12 +56,19 @@ internal enum Buttons { None = 0, Fire = 1, Guard = 2, Jump = 4, Dash = 8, Use =
 
 internal readonly record struct Command( float Forward, float Left, float Yaw, float Pitch, Buttons Held )
 {
+    // World-space displacement from the simulated eye, never a client position.
+    // Desktop pilots and bots leave it at zero.
+    public V ReleaseOffset { get; init; }
+
     public Command Sanitize()
     {
         if ( !float.IsFinite( Forward ) || !float.IsFinite( Left ) || !float.IsFinite( Yaw ) || !float.IsFinite( Pitch ) )
             return default;
         return new( Math.Clamp( Forward, -1, 1 ), Math.Clamp( Left, -1, 1 ), Yaw % 360,
-            Math.Clamp( Pitch, -78, 78 ), Held & (Buttons)31 );
+            Math.Clamp( Pitch, -78, 78 ), Held & (Buttons)31 )
+        {
+            ReleaseOffset = Flight.LimitReach( ReleaseOffset )
+        };
     }
 }
 

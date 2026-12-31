@@ -14,6 +14,9 @@ internal sealed class Stadium : IDisposable
     readonly Dictionary<int, ModelRenderer> trails = new();
     readonly ModelRenderer held, marker;
     readonly Model plate, ribbon;
+    GameObject vrRoot;
+    VrHud vrHud;
+    ModelRenderer pointer;
     readonly ModelRenderer[] cells;
     readonly PointLight[] cellLights;
     readonly PointLight beaconLight;
@@ -218,7 +221,7 @@ internal sealed class Stadium : IDisposable
         }
     }
 
-    public void Draw( Frame f, int local, float yaw, float pitch, float age )
+    public void Draw( Frame f, int local, float yaw, float pitch, float age, VrRig vr )
     {
         float clock = f.Tick * Arena.Step + age;
         if ( f.Winner >= 0 ) age = 0;
@@ -270,6 +273,14 @@ internal sealed class Stadium : IDisposable
         }
         var self = f.Players[local];
         var eye = PilotPosition( self ) + Vector3.Up * Arena.Eye;
+        bool spectating = self.Respawn > 0 || f.Winner >= 0;
+        if ( vr != null )
+        {
+            // Keep the horizon and head tracking intact during a ring-out.
+            if ( spectating ) eye = World( course.Pads[course.Spawns[local]] ) + Vector3.Up * Arena.Eye;
+            vr.Place( eye );
+        }
+        var viewer = vr?.Head.Position ?? eye;
         foreach ( var d in f.Discs )
         {
             if ( !discs.TryGetValue( d.Id, out var model ) )
@@ -280,17 +291,27 @@ internal sealed class Stadium : IDisposable
             var trail = trails[d.Id];
             model.WorldPosition = trail.WorldPosition = World( Flight.DisplayPosition( d, course, age ) );
             trail.WorldRotation = Rotation.LookAt( World( d.Velocity ) );
-            // A throw starts at the eye. Its 56-unit wake would initially
-            // run through the camera and obscure the reticle.
-            var distance = (model.WorldPosition - eye).Length;
-            model.Enabled = d.Owner != local || d.Banks > 0 || distance > 50;
+            // Hide the wake before it clears the camera. VR throws leave the hand.
+            var distance = (model.WorldPosition - viewer).Length;
+            model.Enabled = d.Owner != local || d.Banks > 0 || distance > (vr == null ? 50 : 12);
             trail.Enabled = distance > 92;
             model.WorldRotation = trail.WorldRotation * Rotation.FromYaw( clock * 600 );
             model.Tint = d.Banks > 0 ? Palette.Gold : Palette.Ivory;
             trail.Tint = Palette.Seat( d.Owner );
         }
 
-        if ( self.Respawn > 0 || f.Winner >= 0 )
+        if ( vr != null )
+        {
+            DrawVr( vr, f, local, spectating, eye, clock );
+            return;
+        }
+        if ( vrRoot != null && vrRoot.Enabled )
+        {
+            vrRoot.Enabled = false;
+            Camera.TargetEye = StereoTargetEye.None;
+            Camera.ZNear = 5;
+        }
+        if ( spectating )
         {
             Camera.WorldPosition = new Vector3( -1.36f, -1.43f, 1.83f ) * course.Rim;
             Camera.WorldRotation = Rotation.LookAt( Vector3.Up * 60 - Camera.WorldPosition );
@@ -306,6 +327,40 @@ internal sealed class Stadium : IDisposable
         held.WorldPosition = Camera.WorldPosition + look * new Vector3( 23, -13, -8 + MathF.Sin( clock * 4 ) * 0.3f - 12 * self.Cooldown );
         held.WorldRotation = look * Rotation.From( self.Guard > 0 ? -48 : -21, 0, self.Guard > 0 ? -26 : -12 ) * Rotation.FromYaw( clock * 100 );
         held.WorldScale = Vector3.One * 0.40f;
+    }
+
+    void DrawVr( VrRig vr, Frame f, int local, bool spectating, Vector3 eye, float clock )
+    {
+        if ( vrRoot == null )
+        {
+            vrRoot = Node( "VR displays" );
+            vrHud = new VrHud( vrRoot );
+            var sight = new Part( "Aim", Palette.Ice, true );
+            // A short line of dots marks the controller's actual firing axis.
+            for ( int i = 0; i < 5; ++i )
+                sight.Box( Vector3.Forward * (9 + i * 5), new( 1.5f, 0.25f, 0.25f ) );
+            pointer = Place( Bake( sight, luminous ), "Throw direction", vrRoot, false );
+        }
+        vrRoot.Enabled = true;
+        Camera.TargetEye = StereoTargetEye.Both;
+        Camera.ZNear = 1;
+        Camera.WorldTransform = vr.Head;
+        vrHud.Draw( f, local, vr.Scores, vr.Head, vr.Left, vr.LeftTracked );
+
+        var pilot = f.Players[local];
+        bool show = vr.RightTracked && !spectating && !vr.Scores && f.Countdown <= 0;
+        held.GameObject.Enabled = show && pilot.Charge > 0;
+        pointer.Enabled = show;
+        if ( !show ) return;
+
+        var origin = new V( eye.x, eye.y, eye.z );
+        var release = Flight.ReleasePoint( origin, vr.Command.ReleaseOffset, f.Course );
+        pointer.WorldPosition = held.WorldPosition = World( release );
+        pointer.WorldRotation = Rotation.From( vr.Command.Pitch, vr.Command.Yaw, 0 );
+        pointer.Tint = pilot.Charge > 0 ? Palette.Ice : Palette.Gold;
+        held.Tint = pilot.Guard > 0 ? Palette.Gold : Palette.Seat( local );
+        held.WorldRotation = vr.Right.Rotation * Rotation.FromYaw( clock * 100 );
+        held.WorldScale = Vector3.One * 0.5f;
     }
 
     public void Dispose()
