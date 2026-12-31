@@ -1,7 +1,7 @@
 using V = System.Numerics.Vector3;
-using static Bankshift.Arena;
+using static ReRicochet.Arena;
 
-namespace Bankshift;
+namespace ReRicochet;
 
 // Route via adjacent launch lanes. Find a lead point for shots independently
 // of movement, then add a repeatable aiming error instead of frame-rate noise.

@@ -1,7 +1,7 @@
 using System.IO;
 using V = System.Numerics.Vector3;
 
-namespace Bankshift;
+namespace ReRicochet;
 
 // Host -> clients only. Complete snapshots let a dropped packet or a late join
 // recover on the very next tick. No authority, physics or inputs are decoded.

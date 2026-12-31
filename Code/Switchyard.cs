@@ -1,8 +1,8 @@
 using Sandbox.Network;
 
-namespace Bankshift;
+namespace ReRicochet;
 
-[Title( "Bankshift Arena" )]
+[Title( "Re:Ricochet Arena" )]
 public sealed class Switchyard : Component, Component.INetworkListener
 {
     [Property] public ArenaId StartingArena { get; set; } = ArenaId.Solstice;

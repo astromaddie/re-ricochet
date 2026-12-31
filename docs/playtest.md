@@ -1,4 +1,4 @@
-# Bankshift in s&box
+# Re:Ricochet in s&box
 
 [Project](../README.md) · [Arena guide](arenas.md) · [Build checks](migration.md#verification) · [Native check results](native/results.txt)
 
@@ -43,4 +43,4 @@ The s&box compiler built the game assembly and the native content worker compile
 
 For each arena, the pilot also jumped, parried and dashed in the air. A throw perpendicular to the rim reversed at 1,160 units per second with one bank. An outward dash stopped 32 units inside the rail and still allowed a fall and respawn. The host cycled through all three arenas with the scoreboard shortcuts and checked for one active camera and the expected lights.
 
-The gate, stack, pickup and high-shot checks used stationary opponents to isolate the interactions. The full Circuit used Bankshift’s pilot logic to drive local inputs against active bots. The test host ran without a Steam session. Live networking, audio playback, human control feel and hardware frame rates remain untested.
+The gate, stack, pickup and high-shot checks used stationary opponents to isolate the interactions. The full Circuit used Re:Ricochet’s pilot logic to drive local inputs against active bots. The test host ran without a Steam session. Live networking, audio playback, human control feel and hardware frame rates remain untested.

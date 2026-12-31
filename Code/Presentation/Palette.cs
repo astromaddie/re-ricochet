@@ -1,4 +1,4 @@
-namespace Bankshift;
+namespace ReRicochet;
 
 internal static class Palette
 {

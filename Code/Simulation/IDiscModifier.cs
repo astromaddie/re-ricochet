@@ -1,4 +1,4 @@
-namespace Bankshift;
+namespace ReRicochet;
 
 /// <summary>Attach a component implementing this interface to the arena controller.
 /// The host invokes enabled modifiers in component order when a disc leaves a hand.</summary>

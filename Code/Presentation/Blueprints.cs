@@ -1,4 +1,4 @@
-namespace Bankshift;
+namespace ReRicochet;
 
 internal readonly record struct Block( Vector3 Center, Vector3 Size, Rotation Turn );
 

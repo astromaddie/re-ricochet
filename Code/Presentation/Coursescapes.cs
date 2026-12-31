@@ -1,4 +1,4 @@
-namespace Bankshift;
+namespace ReRicochet;
 
 // The game and preview exporter use this same geometry. Group by surface so a
 // full court needs only a few renderers, regardless of the number of markings.

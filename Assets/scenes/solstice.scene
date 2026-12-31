@@ -8,7 +8,7 @@
       "NetworkMode": 2,
       "Components": [
         {
-          "__type": "Bankshift.Switchyard",
+          "__type": "ReRicochet.Switchyard",
           "__guid": "ac5d372e-9868-4bf8-b0cc-cac5e09395d0",
           "HostLobby": false,
           "TargetScore": 12,
@@ -35,7 +35,7 @@
     "TimeScale": 1,
     "UseFixedUpdate": true,
     "Metadata": {
-      "Title": "Bankshift · Solstice"
+      "Title": "Re:Ricochet · Solstice"
     }
   },
   "ResourceVersion": 3,

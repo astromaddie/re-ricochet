@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
-using Bankshift;
-using static Bankshift.Arena;
+using ReRicochet;
+using static ReRicochet.Arena;
 using V = System.Numerics.Vector3;
 
 static partial class SimulationChecks

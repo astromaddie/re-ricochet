@@ -1,11 +1,11 @@
 using V = System.Numerics.Vector3;
 
-namespace Bankshift;
+namespace ReRicochet;
 
 // Locally constructed scenery and moving models never become network entities.
 internal sealed class Stadium : IDisposable
 {
-    readonly GameObject root = new( "Bankshift view" ) { NetworkMode = NetworkMode.Never };
+    readonly GameObject root = new( "Re:Ricochet view" ) { NetworkMode = NetworkMode.Never };
     readonly Material ceramic = Material.Load( "materials/default/white.vmat" );
     readonly Material luminous = Material.Load( "materials/signal.vmat" );
     readonly GameObject[] pilots = new GameObject[Arena.Seats];

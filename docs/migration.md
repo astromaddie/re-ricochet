@@ -16,7 +16,7 @@ The public [Valve Half-Life SDK at b1b5cf5](https://github.com/ValveSoftware/hal
 
 The [fork's build](https://github.com/astromaddie/ricochet-vr/blob/e180d2616135152b5cc5d9990391dda134541df4/game/CMakeLists.txt) targets GoldSrc-compatible client and server libraries. Its [Steam Frame notes](https://github.com/astromaddie/ricochet-vr/blob/e180d2616135152b5cc5d9990391dda134541df4/docs/STEAM_FRAME.md) describe an external Steam installation for the game assets. The native controller, display and account integration are specific to that platform.
 
-The [HL1 SDK license](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/LICENSE) describes modified Valve games running on the Half-Life 1 engine. Do not assume it grants Source 2 distribution rights. Bankshift contains independently written C# and original geometry and effects.
+The [HL1 SDK license](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/LICENSE) describes modified Valve games running on the Half-Life 1 engine. Do not assume it grants Source 2 distribution rights. Re:Ricochet contains independently written C# and original geometry and effects.
 
 ## Archive findings
 
@@ -34,12 +34,12 @@ Each BSP is version 30 and lists only `ricochet.wad` in its worldspawn WAD field
 
 Together the maps reference 30 distinct entries. All three share 27, including the eight frames each of `arrow1` and `square1`. The remaining 35 WAD entries do not appear in these maps' texture tables. These counts include utility surfaces such as `clip` and `aaatrigger`. A texture table describes dependencies, so the counts alone cannot establish which surfaces appear on screen.
 
-For original mods, group numbered frames by material when planning animations. The importer currently writes each frame separately. Bankshift builds its own lane markings, beacon and models. The archive supplied design references and metadata. All playable layouts and materials were created for Bankshift. See the [three new arenas](arenas.md) for the design cues taken from each map.
+For original mods, group numbered frames by material when planning animations. The importer currently writes each frame separately. Re:Ricochet builds its own lane markings, beacon and models. The archive supplied design references and metadata. All playable layouts and materials were created for Re:Ricochet. See the [three new arenas](arenas.md) for the design cues taken from each map.
 
 ## Design decisions
 
 - **s&box** supplies a Source 2 editor, managed components, input and network transport. This project targets its game format. A CS2 or Alyx Workshop add-on needs its own host integration.
-- **Bankshift** plays as a four-player free-for-all with replenishing throws, timed parries, aerial dashes and a rotating control point. Classic item behavior, tournament queues, team modes, VR support and original map layouts are outside this build.
+- **Re:Ricochet** plays as a four-player free-for-all with replenishing throws, timed parries, aerial dashes and a rotating control point. Classic item behavior, tournament queues, team modes, VR support and original map layouts are outside this build.
 - **The host** simulates 60 fixed steps per second. Clients send controls, never scores, hit results or player transforms. Full snapshots at 30 Hz let a late joiner recover state. The view extrapolates motion for up to 50 ms. There is no lag compensation or client movement prediction with reconciliation.
 - **Procedural meshes** use the same pad coordinates, side counts and launch graph as the simulation. Orange walls reflect discs. The new courses also support rebounds off raised decks and the Crucible stacks. The host tracks the selected arena, both cell timers and each pilot's gate cooldown in every snapshot. The game uses no BSP collision.
 
@@ -51,7 +51,7 @@ The [WAD tool](../tools/wad/README.md) inventories textures and can create edita
 
 The [native playtest](playtest.md) used [Facepunch’s public engine at 6028e39](https://github.com/Facepunch/sbox-public/tree/6028e3948a7818c1318275d4bb93685871d64336), the Linux Source 2 runtime, the .NET 11 SDK and software Vulkan. It exercised scene startup, inputs, movement, disc collisions, rendering and full rounds. The following separate checks cover builds, data and simulation.
 
-- The project reader loaded `local.bankshift` and the startup scene at 60 Hz. All five scenes resolved their component types, properties and arena selections. The compiler accepted client release, server release and debug builds with API restrictions enabled.
+- The project reader loaded `local.re-ricochet` and the startup scene at 60 Hz. All five scenes resolved their component types, properties and arena selections. The compiler accepted client release, server release and debug builds with API restrictions enabled.
 - Four bots in the compiled managed assembly reached the 12-point target in all four dedicated scenes. A further three rounds completed the Circuit, including its return to Solstice.
 - All 33 simulation and scene checks passed in Debug and Release. They include 122 directed launches from three approach positions per lane, 366 traversals in total. Other checks cover rim faces, solid furnace stacks, deck rebounds, gates, pickups, modifiers, retries after a fall, round transitions and network snapshots.
 - All 14 Python checks passed, including five material, five WAD and four BSP tests. The SDK's VMAT reader resolved the four new materials and all 20 maps. Earlier archive checks matched WAD names and dimensions against the BSP texture tables in both archived builds.

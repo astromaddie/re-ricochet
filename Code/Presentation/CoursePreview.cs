@@ -1,4 +1,4 @@
-namespace Bankshift;
+namespace ReRicochet;
 
 // Show the playable space without creating runtime objects in the editor.
 // Select the controller for pad indices and the arcs of the launch lanes.

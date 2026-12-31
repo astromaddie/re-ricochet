@@ -1,4 +1,4 @@
-namespace Bankshift;
+namespace ReRicochet;
 
 // Short, nonmusical impact and movement effects. Synthesize each once and send
 // a cue ID over the network, never samples or file paths.

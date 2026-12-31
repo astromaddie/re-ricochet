@@ -1,4 +1,4 @@
-namespace Bankshift;
+namespace ReRicochet;
 
 internal static class MatchHud
 {
@@ -37,7 +37,7 @@ internal static class MatchHud
         if ( frame.Countdown > 0 )
         {
             Box( p, -304, -135, 608, 270, Ink, 12 );
-            Label( p, $"BANKSHIFT    /    {frame.Map.ToString().ToUpperInvariant()}", -275, -101, 550, 22, Ready );
+            Label( p, $"Re:Ricochet    /    {frame.Map.ToString().ToUpperInvariant()}", -275, -101, 550, 22, Ready );
             Label( p, frame.Course.Hint, -278, -67, 556, 18, Paper, weight: 500 );
             Label( p, $"{MathF.Ceiling( frame.Countdown )}", -150, -10, 300, 62, Paper );
             Help( p, 47, frame.HotPad >= 0 );
@@ -203,7 +203,7 @@ internal static class MatchHud
         string map = frame.Map.ToString().ToUpperInvariant();
         if ( frame.Cycle ) map += $"     /     NEXT   {Courses.Next( frame.Map ).ToString().ToUpperInvariant()}";
         Label( p, map, -280, -211, 560, 16, Ready, TextFlag.LeftCenter );
-        string title = !finished ? "BANKSHIFT" :
+        string title = !finished ? "Re:Ricochet" :
             frame.WinnerOwner == frame.Players[local].Owner ? "YOU WIN" : $"{frame.WinnerName} wins";
         Label( p, title, -280, -164, 384, 32, finished ? Gold : Paper, TextFlag.LeftCenter );
         string target = finished ? $"NEXT ROUND IN {MathF.Ceiling( frame.Restart )}" : $"FIRST TO {frame.Target}";

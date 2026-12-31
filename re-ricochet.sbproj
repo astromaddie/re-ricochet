@@ -1,8 +1,8 @@
 {
-  "Title": "Bankshift",
+  "Title": "Re:Ricochet",
   "Type": "game",
   "Org": "local",
-  "Ident": "bankshift",
+  "Ident": "re-ricochet",
   "Schema": 1,
   "PublishUsedAssetsOnly": true,
   "PackageReferences": [],

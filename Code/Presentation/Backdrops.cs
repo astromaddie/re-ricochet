@@ -1,4 +1,4 @@
-namespace Bankshift;
+namespace ReRicochet;
 
 // The scenery is batched by finish, never collidable. Keep the central airspace
 // empty and leave the southwest sightline open for the spectator camera.

@@ -8,7 +8,7 @@
       "NetworkMode": 2,
       "Components": [
         {
-          "__type": "Bankshift.Switchyard",
+          "__type": "ReRicochet.Switchyard",
           "__guid": "f3302528-e537-403f-ad26-68769ab42350",
           "HostLobby": false,
           "TargetScore": 12,
@@ -35,7 +35,7 @@
     "TimeScale": 1,
     "UseFixedUpdate": true,
     "Metadata": {
-      "Title": "Bankshift · Parallax"
+      "Title": "Re:Ricochet · Parallax"
     }
   },
   "ResourceVersion": 3,

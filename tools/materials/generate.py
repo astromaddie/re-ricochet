@@ -1,4 +1,4 @@
-"""Generate the Bankshift deck and wall materials from periodic fields, with no input art."""
+"""Generate the Re:Ricochet deck and wall materials from periodic fields, with no input art."""
 import argparse
 from pathlib import Path
 

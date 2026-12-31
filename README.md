@@ -1,4 +1,8 @@
-# Bankshift
+# Re:Ricochet
+
+**The unofficial spiritual successor nobody asked for.**
+
+Valve’s most frequently installed, least frequently played multiplayer game gets a second bounce. Now powered by Source 2.
 
 A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilots fight over a moving beacon. Knock a rival into the void for one point, or bounce your disc off a surface first for two. Hold the gold pad alone for three seconds to earn a point. First to 12 wins.
 
@@ -8,7 +12,7 @@ A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilo
 
 ## Play the Circuit
 
-1. Extract the project and open **bankshift.sbproj** in the [s&box editor](https://sbox.game/learn/getting-started). Open **Assets/scenes/circuit.scene** and press **Play**.
+1. Clone or extract the project and open [**re-ricochet.sbproj**](re-ricochet.sbproj) in the [s&box editor](https://sbox.game/learn/getting-started). Open **Assets/scenes/circuit.scene** and press **Play**.
 2. Start on Solstice with three bots. Hold **W** for the first crossing. Run along a cyan arrow to launch toward another platform. At forks, aim your movement along the lane you want. A white bar marks a climb. Find the gold beacon on the radar.
 3. Play through the rotation below, or hold **Tab** and press a number as host to switch immediately. Changing arenas starts a fresh round and keeps the players. Select a dedicated scene in **Assets/scenes/** to practice one map on repeat.
 
@@ -17,9 +21,9 @@ A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilo
 | Tab + 1 | [Solstice](docs/arenas.md#solstice) | Fight across seven level decks. Press E on either violet gate pad to flank through the opposite gate. |
 | Tab + 2 | [Crucible](docs/arenas.md#crucible) | Reach the upper pair of hexagons. Use striped furnace stacks for cover and bank shots. |
 | Tab + 3 | [Parallax](docs/arenas.md#parallax) | Cross above or below a rival. Collect a mint cell to refill throws and reset dash and parry. |
-| Tab + 4 | [Switchyard](docs/switchyard.png) | Practice on the original Bankshift grid, available separately from the three-map rotation. |
+| Tab + 4 | [Switchyard](docs/switchyard.png) | Practice on the original Re:Ricochet grid, available separately from the three-map rotation. |
 
-[See overhead and deck-level views, route details and design references](docs/arenas.md). All arena art, geometry and gameplay code are original to Bankshift. No GoldSrc installation is needed.
+[See overhead and deck-level views, route details and design references](docs/arenas.md). Re:Ricochet is an independent fan project inspired by Valve’s Ricochet. All arena art, geometry and gameplay code are original to this project. No GoldSrc installation is needed.
 
 | Default control | Action |
 | --- | --- |
@@ -31,7 +35,7 @@ A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilo
 | E | Use a Solstice gate while grounded on its pad |
 | Tab | View standings, controls and the next arena |
 
-For private play, stop the game, select the object named after the scene and enable **Host Lobby** on its **Bankshift Arena** component. Start play and use the s&box invite controls. Check the editor's lobby privacy setting, which can override the requested privacy. Use the same revision on every client. Joining players replace bots. A departing player's seat resets to a bot, and the lobby ends when the host leaves.
+For private play, stop the game, select the object named after the scene and enable **Host Lobby** on its **Re:Ricochet Arena** component. Start play and use the s&box invite controls. Check the editor's lobby privacy setting, which can override the requested privacy. Use the same revision on every client. Joining players replace bots. A departing player's seat resets to a bot, and the lobby ends when the host leaves.
 
 ## Mod the game
 

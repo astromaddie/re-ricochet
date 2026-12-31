@@ -1,4 +1,4 @@
-using Bankshift;
+using ReRicochet;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 
@@ -13,7 +13,10 @@ static partial class SimulationChecks
     {
         var root = ProjectRoot();
         string Asset( string path ) => Path.Combine( root, "Assets", path );
-        using var project = JsonDocument.Parse( File.ReadAllText( Path.Combine( root, "bankshift.sbproj" ) ) );
+        using var project = JsonDocument.Parse( File.ReadAllText( Path.Combine( root, "re-ricochet.sbproj" ) ) );
+        Check( project.RootElement.GetProperty( "Title" ).GetString() == "Re:Ricochet" );
+        Check( project.RootElement.GetProperty( "Ident" ).GetString() == "re-ricochet" );
+        Check( File.Exists( Path.Combine( root, "presentation", "description.md" ) ) );
         var metadata = project.RootElement.GetProperty( "Metadata" );
         var paths = project.RootElement.GetProperty( "Resources" ).GetString()
             .Split( '\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries ).ToHashSet();
@@ -35,11 +38,12 @@ static partial class SimulationChecks
             using var document = JsonDocument.Parse( File.ReadAllText( Asset( path ) ) );
             var scene = document.RootElement;
             var timing = scene.GetProperty( "SceneProperties" );
+            Check( timing.GetProperty( "Metadata" ).GetProperty( "Title" ).GetString().StartsWith( "Re:Ricochet · " ) );
             Check( timing.GetProperty( "FixedUpdateFrequency" ).GetInt32() == rate );
             Check( identifiers.Add( scene.GetProperty( "__guid" ).GetGuid() ) );
             var objects = scene.GetProperty( "GameObjects" ).EnumerateArray();
             var controller = objects.SelectMany( o => o.GetProperty( "Components" ).EnumerateArray() )
-                .Single( c => c.GetProperty( "__type" ).GetString() == "Bankshift.Switchyard" );
+                .Single( c => c.GetProperty( "__type" ).GetString() == "ReRicochet.Switchyard" );
             Check( identifiers.Add( controller.GetProperty( "__guid" ).GetGuid() ) );
             var id = Enum.Parse<ArenaId>( controller.GetProperty( "StartingArena" ).GetString() );
             bool cycle = controller.GetProperty( "RotateArenas" ).GetBoolean();

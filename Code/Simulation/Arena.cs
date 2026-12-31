@@ -1,6 +1,6 @@
 using V = System.Numerics.Vector3;
 
-namespace Bankshift;
+namespace ReRicochet;
 
 // Units are inches, angles are degrees, time is in seconds. Shared by the host,
 // the renderer and the dependency-free tests. No physics bodies are replicated.

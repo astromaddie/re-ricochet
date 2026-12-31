@@ -1,7 +1,7 @@
 using V = System.Numerics.Vector3;
-using static Bankshift.Arena;
+using static ReRicochet.Arena;
 
-namespace Bankshift;
+namespace ReRicochet;
 
 internal sealed class Match
 {

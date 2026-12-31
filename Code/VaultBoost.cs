@@ -1,4 +1,4 @@
-namespace Bankshift;
+namespace ReRicochet;
 
 /// <summary>Optional example mod. Reward timed aerial throws with faster, stronger discs.</summary>
 [Title( "Vault Boost" )]

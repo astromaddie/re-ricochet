@@ -1,4 +1,4 @@
-Bankshift   |   s&box native graphics host   |   Linux, software Vulkan
+Re:Ricochet   |   s&box native graphics host   |   Linux, software Vulkan
 Check output from the combined run. Build messages and per-frame traces omitted.
 
 Started s&box with renderer enabled = True, headless=False

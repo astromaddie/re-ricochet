@@ -1,7 +1,7 @@
 using V = System.Numerics.Vector3;
-using static Bankshift.Arena;
+using static ReRicochet.Arena;
 
-namespace Bankshift;
+namespace ReRicochet;
 
 // Values are serialized in scene files and host snapshots. Append new arenas here.
 public enum ArenaId { Switchyard, Solstice, Crucible, Parallax }
