@@ -100,8 +100,8 @@ static partial class SimulationChecks
             if ( id == ArenaId.Switchyard ) continue;
             var deck = map.Pads.MaxBy( point => point.Z );
             StopAt( deck, V.UnitZ );
-            StopAt( deck - V.UnitZ * 48, -V.UnitZ );
-            StopAt( deck + V.UnitX * map.Radius - V.UnitZ * 24, V.UnitX );
+            StopAt( deck - V.UnitZ * Course.DeckDepth, -V.UnitZ );
+            StopAt( deck + V.UnitX * map.Radius - V.UnitZ * 14, V.UnitX );
             foreach ( var stack in map.Drums )
             {
                 StopAt( stack.Center + V.UnitX * stack.Radius + V.UnitZ * 200, V.UnitX );

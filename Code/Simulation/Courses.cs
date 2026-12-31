@@ -12,33 +12,51 @@ internal readonly record struct Lane( int To, V Axis, float Trigger, float Width
     public float Across( V delta ) => MathF.Abs( V.Cross( Axis, delta ).Z );
 }
 
-// Each modern launcher is a small triangular shelf. Its wide end slots
-// underneath the rim and its tip points straight at the destination pad.
+// A flat lip overlaps the rim. Only uphill routes bend upwards, beginning
+// at the firing line outside the deck. The underside tapers to the point.
 internal sealed class LaunchTab
 {
-    public const float HalfBase = 36;
-    public const float Depth = 8;
     public readonly Lane Lane;
-    public readonly float Root;
+    public readonly float Root, HalfBase, Slope, Lift;
+    public readonly V RampNormal;
+    public readonly float RampDistance;
     public readonly V[] Normals;
     public readonly float[] Distances;
 
-    public LaunchTab( Lane lane, float root )
+    // The classic 80 by 36 arrow is slightly narrower here so neighbouring
+    // launches still have separate bases when they are only 36 degrees apart.
+    public static float BaseHalfWidth( float radius ) => radius * 0.304f;
+    public static float BaseDistance( float radius ) =>
+        MathF.Sqrt( radius * radius - BaseHalfWidth( radius ) * BaseHalfWidth( radius ) );
+
+    public LaunchTab( Lane lane, float radius, float rise )
     {
         Lane = lane;
-        Root = root;
+        HalfBase = BaseHalfWidth( radius );
+        // The entire base fits inside the incircle, even between corners.
+        Root = BaseDistance( radius );
         var side = V.Cross( V.UnitZ, lane.Axis );
-        var slope = lane.Axis * (HalfBase / (lane.End - root));
-        Normals = [-lane.Axis, Unit( slope + side ), Unit( slope - side )];
+        var run = lane.End - Root;
+        var slope = lane.Axis * (HalfBase / run);
+        // A readable minimum incline for small rises and a cap for steep jumps.
+        float degrees = rise > 0 ? Math.Clamp( 15 + rise / 16, 15, 32 ) : 0;
+        Slope = MathF.Tan( degrees * Rad );
+        Lift = Height( lane.End );
+        RampNormal = Unit( V.UnitZ - lane.Axis * Slope );
+        RampDistance = V.Dot( RampNormal, lane.Axis ) * lane.Trigger;
+        var underside = Unit( lane.Axis * (Course.DeckDepth + Lift) - V.UnitZ * run );
+        Normals = [-lane.Axis, Unit( slope + side ), Unit( slope - side ), underside];
         float tip = V.Dot( Normals[1], lane.Axis ) * lane.End;
-        Distances = [-root, tip, tip];
+        Distances = [-Root, tip, tip, V.Dot( underside, lane.Axis * lane.End + V.UnitZ * Lift )];
     }
+
+    public float Height( float along ) => Slope * MathF.Max( 0, along - Lane.Trigger );
+    public float HalfWidth( float along ) => HalfBase * (Lane.End - along) / (Lane.End - Root);
 
     public bool Supports( V delta )
     {
         float along = V.Dot( delta, Lane.Axis );
-        return along >= Root && along <= Lane.End &&
-            Lane.Across( delta ) <= HalfBase * (Lane.End - along) / (Lane.End - Root) + 0.001f;
+        return along >= Root && along <= Lane.End && Lane.Across( delta ) <= HalfWidth( along ) + 0.001f;
     }
 }
 internal readonly record struct Drum( V Center, float Radius, float Top );
@@ -47,6 +65,8 @@ internal readonly record struct Drum( V Center, float Radius, float Top );
 // Shared plane normals keep the drawing, collisions and lane placement aligned.
 internal sealed class Course
 {
+    public const float DeckDepth = 16;
+    public const int DeckSides = 20;
     public readonly ArenaId Id;
     public readonly ClassicLayout Classic;
     public readonly V[] Pads, Normals, Walls;
@@ -70,7 +90,8 @@ internal sealed class Course
         Radius = radius;
         Rim = rim;
         CornerRadius = radius / MathF.Cos( MathF.PI / sides );
-        Reach = classic == null && id != ArenaId.Switchyard ? CornerRadius + 40 : CornerRadius;
+        bool modern = classic == null && id != ArenaId.Switchyard;
+        Reach = modern ? CornerRadius * 1.22f : CornerRadius;
         DiscCeiling = Pads.Max( p => p.Z ) + 340;
         Spawns = spawns;
         Beacons = beacons;
@@ -93,21 +114,29 @@ internal sealed class Course
         {
             V d = Pads[end] - Pads[start];
             V axis = Unit( Flat( d ) );
+            if ( id == ArenaId.Switchyard )
+            {
+                lanes[start].Add( new Lane( end, axis, 93, 52, 41 ) );
+                return;
+            }
+            // Seat the arrow squarely on a face or symmetrically over a vertex.
+            // The flight still targets the exact centre of the destination.
+            float step = 180f / sides;
+            axis = Direction( MathF.Round( Heading( axis ) / step ) * step );
             float edge = Radius / Normals.Max( normal => V.Dot( axis, normal ) );
             int ticks = Math.Clamp( (int)MathF.Round( Flat( d ).Length() / 10 ), 36, 56 );
             if ( MathF.Abs( d.Z ) > 100 ) ticks = Math.Max( ticks, 48 );
-            // Even the furthest corner remains safe to strafe across.
-            // Reserve a full running step of width past the firing line.
-            float tip = Reach;
-            float width = LaunchTab.HalfBase * (tip - CornerRadius - 12) / (tip - (Radius - 8));
-            lanes[start].Add( id == ArenaId.Switchyard
-                ? new Lane( end, axis, 93, 52, 41 )
-                : new Lane( end, axis, CornerRadius + 6, width, ticks, Start: edge, End: tip ) );
+            // Width is the guaranteed approach for bots even with a full step
+            // past the line. Actual launch checks use the complete triangle.
+            float trigger = CornerRadius + 2;
+            float width = LaunchTab.BaseHalfWidth( Radius ) * (Reach - trigger - 6) / (Reach - LaunchTab.BaseDistance( Radius ));
+            lanes[start].Add( new Lane( end, axis, trigger, width, ticks, Start: edge, End: Reach ) );
         }
 
         Exits = classic?.Routes() ?? lanes.Select( l => l.ToArray() ).ToArray();
-        if ( classic == null && id != ArenaId.Switchyard )
-            Tabs = Exits.Select( group => group.Select( lane => new LaunchTab( lane, Radius - 8 ) ).ToArray() ).ToArray();
+        if ( modern )
+            Tabs = Exits.Select( (group, from) => group.Select( lane =>
+                new LaunchTab( lane, Radius, Pads[lane.To].Z - Pads[from].Z ) ).ToArray() ).ToArray();
         // Compute the next shortest hop towards each goal once for every bot.
         next = new int[n,n];
         for ( int goal = 0; goal < n; goal++ )
@@ -165,8 +194,9 @@ internal sealed class Course
         var offset = position - Pads[from];
         float best = 0.72f;
         Lane? choice = null;
-        foreach ( var lane in Exits[from] )
+        for ( int i = 0; i < Exits[from].Length; ++i )
         {
+            var lane = Exits[from][i];
             float alignment = V.Dot( wish, lane.Axis );
             if ( Classic != null )
             {
@@ -175,9 +205,8 @@ internal sealed class Course
                 choice = lane;
                 continue;
             }
-            if ( alignment < best || lane.Across( offset ) > lane.Width ) continue;
-            float along = V.Dot( offset, lane.Axis );
-            if ( along < lane.Trigger || (Tabs != null && along > lane.End) ) continue;
+            if ( alignment < best || V.Dot( offset, lane.Axis ) < lane.Trigger ) continue;
+            if ( Tabs == null ? lane.Across( offset ) > lane.Width : !Tabs[from][i].Supports( offset ) ) continue;
             best = alignment;
             choice = lane;
         }
@@ -209,11 +238,12 @@ internal sealed class Course
         }
 
         // One-way decks permit a recovery dash from underneath.
-        int below = Classic?.Deck( point, start.Z ) ?? Floor( point, start.Z );
+        float height = 0;
+        int below = Classic?.Deck( point, start.Z ) ?? Floor( point, start, out height );
         landed = below >= 0;
         if ( landed )
         {
-            point.Z = Pads[below].Z;
+            point.Z = Classic == null ? height : Pads[below].Z;
             velocity.Z = 0;
         }
         return point;
@@ -233,33 +263,51 @@ internal sealed class Course
         return best;
     }
 
-    // The nearest centre in plan view can be on a different tier from
-    // the tab under a pilot's feet. Intersect the actual vertical interval.
-    int Floor( V p, float startZ )
+    float Surface( int pad, V point )
     {
-        int best = -1;
-        for ( int i = 0; i < Pads.Length; i++ )
+        var delta = Flat( point - Pads[pad] );
+        if ( delta.LengthSquared() > Reach * Reach + 0.1f ) return float.NegativeInfinity;
+        foreach ( var normal in Normals )
         {
-            float z = Pads[i].Z;
-            if ( z > startZ || z < p.Z || (best >= 0 && z <= Pads[best].Z) ) continue;
-            var delta = Flat( p - Pads[i] );
-            if ( delta.LengthSquared() > Reach * Reach + 0.1f ) continue;
-            bool inside = true;
-            foreach ( var normal in Normals )
-                if ( V.Dot( delta, normal ) > Radius + 0.001f ) { inside = false; break; }
-            if ( !inside && Tabs != null )
-                foreach ( var tab in Tabs[i] )
-                    if ( tab.Supports( delta ) ) { inside = true; break; }
-            if ( inside ) best = i;
+            if ( V.Dot( delta, normal ) <= Radius + 0.001f ) continue;
+            if ( Tabs != null )
+                foreach ( var tab in Tabs[pad] )
+                    if ( tab.Supports( delta ) )
+                        return Pads[pad].Z + tab.Height( V.Dot( delta, tab.Lane.Axis ) );
+            return float.NegativeInfinity;
+        }
+        return Pads[pad].Z;
+    }
+
+    // Follow an incline in either direction only when already standing on
+    // that pad. Airborne players can still cross through it from underneath.
+    int Floor( V point, V start, out float height )
+    {
+        height = float.NegativeInfinity;
+        int best = -1;
+        for ( int i = 0; i < Pads.Length; ++i )
+        {
+            float z = Surface( i, point );
+            if ( z <= height ) continue;
+            // Compare both ends of the step against the surface under that
+            // end. An uphill landing can finish above the initial world Z.
+            float previous = Tabs == null ? z : Surface( i, start );
+            if ( !float.IsFinite( previous ) ) previous = z;
+            if ( start.Z < previous - 0.001f ) continue;
+            bool following = MathF.Abs( previous - start.Z ) <= 0.001f && point.Z <= start.Z;
+            if ( point.Z > z + 0.001f && !following ) continue;
+            best = i;
+            height = z;
         }
         return best;
     }
 
-    public int Below( V p ) => Classic?.Deck( p, p.Z ) ?? Floor( p, p.Z );
+    public int Below( V p ) => Classic?.Deck( p, p.Z ) ?? Floor( p, p, out _ );
 
     public int Ground( Runner p )
     {
         if ( p.Velocity.Z != 0 || p.Respawn > 0 ) return -1;
+        if ( Classic == null ) return Floor( p.Pos, p.Pos, out _ );
         int index = Below( p.Pos );
         return index >= 0 && p.Pos.Z == Pads[index].Z ? index : -1;
     }

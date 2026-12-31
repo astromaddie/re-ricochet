@@ -128,6 +128,9 @@ static partial class SimulationChecks
             var map = game.State.Course;
             var p = game.State.Players[0];
             var top = map.Pads.MaxBy( v => v.Z );
+            // Probe a clear rim face, away from the wedges tested in LauncherChecks.
+            var side = map.Normals.First( n => !map.Tabs[Array.IndexOf( map.Pads, top )]
+                .Any( tab => tab.Supports( n * map.Radius ) ) );
             // A descending player lands from above but cannot snap up from below.
             p.Pos = top + V.UnitZ * 2;
             p.Velocity = -V.UnitZ * 300;
@@ -139,9 +142,9 @@ static partial class SimulationChecks
 
             // Projectiles rebound from the near face, the top and the underside.
             foreach ( var (contact, outward) in new[] {
-                (top + V.UnitX * map.Radius - V.UnitZ * 12, V.UnitX),
+                (top + side * map.Radius - V.UnitZ * (Course.DeckDepth / 2), side),
                 (top, V.UnitZ),
-                (top - V.UnitZ * 48, -V.UnitZ)
+                (top - V.UnitZ * Course.DeckDepth, -V.UnitZ)
             } )
             {
                 var d = new Disc { Pos = contact + outward * 10, Velocity = -outward * 1200 };

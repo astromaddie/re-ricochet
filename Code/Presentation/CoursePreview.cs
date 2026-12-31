@@ -82,11 +82,16 @@ internal static class CoursePreview
                 foreach ( var tab in course.Tabs[i] )
                 {
                     var axis = Stadium.World( tab.Lane.Axis );
-                    var across = Vector3.Cross( Vector3.Up, axis ) * LaunchTab.HalfBase;
+                    var across = Vector3.Cross( Vector3.Up, axis ) * tab.HalfBase;
                     var root = center + axis * tab.Root;
-                    var tip = center + axis * tab.Lane.End;
-                    Gizmo.Draw.Line( root - across, tip );
-                    Gizmo.Draw.Line( root + across, tip );
+                    var tip = center + axis * tab.Lane.End + Vector3.Up * tab.Lift;
+                    var hinge = center + axis * tab.Lane.Trigger;
+                    var edge = Vector3.Cross( Vector3.Up, axis ) * tab.HalfWidth( tab.Lane.Trigger );
+                    Gizmo.Draw.Line( root - across, root + across );
+                    Gizmo.Draw.Line( root - across, hinge - edge );
+                    Gizmo.Draw.Line( root + across, hinge + edge );
+                    Gizmo.Draw.Line( hinge - edge, tip );
+                    Gizmo.Draw.Line( hinge + edge, tip );
                 }
             }
             if ( !Gizmo.IsSelected ) continue;

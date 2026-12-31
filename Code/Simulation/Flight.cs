@@ -39,7 +39,7 @@ internal static class Flight
     // Clip a swept point against the planes of a solid polygonal prism.
     // A shot leaving a surface cannot immediately hit that surface again.
     internal static void Solid( Disc d, V top, float depth, float radius, V[] planes, ref float time, ref V normal,
-        float[] distances = null )
+        float[] distances = null, LaunchTab ramp = null )
     {
         var local = d.Pos - top;
         var v = d.Velocity;
@@ -47,8 +47,9 @@ internal static class Flight
         var face = V.Zero;
         for ( int side = -2; side < planes.Length; side++ )
         {
-            V n = side == -2 ? V.UnitZ : side == -1 ? -V.UnitZ : planes[side];
-            float gap = (side == -2 ? 0 : side == -1 ? depth : distances == null ? radius : distances[side]) - V.Dot( n, local );
+            V n = side == -2 ? ramp?.RampNormal ?? V.UnitZ : side == -1 ? -V.UnitZ : planes[side];
+            float distance = side == -2 ? ramp?.RampDistance ?? 0 : side == -1 ? depth : distances?[side] ?? radius;
+            float gap = distance - V.Dot( n, local );
             float speed = V.Dot( n, v );
             if ( MathF.Abs( speed ) < 0.0001f )
             {
@@ -85,16 +86,19 @@ internal static class Flight
         var pad = map.Pads[index];
         float time = best;
         var face = V.Zero;
-        Solid( d, pad, tab == null ? 48 : LaunchTab.Depth, map.Radius, tab?.Normals ?? map.Normals,
+        Solid( d, pad, Course.DeckDepth, map.Radius, tab?.Normals ?? map.Normals,
             ref time, ref face, tab?.Distances );
+        // The lip and rising face share a tapered underside. The union of
+        // the two convex parts gives the first true contact on either face.
+        if ( tab != null && tab.Lift > 0 )
+            Solid( d, pad, Course.DeckDepth, 0, tab.Normals, ref time, ref face, tab.Distances, tab );
         if ( time >= best ) return;
         if ( face != V.UnitZ )
         {
             var hit = d.Pos - pad + d.Velocity * time;
-            if ( tab != null && Inside( hit, map.Normals, map.Radius ) ) return;
-            if ( hit.Z >= -LaunchTab.Depth )
-                foreach ( var other in map.Tabs[index] )
-                    if ( other != tab && Inside( hit, other.Normals, 0, other.Distances ) ) return;
+            if ( tab != null && hit.Z <= 0.001f && Inside( hit, map.Normals, map.Radius ) ) return;
+            foreach ( var other in map.Tabs[index] )
+                if ( other != tab && Inside( hit, other.Normals, 0, other.Distances ) ) return;
         }
         best = time;
         normal = face;
@@ -135,7 +139,7 @@ internal static class Flight
             foreach ( var stack in map.Drums )
                 Solid( d, stack.Center + V.UnitZ * stack.Top, stack.Top + 325, stack.Radius, StackFaces, ref best, ref normal );
             float reach = map.Reach + Flat( d.Velocity ).Length() * duration;
-            float height = 48 + MathF.Abs( d.Velocity.Z ) * duration;
+            float height = MathF.Max( Course.DeckDepth, map.Reach - map.CornerRadius ) + MathF.Abs( d.Velocity.Z ) * duration;
             for ( int i = 0; i < map.Pads.Length; ++i )
             {
                 var pad = map.Pads[i];

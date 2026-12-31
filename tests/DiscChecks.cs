@@ -35,11 +35,19 @@ static partial class SimulationChecks
                 {
                     var axis = tab.Lane.Axis;
                     CheckFlush( rules, map.Pads[p] + axis * tab.Root, -axis );
-                    // A level shot can skim the seam in either direction.
+                    // A level shot follows the flat lip in either direction.
+                    // Beyond the hinge it should bank up on climbing routes.
+                    if ( tab.Lift > 0 )
+                    {
+                        var low = new Disc { Pos = map.Pads[p] + axis * (tab.Lane.Trigger - 3), Velocity = axis * 480 };
+                        Check( Flight.Advance( low, [], rules, null ) && low.Banks == 1 && low.Velocity.Z > 200,
+                            $"{id} missed raised arrow {p} to {tab.Lane.To}" );
+                    }
                     var seam = map.Pads[p] + axis * tab.Lane.Start;
                     foreach ( var direction in new[] { axis, -axis } )
                     {
-                        var disc = new Disc { Pos = seam - direction * 4, Velocity = direction * 480 };
+                        float span = tab.Lift > 0 ? 1.5f : 4;
+                        var disc = new Disc { Pos = seam - direction * span, Velocity = direction * (2 * span / Step) };
                         Check( Flight.Advance( disc, [], rules, null ) && disc.Banks == 0,
                             $"{id} hidden wall at {seam}" );
                     }

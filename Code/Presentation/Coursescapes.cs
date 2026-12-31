@@ -33,11 +33,11 @@ internal static class Coursescapes
         for ( int i = 0; i < c.Pads.Length; i++ )
         {
             var p = At( c.Pads[i] );
-            patterns.Deck( c, i, inset, white );
+            patterns.Deck( c, i );
             if ( i == hotPad )
             {
-                gold.Ring( p + up * 1.7f, r - 4, 7, 1, sides, 0.97f );
-                gold.Ring( p - up * 15, r + 2, 2, 8, sides );
+                gold.Ring( p + up * 1.7f, r - 10, 4, 1, sides, 0.97f );
+                gold.Ring( p - up * 12, r + 0.5f, 1.5f, 4, sides );
                 gold.Ring( p + up * 1.3f, 41, 7, 1, 24, 0.93f );
                 gold.Ring( p + up * 119, 46, 4, 5, 32, 0.92f );
                 gold.Ring( p + up * 130, 32, 2, 3, 24, 0.75f );
@@ -117,6 +117,6 @@ internal static class Coursescapes
             trim.Box( AtWall( 3, -length / 2, height * 0.5f ), new( 14, 14, height + 50 ), a );
             white.Box( AtWall( 3, -length / 2, height + 28 ), new( 14, 14, 6 ), a );
         }
-        return parts;
+        return parts.Where( part => part.Faces.Count > 0 || part.Blocks.Count > 0 );
     }
 }

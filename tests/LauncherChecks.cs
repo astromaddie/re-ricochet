@@ -11,6 +11,7 @@ static partial class SimulationChecks
         {
             var map = Courses.Get( id );
             Check( map.Exits.Sum( exits => exits.Length ) == count );
+            Check( map.Normals.Length == 20 && Course.DeckDepth == 16, $"{map.Id} classic deck profile" );
             for ( int from = 0; from < map.Pads.Length; ++from )
                 foreach ( var lane in map.Exits[from] )
                     CheckLauncher( map, from, lane );
@@ -35,6 +36,10 @@ static partial class SimulationChecks
             Check( map.Launch( from, point, axis ) == null, $"{route} fired on deck corner {i}" );
         }
 
+        var tab = map.Tabs[from].Single( t => t.Lane == lane );
+        float rise = map.Pads[lane.To].Z - origin.Z;
+        Check( rise > 0 ? tab.Lift > 6 : tab.Lift == 0, $"{route} wrong arrow pitch" );
+        Check( tab.Height( lane.Trigger ) == 0, $"{route} tilted the deck" );
         var trigger = At( lane.Trigger + 0.1f );
         Check( map.Launch( from, At( lane.Trigger - 0.1f ), axis ) == null, $"{route} fired early" );
         Check( map.Launch( from, trigger, axis ) == lane, $"{route} missed firing line" );
@@ -43,7 +48,7 @@ static partial class SimulationChecks
         var side = V.Cross( V.UnitZ, axis );
         foreach ( float sign in new[] { -1, 1 } )
         {
-            var edgePoint = trigger + side * (sign * lane.Width);
+            var edgePoint = trigger + side * (sign * tab.HalfWidth( lane.Trigger + 0.1f ));
             Check( map.Launch( from, edgePoint - side * (sign * 0.1f), axis ) == lane &&
                    map.Launch( from, edgePoint + side * (sign * 0.1f), axis ) != lane,
                 $"{route} incorrect trigger width" );
@@ -78,32 +83,66 @@ static partial class SimulationChecks
         var tab = map.Tabs[from].Single( t => t.Lane == lane );
         var origin = map.Pads[from];
         var side = V.Cross( V.UnitZ, lane.Axis );
-        var tip = origin + lane.Axis * lane.End;
+        var tip = origin + lane.Axis * lane.End + V.UnitZ * tab.Lift;
         float along = (lane.Trigger + lane.End) / 2;
-        var top = origin + lane.Axis * along;
-        float halfWidth = LaunchTab.HalfBase * (lane.End - along) / (lane.End - tab.Root);
-        float depth = LaunchTab.Depth;
+        var top = origin + lane.Axis * along + V.UnitZ * tab.Height( along );
+        float halfWidth = tab.HalfWidth( along );
+        var run = lane.End - tab.Root;
+        float depth = tab.Height( along ) - tab.Lift + (Course.DeckDepth + tab.Lift) * (lane.End - along) / run;
+        Check( 2 * tab.HalfBase >= 0.59f * map.CornerRadius && lane.End - lane.Start <= 34,
+            $"{route} arrow proportions" );
+        float spoke = Heading( lane.Axis ) / 9;
+        Check( MathF.Abs( spoke - MathF.Round( spoke ) ) < 0.001f, $"{route} skewed launcher" );
+        var destination = Unit( Flat( map.Pads[lane.To] - origin ) );
+        Check( V.Dot( lane.Axis, destination ) >= MathF.Cos( 4.51f * Rad ), $"{route} arrow misses route" );
+        foreach ( float sign in new[] { -1, 1 } )
+        {
+            var corner = lane.Axis * tab.Root + sign * side * tab.HalfBase;
+            Check( map.Normals.All( n => V.Dot( corner, n ) <= map.Radius + 0.001f ), $"{route} gap at base" );
+            Check( !map.Tabs[from].Any( t => t != tab && t.Supports( corner ) ), $"{route} overlaps another arrow" );
+        }
 
         var speed = -V.UnitZ * 180;
         var feet = map.MovePilot( top + V.UnitZ * 2, ref speed, Step, out bool landed );
-        Check( landed && feet == top && speed.Z == 0, $"{route} failed to land on launch tab" );
+        Check( landed && V.Distance( feet, top ) < 0.001f && speed.Z == 0, $"{route} failed to land on launch tab" );
         speed = V.UnitZ * 180;
         map.MovePilot( top - V.UnitZ * 2, ref speed, Step, out landed );
         Check( !landed, $"{route} snapped up through launch tab" );
-        Bank( top, V.UnitZ );
-        Bank( top - V.UnitZ * depth, -V.UnitZ );
+        if ( tab.Lift > 0 )
+        {
+            speed = lane.Axis * 300 - V.UnitZ * 60;
+            var diagonal = map.MovePilot( top + V.UnitZ * 0.5f, ref speed, Step, out landed );
+            Check( landed && MathF.Abs( diagonal.Z - origin.Z - tab.Height( along + 5 ) ) < 0.001f,
+                $"{route} missed a diagonal landing from above" );
+            speed = -lane.Axis * 300 - V.UnitZ * 240;
+            map.MovePilot( top - V.UnitZ * 0.5f, ref speed, Step, out landed );
+            Check( !landed, $"{route} landed from below while moving downhill" );
+        }
+        Bank( top, Unit( V.UnitZ - lane.Axis * tab.Slope ) );
+        Bank( top - V.UnitZ * depth, Unit( lane.Axis * (Course.DeckDepth + tab.Lift) - V.UnitZ * run ) );
         foreach ( float sign in new[] { -1, 1 } )
         {
             var edge = top + side * (sign * halfWidth);
-            var normal = Unit( lane.Axis * LaunchTab.HalfBase + side * (sign * (lane.End - tab.Root)) );
-            Check( map.Below( edge - normal * 0.1f ) == from && map.Below( edge + normal * 0.1f ) != from,
+            var normal = Unit( lane.Axis * tab.HalfBase + side * (sign * (lane.End - tab.Root)) );
+            var step = (normal + V.UnitZ * (V.Dot( normal, lane.Axis ) * tab.Slope)) * 0.1f;
+            Check( map.Below( edge - step ) == from && map.Below( edge + step ) != from,
                 $"{route} incorrect taper at {edge}" );
             Bank( edge - V.UnitZ * (depth / 2), normal );
         }
 
-        Check( map.Below( tip - lane.Axis * 0.1f ) == from, $"{route} tab ends early" );
+        Check( map.Launch( from, tip - lane.Axis + side * 3, lane.Axis ) == null,
+            $"{route} fired off the tapered edge" );
+        Check( map.Below( tip - (lane.Axis + V.UnitZ * tab.Slope) * 0.1f ) == from, $"{route} tab ends early" );
         Check( map.Below( tip + lane.Axis * 0.1f ) != from, $"{route} invisible platform beyond tab" );
-        Bank( tip - V.UnitZ * (depth / 2), lane.Axis );
+        // A pilot can walk back down without losing ground contact.
+        speed = -lane.Axis * 300;
+        var back = map.MovePilot( feet, ref speed, Step, out landed );
+        Check( landed && MathF.Abs( back.Z - origin.Z - tab.Height( along - 5 ) ) < 0.001f,
+            $"{route} could not follow ramp down" );
+        // A level shot just below the tip must hit the slope, never an invisible end cap.
+        var skim = new Disc { Pos = tip + lane.Axis * 4 - V.UnitZ * 2, Velocity = -lane.Axis * 720 };
+        Check( Flight.Advance( skim, [], new Rules(), null, map ) && skim.Banks == 1 && skim.Velocity.Z < -400,
+            $"{route} failed to deflect below the tip" );
 
         // A normal impact halfway through the step must return to the starting point.
         void Bank( V contact, V outward )
