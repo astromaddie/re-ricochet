@@ -8,7 +8,7 @@ A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilo
 
 ![Parallax from the first launch, with the HUD, the held disc, pilots and the beacon visible](docs/native/parallax.png)
 
-*Captured in s&box during a scripted playtest. [See both rotations and the test results](docs/playtest.md).*
+*Captured in s&box during a scripted playtest. [Compare all six arenas on your phone](docs/compare.md) · [See the test results](docs/playtest.md)*
 
 ## Play the Circuit
 
