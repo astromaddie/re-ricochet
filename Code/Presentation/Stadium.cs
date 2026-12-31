@@ -15,6 +15,8 @@ internal sealed partial class Stadium : IDisposable
     readonly Dictionary<int, ModelRenderer> discs = new();
     readonly ModelRenderer held, marker, nebula;
     readonly ClassicWorld classic;
+    readonly List<(ModelRenderer Renderer, Material[] Frames)> animated = new();
+    int arrowFrame = -1;
     readonly Model[] plates;
     readonly PointLight handLight;
     readonly PointLight[] gripLights = new PointLight[Arena.Seats];
@@ -39,14 +41,19 @@ internal sealed partial class Stadium : IDisposable
         Lighting( course, previousSkies );
         beaconLight = Lamp( "Beacon light", Vector3.Zero, new Color( 1.6f, 0.85f, 0.17f ), 211 );
 
-        bool customDeck = deck != null;
         Material frame = null;
         if ( course.Classic is {} layout )
             classic = new ClassicWorld( root, layout.Name, World( layout.Offset ) );
         else if ( Map != ArenaId.Switchyard )
         {
-            deck ??= Material.Load( $"materials/arenas/{Map.ToString().ToLowerInvariant()}.vmat" );
             frame = Material.Load( "materials/arenas/frame.vmat" );
+            for ( int i = 0; i < course.Pads.Length; i++ )
+            {
+                var name = NeonDecks.Pattern( course, i );
+                var color = name == "disc_dual1" ? new Color( 0.64f, 0.07f, 0.68f )
+                    : name.StartsWith( "disc_red" ) ? new Color( 1.05f, 0.04f, 0.02f ) : new Color( 0.02f, 0.14f, 1.1f );
+                Lamp( "Deck spill", World( course.Pads[i] ) + Vector3.Up * 23, color, course.Radius * 1.42f );
+            }
         }
         cells = new ModelRenderer[course.Cells.Length];
         cellLights = new PointLight[cells.Length];
@@ -54,22 +61,24 @@ internal sealed partial class Stadium : IDisposable
         foreach ( var part in parts )
         {
             var material = part.Name == "Deck" ? deck : part.Name == "Frame" ? frame : null;
+            string name = part.ClassicMaterial;
+            if ( name != null )
+                material = name.StartsWith( "disc_" ) && deck != null ? deck : Material.Load( $"classic/materials/{name}.vmat" );
             var renderer = Surface( part, material );
             if ( material != null ) renderer.Tint = Color.White;
+            if ( name != null && name.StartsWith( "anim_0" ) )
+            {
+                var frames = Enumerable.Range( 0, 8 )
+                    .Select( n => Material.Load( $"classic/materials/anim_{n}{name[6..]}.vmat" ) ).ToArray();
+                animated.Add( (renderer, frames) );
+            }
             if ( !previousSkies )
             {
-                // Keep the course markings luminous against the darker matte decks.
-                renderer.Tint = part.Name switch
-                {
-                    "Deck" when !customDeck => Map switch
-                    {
-                        ArenaId.Solstice => new Color( 0.28f, 0.39f, 0.60f ),
-                        ArenaId.Crucible => new Color( 0.85f, 0.66f, 0.75f ),
-                        _ => new Color( 0.42f, 0.47f, 0.79f )
-                    },
-                    "Trim" => new Color( 0.42f, 0.52f, 0.75f ),
-                    "Launch" => new Color( 0.06f, 0.93f, 1 ),
+                renderer.Tint = part.Name switch {
+                    "Frame" => new Color( 0.21f, 0.23f, 0.32f ),
+                    "Trim" => new Color( 0.17f, 0.20f, 0.26f ),
                     "Recess" => new Color( 0.012f, 0.016f, 0.044f ),
+                    "Launch" => new Color( 0.06f, 0.93f, 1 ),
                     _ => renderer.Tint
                 };
             }
@@ -340,6 +349,12 @@ internal sealed partial class Stadium : IDisposable
         var skyCenter = spectating && vr == null ? overview : viewer;
         if ( nebula != null ) nebula.WorldPosition = skyCenter;
         classic?.Draw( skyCenter, clock );
+        int frame = (int)(clock * 5) % 8;
+        if ( frame != arrowFrame )
+        {
+            arrowFrame = frame;
+            foreach ( var (renderer, frames) in animated ) renderer.MaterialOverride = frames[frame];
+        }
         foreach ( var d in f.Discs )
         {
             if ( !discs.TryGetValue( d.Id, out var model ) )

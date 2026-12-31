@@ -14,7 +14,7 @@ static partial class SimulationChecks
             SweptCollisions, GuardAndReturn, RingOutCredit, UncreditedFalls,
             BeaconControl, RoundRestart, BotMatch, FullCircuits, SnapshotRoundTrip, SnapshotIsolation,
             UniformChannels, UniformSnapshots,
-            ArenaSpawns, ArenaLaunches, RaisedPlatforms, ArenaRims, FurnaceCover, FurnacePilots,
+            ArenaSpawns, ArenaLaunches, ModernLaunchers, RaisedPlatforms, ArenaRims, FurnaceCover, FurnacePilots,
             SolsticeGates, ParallaxCells, ArenaSnapshots, ArenaRotation, ClassicLaunches, ClassicPhysics,
             ModifierMap, SceneCatalog,
             DiscPhysics, PerimeterMovement, ClientMotion,

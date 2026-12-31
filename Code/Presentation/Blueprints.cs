@@ -10,6 +10,7 @@ internal readonly record struct Facet( Vector3 A, Vector3 B, Vector3 C, Vector3 
 internal sealed class Part( string name, Color tint, bool unlit = false )
 {
     public readonly string Name = name;
+    public string ClassicMaterial { get; init; }
     public readonly Color Tint = tint;
     public readonly bool Unlit = unlit;
     public readonly List<Block> Blocks = new();

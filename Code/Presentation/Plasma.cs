@@ -17,7 +17,11 @@ internal sealed partial class Stadium
         line.Opaque = false;
         line.Additive = true;
         line.CastShadows = false;
-        line.Texturing = TrailTextureConfig.Default with { WorldSpace = false, Material = material };
+        // Wrap would sample the bright start of a strip at its fading tip.
+        line.Texturing = TrailTextureConfig.Default with {
+            WorldSpace = false, Material = material,
+            TextureAddressMode = Sandbox.Rendering.TextureAddressMode.Clamp
+        };
         return line;
     }
 
@@ -106,7 +110,7 @@ internal sealed partial class Stadium
         public readonly LineRenderer[] Streaks = new LineRenderer[10];
         public readonly Vector3[] Velocities = new Vector3[10];
         public PointLight Glow;
-        public Vector3 Origin;
+        public Vector3 Origin, Normal;
         public Color Color;
         public float Age;
     }
@@ -131,6 +135,7 @@ internal sealed partial class Stadium
         burst ??= sparks.MaxBy( b => b.Age );
         burst.Root.Enabled = true;
         burst.Origin = point + normal * 2;
+        burst.Normal = normal;
         burst.Glow.WorldPosition = point + normal * 25;
         burst.Glow.LightColor = burst.Color = tint;
         burst.Age = 0;
@@ -164,8 +169,10 @@ internal sealed partial class Stadium
             var points = burst.Shock.VectorPoints;
             points.Clear();
             float radius = 18 + 51 * (1 - fade);
-            points.Add( at - axis * radius );
-            points.Add( at + axis * radius );
+            // Keep the bright centre clear of the rail at grazing angles.
+            var flare = at + burst.Normal * (radius * 0.18f);
+            points.Add( flare - axis * radius );
+            points.Add( flare + axis * radius );
             burst.Shock.Width = radius;
             burst.Shock.Color = burst.Color.WithAlpha( fade * fade );
             burst.Glow.Intensity = fade * fade * 4;

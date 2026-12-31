@@ -77,6 +77,36 @@ internal static class Flight
 
     static readonly V[] StackFaces = Enumerable.Range( 0, 16 ).Select( i => Direction( 22.5f * i ) ).ToArray();
 
+    // A deck and its tabs have one continuous top. A side or corner buried
+    // inside another part cannot bank a shot. Let that part supply the
+    // exposed surface instead, irrespective of the order of the sweeps.
+    static void DeckPart( Disc d, Course map, int index, LaunchTab tab, ref float best, ref V normal )
+    {
+        var pad = map.Pads[index];
+        float time = best;
+        var face = V.Zero;
+        Solid( d, pad, tab == null ? 48 : LaunchTab.Depth, map.Radius, tab?.Normals ?? map.Normals,
+            ref time, ref face, tab?.Distances );
+        if ( time >= best ) return;
+        if ( face != V.UnitZ )
+        {
+            var hit = d.Pos - pad + d.Velocity * time;
+            if ( tab != null && Inside( hit, map.Normals, map.Radius ) ) return;
+            if ( hit.Z >= -LaunchTab.Depth )
+                foreach ( var other in map.Tabs[index] )
+                    if ( other != tab && Inside( hit, other.Normals, 0, other.Distances ) ) return;
+        }
+        best = time;
+        normal = face;
+
+        static bool Inside( V point, V[] planes, float radius, float[] distances = null )
+        {
+            for ( int i = 0; i < planes.Length; ++i )
+                if ( V.Dot( point, planes[i] ) >= (distances?[i] ?? radius) - 0.001f ) return false;
+            return true;
+        }
+    }
+
     static float Rebound( Disc d, Course map, float duration, out V normal )
     {
         float best = float.PositiveInfinity;
@@ -104,13 +134,15 @@ internal static class Flight
         {
             foreach ( var stack in map.Drums )
                 Solid( d, stack.Center + V.UnitZ * stack.Top, stack.Top + 325, stack.Radius, StackFaces, ref best, ref normal );
-            float reach = map.CornerRadius + Flat( d.Velocity ).Length() * duration;
+            float reach = map.Reach + Flat( d.Velocity ).Length() * duration;
             float height = 48 + MathF.Abs( d.Velocity.Z ) * duration;
-            foreach ( var pad in map.Pads )
+            for ( int i = 0; i < map.Pads.Length; ++i )
             {
+                var pad = map.Pads[i];
                 if ( MathF.Abs( d.Pos.Z - pad.Z ) > height ||
                     Flat( d.Pos - pad ).LengthSquared() > reach * reach ) continue;
-                Solid( d, pad, 48, map.Radius, map.Normals, ref best, ref normal );
+                DeckPart( d, map, i, null, ref best, ref normal );
+                foreach ( var tab in map.Tabs[i] ) DeckPart( d, map, i, tab, ref best, ref normal );
             }
         }
         return best;

@@ -40,7 +40,8 @@ internal sealed class PlasmaMaterials : IDisposable
             int i = 4 * (y * size + x);
             data[i] = data[i + 1] = data[i + 2] = 255;
             float alpha = opacity( (x + 0.5f) * 2 / size - 1, (y + 0.5f) / size );
-            data[i + 3] = (byte)(255 * Math.Clamp( alpha, 0, 1 ));
+            float edge = Math.Min( Math.Min( x, size - 1 - x ), Math.Min( y, size - 1 - y ) );
+            data[i + 3] = (byte)(255 * Math.Clamp( alpha, 0, 1 ) * Math.Clamp( edge / 3, 0, 1 ));
         }
         var texture = Texture.Create( size, size ).WithData( data ).Finish();
         var material = Material.Load( "materials/default/default_line.vmat" ).CreateCopy();

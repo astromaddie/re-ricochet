@@ -9,19 +9,56 @@ static partial class SimulationChecks
         foreach ( var id in new[] { ArenaId.Solstice, ArenaId.Crucible, ArenaId.Parallax } )
         {
             var map = Courses.Get( id );
-            var top = map.Pads.MaxBy( p => p.Z );
             var rules = new Rules { FirstMap = id, Banks = 1 };
+            var pads = Enumerable.Range( 0, map.Pads.Length ).OrderByDescending( i => map.Pads[i].Z ).ToArray();
             for ( int i = 0; i < map.Normals.Length; i++ )
             {
                 var side = map.Normals[i];
-                CheckEdge( rules, top + side * map.Radius, side );
+                CheckRim( side * map.Radius, side, CheckEdge );
                 var bisector = Unit( side + map.Normals[(i + 1) % map.Normals.Length] );
-                CheckVertex( rules, top + bisector * (map.Radius / V.Dot( bisector, side )), bisector );
+                CheckRim( bisector * (map.Radius / V.Dot( bisector, side )), bisector, CheckVertex );
             }
+
+            // Keep every exposed edge and corner orientation covered on the
+            // highest available pad. Test every covered join as a flat top.
+            void CheckRim( V offset, V outward, Action<Rules, V, V> exposed )
+            {
+                var highest = pads.First( p => !map.Tabs[p].Any( t => t.Supports( offset ) ) );
+                exposed( rules, map.Pads[highest] + offset, outward );
+                foreach ( int p in pads )
+                    if ( map.Tabs[p].Any( t => t.Supports( offset ) ) )
+                        CheckFlush( rules, map.Pads[p] + offset, outward );
+            }
+
+            foreach ( int p in pads )
+                foreach ( var tab in map.Tabs[p] )
+                {
+                    var axis = tab.Lane.Axis;
+                    CheckFlush( rules, map.Pads[p] + axis * tab.Root, -axis );
+                    // A level shot can skim the seam in either direction.
+                    var seam = map.Pads[p] + axis * tab.Lane.Start;
+                    foreach ( var direction in new[] { axis, -axis } )
+                    {
+                        var disc = new Disc { Pos = seam - direction * 4, Velocity = direction * 480 };
+                        Check( Flight.Advance( disc, [], rules, null ) && disc.Banks == 0,
+                            $"{id} hidden wall at {seam}" );
+                    }
+                }
             foreach ( var stack in map.Drums )
                 CheckEdge( rules, stack.Center + V.UnitZ * stack.Top + V.UnitX * stack.Radius, V.UnitX );
         }
         AerialThrow();
+    }
+
+    static void CheckFlush( Rules rules, V point, V outward )
+    {
+        var approach = outward * 260 + V.UnitZ * 900;
+        var disc = new Disc { Pos = point + approach * 0.005f, Velocity = -approach };
+        var reflected = V.Reflect( -approach, V.UnitZ );
+        Check( Flight.Advance( disc, [], rules, null ) && disc.Banks == 1 &&
+            V.Distance( disc.Velocity, reflected ) < 0.01f &&
+            V.Distance( disc.Pos, point + reflected * (Step - 0.005f) ) < 0.01f,
+            $"{rules.FirstMap} covered join {point} produced {disc.Banks} banks at {disc.Velocity}" );
     }
 
     // A 45-degree shot heading into the intersection of two faces must consume

@@ -11,7 +11,8 @@ internal static class Pilot
     {
         var p = f.Players[index];
         var map = f.Course;
-        int tile = map.NearestPad( p.Pos );
+        int tile = map.Ground( p );
+        if ( tile < 0 ) tile = map.NearestPad( p.Pos );
         float time = f.Tick * Step;
         int goal = f.HotPad >= 0 ? f.HotPad : (index * 2 + f.Tick / 260) % map.Pads.Length;
         var offset = p.Pos - map.Pads[tile];
@@ -29,7 +30,13 @@ internal static class Pilot
                 dir = next == tile ? lanes[(index + f.Tick / 260) % lanes.Length].Axis
                     : lanes.First( l => l.To == next ).Axis;
             }
-            if ( MathF.Abs( V.Cross( offset, dir ).Z ) < 23 )
+            if ( map.Tabs != null )
+            {
+                var lane = map.Exits[tile].First( l => l.To == next );
+                if ( lane.Across( offset ) < lane.Width * 0.75f )
+                    target += lane.Axis * (lane.Trigger + 72);
+            }
+            else if ( MathF.Abs( V.Cross( offset, dir ).Z ) < 23 )
                 target += dir * (map.Radius + (map.Classic == null ? 8 : 55));
         }
         else

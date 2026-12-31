@@ -76,6 +76,19 @@ internal static class CoursePreview
                 Gizmo.Draw.Color = course.GateExit( i ) >= 0 ? new Color( 0.84f, 0.35f, 1 ) : new Color( 0.23f, 1, 0.67f );
                 Outline( center, 37, 16 );
             }
+            if ( course.Tabs != null )
+            {
+                Gizmo.Draw.Color = Palette.Gold;
+                foreach ( var tab in course.Tabs[i] )
+                {
+                    var axis = Stadium.World( tab.Lane.Axis );
+                    var across = Vector3.Cross( Vector3.Up, axis ) * LaunchTab.HalfBase;
+                    var root = center + axis * tab.Root;
+                    var tip = center + axis * tab.Lane.End;
+                    Gizmo.Draw.Line( root - across, tip );
+                    Gizmo.Draw.Line( root + across, tip );
+                }
+            }
             if ( !Gizmo.IsSelected ) continue;
             Gizmo.Draw.Color = Color.White;
             Gizmo.Draw.Text( i.ToString(), new Transform( center + Vector3.Up * 87 ), size: 14 );
