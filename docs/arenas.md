@@ -14,7 +14,7 @@ The three arenas use different pairs of original red and blue geometric motifs o
 
 ![Solstice deck with the launcher triangles outside the main play surface](native/launcher.png)
 
-**Look at the tip.** A flat arrow leads across or down. A raised tip leads up, with steeper angles for higher climbs. [Compare the launchers from above and from the side](platforms.md). Every link works in both directions. An orange stripe marks the bank surface at eye height on the highest deck.
+**Look at the tip.** A horizontal arrow leads straight across. A raised tip leads up, with steeper angles for higher climbs. A 10° dip marks a drop. [Compare the launchers from above and from the side](platforms.md). Every link works in both directions. An orange stripe marks the bank surface at eye height on the highest deck.
 
 | Host shortcut | Arena | Pads | Heights in units | Launch directions |
 | --- | --- | ---: | --- | ---: |

@@ -24,7 +24,7 @@ All 42 views come from [scripted s&box playtests](playtest.md). The disc and ban
 
 ![Crucible and rc_deathmatch · Launchers. Crucible uses a thin circular deck with broad arrows. The jump triggers just beyond the edge.](compare/deck-crucible.jpg)
 
-![Parallax and rc_deathmatch2 · Launchers. Parallax has four arrows here. A raised tip leads uphill. A horizontal tip takes you across or down.](compare/deck-parallax.jpg)
+![Parallax and rc_deathmatch2 · Launchers. Parallax has four arrows here. Look for a raised tip to climb, a flat tip to cross or a dipped tip to drop.](compare/deck-parallax.jpg)
 
 [Back to the views](#compare-the-arenas)
 

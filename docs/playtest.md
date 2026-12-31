@@ -10,9 +10,9 @@ The game’s pilot logic drove local desktop input against three host bots. All 
 
 | Arena | Local / Rook / Mica / Echo | Play time | Observed throws | Observed banks |
 | --- | --- | ---: | ---: | ---: |
-| [Solstice](native/solstice.png) | 12 / 7 / 8 / 8 | 1m 13s | 170 | 103 |
-| [Crucible](native/crucible.png) | 11 / 11 / 12 / 10 | 1m 35s | 252 | 284 |
-| [Parallax](native/parallax.png) | 12 / 4 / 5 / 9 | 1m 07s | 173 | 134 |
+| [Solstice](native/solstice.png) | 4 / 6 / 6 / 12 | 0m 59s | 138 | 103 |
+| [Crucible](native/crucible.png) | 11 / 12 / 9 / 10 | 1m 31s | 238 | 262 |
+| [Parallax](native/parallax.png) | 12 / 4 / 5 / 9 | 1m 07s | 173 | 133 |
 | [rc_arena](native/rc_arena.png) | 8 / 6 / 9 / 12 | 2m 23s | 402 | 320 |
 | [rc_deathmatch](native/rc_deathmatch.png) | 11 / 7 / 12 / 9 | 3m 26s | 674 | 277 |
 | [rc_deathmatch2](native/rc_deathmatch2.png) | 8 / 12 / 11 / 8 | 4m 53s | 1023 | 284 |
@@ -23,7 +23,7 @@ The tests observed discs after each simulation tick. A disc that disappeared in 
 
 ![Solstice in s&box with the triangular launchers projecting from the black deck](native/launcher.png)
 
-[The platform comparison](platforms.md) shows all six starting decks at a common scale. The host checked 42 level arrows, 66 climbs and 66 descents on the modern maps. Only uphill arrows tilt. The first launches began outside the furthest deck corner on Solstice, Crucible and Parallax. The graphics host checked one climb and one descent on each map, the arrow animation, both WAD colours and deck lighting. [Launcher checks](../tests/LauncherChecks.cs) cover every triangle, including its taper, trigger width, walking surface and disc rebounds.
+[The platform comparison](platforms.md) shows all six starting decks at a common scale. The host checked 42 level arrows, 66 climbs and 66 descents on the modern maps. Uphill tips tilt up, level tips stay flat and downhill tips dip 10°. The first launches began outside the furthest deck corner on Solstice, Crucible and Parallax. The graphics host checked one climb and one descent on each map, the arrow animation, both WAD colours and deck lighting. [Launcher checks](../tests/LauncherChecks.cs) cover every triangle, including its taper, trigger width, walking surface and disc rebounds.
 
 The three imported levels have their own brush shapes, arrow positions and rail heights. Checks cover the animated arrows, original sky, spill lights, map selection and player launches. [Classic simulation checks](../tests/ClassicChecks.cs) exercise the 80 directed jumps, four portals, recharge pickups, stacked floors and rail impacts.
 

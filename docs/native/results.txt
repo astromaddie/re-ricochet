@@ -274,7 +274,7 @@ PASS solstice bots modern arena and nebula
 PASS solstice bots one camera
 PASS solstice bots 180 fixed ticks complete the countdown
 PASS solstice bots fresh first-to-12 match, local input from Pilot.Think and three host bots
-PASS solstice bots full match, winner=0, scores=12-7-8-8, 4399 ticks, observed 170 shots, 103 banks, 33 ejections and 1 beacon awards
+PASS solstice bots full match, winner=3, scores=4-6-6-12, 3587 ticks, observed 138 shots, 103 banks, 28 ejections and 0 beacon awards
 PASS solstice bots intermission restarted this arena with reset scores
 PASS solstice bots no runtime exceptions
 PASS crucible bots local seat zero
@@ -282,7 +282,7 @@ PASS crucible bots modern arena and nebula
 PASS crucible bots one camera
 PASS crucible bots 180 fixed ticks complete the countdown
 PASS crucible bots fresh first-to-12 match, local input from Pilot.Think and three host bots
-PASS crucible bots full match, winner=2, scores=11-11-12-10, 5740 ticks, observed 252 shots, 284 banks, 35 ejections and 5 beacon awards
+PASS crucible bots full match, winner=1, scores=11-12-9-10, 5482 ticks, observed 238 shots, 262 banks, 35 ejections and 4 beacon awards
 PASS crucible bots intermission restarted this arena with reset scores
 PASS crucible bots no runtime exceptions
 PASS parallax bots local seat zero
@@ -290,7 +290,7 @@ PASS parallax bots modern arena and nebula
 PASS parallax bots one camera
 PASS parallax bots 180 fixed ticks complete the countdown
 PASS parallax bots fresh first-to-12 match, local input from Pilot.Think and three host bots
-PASS parallax bots full match, winner=0, scores=12-4-5-9, 4034 ticks, observed 173 shots, 134 banks, 27 ejections and 3 beacon awards
+PASS parallax bots full match, winner=0, scores=12-4-5-9, 4034 ticks, observed 173 shots, 133 banks, 27 ejections and 3 beacon awards
 PASS parallax bots intermission restarted this arena with reset scores
 PASS parallax bots no runtime exceptions
 PASS solstice colors active ten-bone pilot

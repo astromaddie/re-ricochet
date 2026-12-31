@@ -2,25 +2,31 @@
 
 [Solstice](#solstice) · [Crucible](#crucible) · [Parallax](#parallax) · [All six arenas](compare.md)
 
-A raised tip points uphill. The higher the destination, the more the tip tilts. Level crossings and drops keep a horizontal arrow. You can dodge on the flat deck all the way to its rim. Run outward over the yellow triangle to launch.
+A raised tip leads uphill. A horizontal tip leads straight across. A tip that dips 10° leads downhill. You can dodge on the flat deck all the way to its rim. Run outward over the yellow triangle to launch.
 
-Each pair of side views shows two routes in the modern arena. The overhead views use the same camera height and heading for the previous platform, its replacement and a reference from the Classic Circuit. Tap an image to zoom in.
+The side views show an uphill route, a level crossing and the return trip to the lower deck. Open the first-person view to see where each jump lands. The overhead views use the same camera height and heading for the previous platform, its replacement and a reference from the Classic Circuit. Tap an image to zoom in.
 
 ## Solstice
 
-![Side views of a flat crossing and a 23-degree arrow to a deck 128 units higher](compare/arrows-solstice.jpg)
+[First-person view of the 128-unit drop](native/solstice-drop.png)
+
+![Side views of a 23° climb of 128 units, a level crossing and a 10° downhill arrow](compare/arrows-solstice.jpg)
 
 ![Solstice before and after, with rc_arena for reference](compare/platforms-solstice.jpg)
 
 ## Crucible
 
-![Side views of a flat crossing and a 30-degree arrow to a deck 240 units higher](compare/arrows-crucible.jpg)
+[First-person view of the 240-unit drop](native/crucible-drop.png)
+
+![Side views of a 30° climb of 240 units, a level crossing and a 10° downhill arrow](compare/arrows-crucible.jpg)
 
 ![Crucible before and after, with rc_deathmatch for reference](compare/platforms-crucible.jpg)
 
 ## Parallax
 
-![Side views of a flat crossing and a 25.3-degree arrow to a deck 165 units higher](compare/arrows-parallax.jpg)
+[First-person view of the 165-unit drop](native/parallax-drop.png)
+
+![Side views of a 25.3° climb of 165 units, a level crossing and a 10° downhill arrow](compare/arrows-parallax.jpg)
 
 ![Parallax before and after, with rc_deathmatch2 for reference](compare/platforms-parallax.jpg)
 

@@ -8,12 +8,12 @@ A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilo
 
 ![Parallax from the first launch, with the HUD, the held disc, pilots and the beacon visible](docs/native/parallax.png)
 
-*Captured in s&box during a scripted playtest. [Compare all six arenas on your phone](docs/compare.md) · [See the test results](docs/playtest.md)*
+*Captured in s&box during a scripted playtest. [What changed from Ricochet?](docs/ricochet.md) · [Compare all six arenas on your phone](docs/compare.md) · [See the test results](docs/playtest.md)*
 
 ## Play the Circuit
 
 1. Clone or extract the project and open [**re-ricochet.sbproj**](re-ricochet.sbproj) in the [s&box editor](https://sbox.game/learn/getting-started). Open **Assets/scenes/circuit.scene** and press **Play**.
-2. Start on Solstice with three bots. Hold **W** for the first crossing. Use the entire black deck to dodge. To launch, run outward onto a yellow triangle beyond the rim. [Raised tips mark climbs](docs/platforms.md). Flat arrows take you across or down. Find the gold beacon on the radar.
+2. Start on Solstice with three bots. Hold **W** for the first crossing. Use the entire black deck to dodge. To launch, run outward onto a yellow triangle beyond the rim. [Read the arrow tips](docs/platforms.md). They tilt up for climbs, stay flat for level crossings and dip 10° for drops. Find the gold beacon on the radar.
 3. Play through the rotation below, or hold **Tab** and press a number as host to switch immediately. Changing arenas starts a fresh round and keeps the players. Select a dedicated scene in **Assets/scenes/** to practice one map on repeat.
 
 | Shortcut | Arena | How to play it |
