@@ -4,9 +4,9 @@ using static ReRicochet.Arena;
 namespace ReRicochet;
 
 // Values are serialized in scene files and host snapshots. Append new arenas here.
-public enum ArenaId { Switchyard, Solstice, Crucible, Parallax }
+public enum ArenaId { Switchyard, Solstice, Crucible, Parallax, RcArena, RcDeathmatch, RcDeathmatch2 }
 
-internal readonly record struct Lane( int To, V Axis, float Trigger, float Width, int Ticks );
+internal readonly record struct Lane( int To, V Axis, float Trigger, float Width, int Ticks, int Brush = -1 );
 internal readonly record struct Drum( V Center, float Radius, float Top );
 
 // All polygons use the distance to a side, with the first face pointing +X.
@@ -14,6 +14,7 @@ internal readonly record struct Drum( V Center, float Radius, float Top );
 internal sealed class Course
 {
     public readonly ArenaId Id;
+    public readonly ClassicLayout Classic;
     public readonly V[] Pads, Normals, Walls;
     public readonly int[] Spawns, Beacons, Gates, Cells;
     public readonly Drum[] Drums;
@@ -24,9 +25,10 @@ internal sealed class Course
 
     public Course( ArenaId id, string hint, V[] pads, int sides, float radius, int wallCount,
         float rim, int[] spawns, int[] beacons, (int, int)[] links,
-        int[] gates = null, int[] cells = null, Drum[] drums = null )
+        int[] gates = null, int[] cells = null, Drum[] drums = null, ClassicLayout classic = null )
     {
         Id = id;
+        Classic = classic;
         Hint = hint;
         Pads = pads;
         Radius = radius;
@@ -62,7 +64,7 @@ internal sealed class Course
                 : new Lane( end, axis, edge - 52, 32, ticks ) );
         }
 
-        Exits = lanes.Select( l => l.ToArray() ).ToArray();
+        Exits = classic?.Routes() ?? lanes.Select( l => l.ToArray() ).ToArray();
         // Compute the next shortest hop towards each goal once for every bot.
         next = new int[n,n];
         for ( int goal = 0; goal < n; goal++ )
@@ -72,18 +74,27 @@ internal sealed class Course
             pending.Enqueue( goal );
             seen[goal] = true;
             next[goal,goal] = goal;
+            // The imported maps include directed drops and multi-stage launches.
+            // Walk *incoming* links to build the route to each goal.
             while ( pending.Count > 0 )
             {
                 int at = pending.Dequeue();
-                foreach ( var route in Exits[at] )
+                foreach ( int from in classic == null ? Exits[at].Select( l => l.To )
+                    : Enumerable.Range( 0, n ).Where( i => Exits[i].Any( l => l.To == at ) ) )
                 {
-                    if ( seen[route.To] ) continue;
-                    seen[route.To] = true;
-                    next[route.To,goal] = at;
-                    pending.Enqueue( route.To );
+                    if ( seen[from] ) continue;
+                    seen[from] = true;
+                    next[from,goal] = at;
+                    pending.Enqueue( from );
                 }
             }
-            if ( seen.Any( v => !v ) ) throw new InvalidOperationException( $"Disconnected arena {id}" );
+            if ( classic?.Name == "rc_arena" )
+            {
+                // The two opposing loops and central pickup in Arena are separate.
+                for ( int i = 0; i < n; i++ )
+                    if ( !seen[i] ) next[i,goal] = i;
+            }
+            else if ( seen.Any( v => !v ) ) throw new InvalidOperationException( $"Disconnected arena {id}" );
         }
     }
 
@@ -114,10 +125,18 @@ internal sealed class Course
         foreach ( var lane in Exits[from] )
         {
             float alignment = V.Dot( wish, lane.Axis );
+            if ( Classic != null )
+            {
+                if ( alignment < best || !Classic.Jumps[lane.Brush].Covers( position, 16 ) ) continue;
+                best = alignment;
+                choice = lane;
+                continue;
+            }
             if ( alignment < best || MathF.Abs( V.Cross( offset, lane.Axis ).Z ) > lane.Width ) continue;
             best = alignment;
             choice = lane;
         }
+        if ( Classic != null ) return choice;
         return choice is Lane selected && V.Dot( offset, selected.Axis ) >= selected.Trigger ? choice : null;
     }
 
@@ -146,8 +165,8 @@ internal sealed class Course
         }
 
         // One-way decks permit a recovery dash from underneath.
-        int below = Below( point );
-        landed = below >= 0 && start.Z >= Pads[below].Z && point.Z <= Pads[below].Z;
+        int below = Classic?.Deck( point, start.Z ) ?? Below( point );
+        landed = below >= 0 && (Classic != null || (start.Z >= Pads[below].Z && point.Z <= Pads[below].Z));
         if ( landed )
         {
             point.Z = Pads[below].Z;
@@ -162,7 +181,7 @@ internal sealed class Course
         float distance = float.PositiveInfinity;
         for ( int i = 0; i < Pads.Length; i++ )
         {
-            float d = Flat( p - Pads[i] ).LengthSquared();
+            float d = (Classic == null ? Flat( p - Pads[i] ) : p - Pads[i]).LengthSquared();
             if ( d >= distance ) continue;
             distance = d;
             best = i;
@@ -172,6 +191,7 @@ internal sealed class Course
 
     public int Below( V p )
     {
+        if ( Classic != null ) return Classic.Deck( p, p.Z );
         int index = NearestPad( p );
         var delta = p - Pads[index];
         foreach ( var normal in Normals )
@@ -191,15 +211,49 @@ internal sealed class Course
         : -1;
 }
 
-internal static class Courses
+internal static partial class Courses
 {
+    static class Original
+    {
+        public static readonly Dictionary<ArenaId, Course> Maps = ReadLayouts().ToDictionary(
+            data => data.Name switch {
+                "rc_arena" => ArenaId.RcArena, "rc_deathmatch" => ArenaId.RcDeathmatch,
+                "rc_deathmatch2" => ArenaId.RcDeathmatch2, _ => throw new InvalidOperationException( data.Name )
+            }, Make );
+        static Course Make( ClassicDefinition data )
+        {
+            var layout = new ClassicLayout( data );
+            var id = Enum.Parse<ArenaId>( data.Name.Replace( "_", "" ), true );
+            var pads = layout.Pads.Select( p => p.Center ).ToArray();
+            var beacon = Enumerable.Range( 0, pads.Length ).Where( i => layout.Jumps.Any( j => j.From == i ) ).ToArray();
+            var cells = layout.Pickups.Select( v => Enumerable.Range( 0, pads.Length )
+                .MinBy( i => V.DistanceSquared( v, pads[i] ) ) ).ToArray();
+            string hint = id switch {
+                ArenaId.RcArena => "Bank off the rails or send a disc through a violet portal",
+                ArenaId.RcDeathmatch => "Corner launchers relay you to the upper decks",
+                _ => "Follow the arrows between three stacked levels"
+            };
+            return new Course( id, hint, pads, 20, 128, 0, layout.Extent, layout.Spawns,
+                beacon, [], cells: cells, classic: layout );
+        }
+    }
+
+    public static string FileName( ArenaId id ) => id switch {
+        ArenaId.RcArena => "rc_arena", ArenaId.RcDeathmatch => "rc_deathmatch",
+        ArenaId.RcDeathmatch2 => "rc_deathmatch2", _ => id.ToString().ToLowerInvariant()
+    };
+
     public static ArenaId Next( ArenaId id ) => id switch {
+        ArenaId.RcArena => ArenaId.RcDeathmatch,
+        ArenaId.RcDeathmatch => ArenaId.RcDeathmatch2,
+        ArenaId.RcDeathmatch2 => ArenaId.RcArena,
         ArenaId.Solstice => ArenaId.Crucible,
         ArenaId.Crucible => ArenaId.Parallax,
         _ => ArenaId.Solstice
     };
 
     public static Course Get( ArenaId id ) => id switch {
+        ArenaId.RcArena or ArenaId.RcDeathmatch or ArenaId.RcDeathmatch2 => Original.Maps[id],
         ArenaId.Solstice => Sun,
         ArenaId.Crucible => Forge,
         ArenaId.Parallax => Orbit,
@@ -209,35 +263,4 @@ internal static class Courses
     static readonly Course Yard = new( ArenaId.Switchyard, "Run along the arrows to cross the gaps",
         Enumerable.Range( 0, 9 ).Select( Pad ).ToArray(), 4, HalfPad, 4, Boundary, Home, Arena.Rotation,
         [(0,1),(1,2),(3,4),(4,5),(6,7),(7,8),(0,3),(3,6),(1,4),(4,7),(2,5),(5,8)] );
-
-    // Six outside decks, one central contest, two paired phase gates.
-    static readonly Course Sun = new( ArenaId.Solstice, "Press E on a violet gate to cross the arena",
-        [new(490,0,0),new(245,424,0),new(-245,424,0),new(-490,0,0),
-         new(-245,-424,0),new(245,-424,0),new(0,0,0)],
-        24, 153, 12, 696, [4,1,2,5], [6,0,6,3],
-        [(0,1),(1,2),(2,3),(3,4),(4,5),(5,0),(0,6),(1,6),(2,6),(3,6),(4,6),(5,6)],
-        gates: [0,3] );
-
-    // The hexagonal crowns overlook a lower loop. Two cylindrical heat
-    // exchangers split lines of fire while leaving a bank lane through the middle.
-    static readonly Course Forge = new( ArenaId.Crucible, "Bank shots off the two striped furnace stacks",
-        [new(-554,-404,0),new(0,-494,80),new(554,-404,0),new(596,0,0),
-         new(554,404,0),new(0,494,80),new(-554,404,0),new(-596,0,0),
-         new(-224,0,160),new(224,0,160)],
-        6, 138, 4, 795, [0,4,6,2], [8,5,9,1],
-        [(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(6,7),(7,0),(7,8),(3,9),
-         (8,9),(1,8),(1,9),(5,9),(5,8)],
-        drums: [new( new(0,217,0), 56, 269 ),new( new(0,-217,0), 56, 269 )] );
-
-    // Interlocking orbits. The two shortcuts across the empty core cross at
-    // different heights, with a recharge cell on each side of the long route.
-    static readonly Course Orbit = new( ArenaId.Parallax, "Collect mint cells for ammo and instant ability resets",
-        [new(-591,-315,0),new(-200,-580,84),new(200,-580,84),new(591,-315,0),
-         new(591,315,0),new(200,580,84),new(-200,580,84),new(-591,315,0),
-         new(-295,0,165),new(0,-255,25),new(295,0,165),new(0,255,25)],
-        8, 122, 8, 850, [0,4,7,3], [9,10,11,8],
-        [(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(6,7),(7,0),
-         (0,8),(7,8),(1,9),(2,9),(3,10),(4,10),(5,11),(6,11),
-         (8,9),(9,10),(10,11),(11,8),(8,10),(9,11)],
-        cells: [1,5] );
 }

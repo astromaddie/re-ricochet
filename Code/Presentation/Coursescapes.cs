@@ -28,6 +28,7 @@ internal static class Coursescapes
         var gold = new Part( "Beacon", Palette.Gold, true );
         var parts = new List<Part> { deck, body, inset, casing, trim, glow, orange, lane, white };
         float r = c.Radius;
+        float highest = c.Pads.Max( pad => pad.Z );
         var up = Vector3.Up;
 
         for ( int i = 0; i < c.Pads.Length; i++ )
@@ -40,6 +41,19 @@ internal static class Coursescapes
             glow.Ring( p - up * 15, r - 0.5f, 3, 5, sides, 0.89f );
             trim.Ring( p - up * 36, r, 3, 4, sides, 0.96f );
             glow.Ring( p - up * 60, r * 0.46f, 6, 4, 24, 0.8f );
+            if ( p.z > 200 )
+            {
+                // The overhead routes are seen from below as often as from above.
+                // A second ring and radial ribs mark the high decks from the floor.
+                glow.Ring( p - up * 49, r * 0.81f, 4, 3, sides, 0.76f );
+                int ribs = sun ? 8 : sides;
+                for ( int j = 0; j < ribs; ++j )
+                {
+                    float yaw = j * 360f / ribs;
+                    var axis = Rotation.FromYaw( yaw ).Forward;
+                    trim.Box( p + axis * (r * 0.69f) - up * 50, new( r * 0.21f, 7, 6 ), yaw );
+                }
+            }
             inset.Ring( p + up * 0.14f, r - 5, 8, 0.28f, sides );
             casing.Ring( p + up * 0.36f, r - 5, 4, 0.24f, sides, 0.93f );
             inset.Ring( p + up * 0.2f, 42, 3, 0.4f, sides, 0.93f );
@@ -87,8 +101,13 @@ internal static class Coursescapes
                         lane.Box( Local( 4 + 14 * m, sign * 10, 1.25f ),
                             new( 4.8f, 23.4f, 0.5f ), a + sign * 29 );
                 }
-                if ( c.Pads[route.To].Z > c.Pads[i].Z + 40 )
-                    white.Box( Local( -6, 0, 1.2f ), new( 3, 35, 0.4f ), a );
+                // One bar marks a climb, two mark a rise of at least 200 units.
+                float rise = c.Pads[route.To].Z - c.Pads[i].Z;
+                float width = MathF.Min( 35, mouth * 2 - 4 );
+                if ( rise > 40 )
+                    white.Box( Local( -6, 0, 1.2f ), new( 3, width, 0.4f ), a );
+                if ( rise >= 200 )
+                    white.Box( Local( -12, 0, 1.2f ), new( 3, width - 5, 0.4f ), a );
             }
             if ( i == hotPad )
             {
@@ -132,7 +151,7 @@ internal static class Coursescapes
             body.Prism( p + up * h, stack.Radius, h + 325, 16 );
             inset.Prism( p + up * (h + 1), stack.Radius - 8, 3, 16 );
             orange.Prism( p + up * (h + 2), stack.Radius - 18, 2, 16 );
-            for ( int j = -4; j < 5; j++ )
+            for ( int j = -4; j * 57 < h - 20; j++ )
             {
                 casing.Ring( p + up * (j * 57), stack.Radius, 6, 15, 16 );
                 orange.Ring( p + up * (j * 57 + 11), stack.Radius + 1, 4, 5, 16 );
@@ -144,12 +163,13 @@ internal static class Coursescapes
         float length = 2 * MathF.Tan( MathF.PI / c.Walls.Length ) * c.Rim;
         int segments = (int)MathF.Ceiling( length / 139 );
         float spacing = length / segments;
+        float height = highest + Arena.Eye;
+        int bands = (int)MathF.Ceiling( highest / 180 );
         for ( int j = 0; j < c.Walls.Length; ++j )
         {
             float a = 360f * j / c.Walls.Length;
             var turn = Rotation.FromYaw( a );
             Vector3 AtWall( float x, float y, float z ) => turn * new Vector3( c.Rim + x, y, z );
-            float height = sun ? 137 : 255;
             for ( int k = 0; k < segments; ++k )
             {
                 float y = (k + 0.5f) * spacing - length / 2;
@@ -158,15 +178,16 @@ internal static class Coursescapes
                 orange.Box( AtWall( -1, y, 56 ), new( 3, spacing - 2, 6 ), a );
                 trim.Box( AtWall( -1, y, 41 ), new( 2, spacing * 0.56f, 2 ), a );
                 glow.Box( AtWall( 0, y, 4 ), new( 3, spacing * 0.81f, 3 ), a );
-                if ( k % 2 == 0 )
+                if ( k % 3 == 0 )
                     body.Box( AtWall( 10, y - spacing / 2, height / 2 ), new( 11, 10, height ), a );
             }
-            if ( !sun )
+            // Keep the highest bank stripe at eye level on the uppermost deck.
+            for ( int level = 1; level <= bands; level++ )
             {
-                casing.Box( AtWall( 7, 0, 175 ), new( 13, length, 22 ), a );
-                orange.Box( AtWall( -1, 0, 175 ), new( 3, length, 4 ), a );
+                float z = Arena.Eye + highest * level / bands;
+                casing.Box( AtWall( 7, 0, z ), new( 13, length, level == bands ? 16 : 10 ), a );
+                orange.Box( AtWall( -1, 0, z ), new( 3, length, 4 ), a );
             }
-            orange.Box( AtWall( 0, 0, height ), new( 5, length, 4 ), a );
             trim.Box( AtWall( 3, -length / 2, height * 0.5f ), new( 14, 14, height + 50 ), a );
             white.Box( AtWall( 3, -length / 2, height + 28 ), new( 14, 14, 6 ), a );
         }

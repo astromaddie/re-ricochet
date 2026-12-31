@@ -23,14 +23,20 @@ internal static class Pilot
                 actions |= Buttons.Use;
             int next = map.Next( tile, goal );
             var dir = Unit( Flat( map.Pads[next] - target ) );
+            if ( map.Classic != null && map.Exits[tile].Length > 0 )
+            {
+                var lanes = map.Exits[tile];
+                dir = next == tile ? lanes[(index + f.Tick / 260) % lanes.Length].Axis
+                    : lanes.First( l => l.To == next ).Axis;
+            }
             if ( MathF.Abs( V.Cross( offset, dir ).Z ) < 23 )
-                target += dir * (map.Radius + 8);
+                target += dir * (map.Radius + (map.Classic == null ? 8 : 55));
         }
         else
             target += Direction( time * 80 + index * 90 ) * 46;
         var move = Flat( target - p.Pos );
         move = Unit( move ) * MathF.Min( 1, move.Length() / 60 );
-        if ( offset.Z < -2 && offset.Z > -45 && p.DashWait <= 0 ) actions |= Buttons.Dash;
+        if ( p.LaunchTime <= 0 && offset.Z < -2 && offset.Z > -45 && p.DashWait <= 0 ) actions |= Buttons.Dash;
 
         float best = float.PositiveInfinity;
         Runner enemy = null;
@@ -48,7 +54,7 @@ internal static class Pilot
             float lead = MathF.Min( 0.42f, best / rules.DiscSpeed );
             var aim = enemy.Pos - p.Pos + Flat( enemy.Velocity ) * lead * rules.BotPrecision;
             yaw = Heading( aim ) + MathF.Sin( time * 3.7f + index * 5 ) * (1 - rules.BotPrecision) * 14;
-            pitch = MathF.Atan2( 13 - aim.Z, Flat( aim ).Length() ) / Rad;
+            pitch = MathF.Atan2( (map.Classic == null ? 13 : 0) - aim.Z, Flat( aim ).Length() ) / Rad;
             if ( (f.Tick + index * 21) % (80 - (int)(rules.BotPrecision * 38)) == 0 && enemy.Shield <= 0 )
                 actions |= Buttons.Fire;
         }

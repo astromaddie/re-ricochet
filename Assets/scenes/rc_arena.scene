@@ -1,0 +1,45 @@
+{
+  "__guid": "acae82a9-e2b1-5cef-a1fb-ac15fcb5419a",
+  "GameObjects": [
+    {
+      "__guid": "00bba847-3691-5b4f-937f-072bdcdb6313",
+      "Name": "rc_arena",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "Components": [
+        {
+          "__type": "ReRicochet.Switchyard",
+          "__guid": "4026d53d-ec0a-5ee0-99e3-99fd20ff53e1",
+          "HostLobby": false,
+          "UsePreviousSkyboxes": false,
+          "TargetScore": 12,
+          "EnableBeacon": false,
+          "DiscSpeed": 1160,
+          "Knockback": 585,
+          "MaxBanks": 3,
+          "BotPrecision": 0.62,
+          "FieldOfView": 93,
+          "EffectsVolume": 0.65,
+          "RotateArenas": false,
+          "StartingArena": "RcArena"
+        }
+      ],
+      "Flags": 0,
+      "Children": []
+    }
+  ],
+  "SceneProperties": {
+    "FixedUpdateFrequency": 60,
+    "MaxFixedUpdates": 5,
+    "NetworkFrequency": 60,
+    "NetworkInterpolation": true,
+    "TimeScale": 1,
+    "UseFixedUpdate": true,
+    "Metadata": {
+      "Title": "Re:Ricochet · rc_arena"
+    }
+  },
+  "ResourceVersion": 3,
+  "__references": [],
+  "__version": 3
+}

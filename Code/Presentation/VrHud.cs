@@ -94,8 +94,8 @@ internal sealed class VrHud
         board.WorldPosition = head.Position + board.WorldRotation.Forward * 68;
         Set( heading, f.Winner >= 0 ? $"{Short( f.WinnerName, 14 )} WINS" :
             self.Respawn > 0 ? $"RESPAWN IN  {self.Respawn:0.0}s" :
-            f.Countdown > 0 ? $"{f.Map}    /    START IN  {MathF.Ceiling( f.Countdown )}" :
-            $"{f.Map}    /    FIRST TO {f.Target}" );
+            f.Countdown > 0 ? $"{Courses.FileName( f.Map ).ToUpperInvariant()}    /    START IN  {MathF.Ceiling( f.Countdown )}" :
+            $"{Courses.FileName( f.Map ).ToUpperInvariant()}    /    FIRST TO {f.Target}" );
         for ( int i = 0; i < pilots.Length; i++ )
         {
             var p = f.Players[i];

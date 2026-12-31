@@ -13,6 +13,7 @@ internal sealed class Match
     int serial, objective;
     float feedTime, rotateTime;
     public Action<Cue, V> Sound { get; set; }
+    public Action<Disc, V> Banked { get; set; }
     static readonly string[] Bots = { "Kite", "Rook", "Mica", "Echo" };
 
     public Match( Rules rules )
@@ -150,7 +151,7 @@ internal sealed class Match
         for ( int i = State.Discs.Count - 1; i >= 0; --i )
         {
             var d = State.Discs[i];
-            if ( !Flight.Advance( d, State.Players, rules, Sound, Field ) ) State.Discs.RemoveAt( i );
+            if ( !Flight.Advance( d, State.Players, rules, Sound, Field, Banked ) ) State.Discs.RemoveAt( i );
         }
         if ( rules.Objective ) Capture();
     }
@@ -206,9 +207,15 @@ internal sealed class Match
         {
             lateral = (wish.LengthSquared() < 0.01f ? forward : Unit( wish )) * 760;
             z = MathF.Max( z, 145 );
+            p.Relay = -1;
             p.LaunchTime = 0.16f;
             p.DashWait = 1.7f;
             Sound?.Invoke( Cue.Dash, p.Pos );
+        }
+        else if ( p.Relay >= 0 && p.RelayTicks <= 0 && p.Stun <= 0 )
+        {
+            Field.Classic.Jump( p.Relay, p, ref lateral, ref z );
+            Sound?.Invoke( Cue.Jump, p.Pos );
         }
         else if ( ground && p.Stun <= 0 )
         {
@@ -219,20 +226,47 @@ internal sealed class Match
             }
             else if ( Field.Launch( start, p.Pos, wish ) is Lane lane )
             {
-                // Aim at the landing point, including the fixed-step gravity error.
-                float duration = lane.Ticks * Step;
-                var delta = Field.Pads[lane.To] - p.Pos;
-                lateral = Flat( delta ) / duration;
-                z = delta.Z / duration + Gravity * (duration + Step) / 2;
-                p.LaunchTime = duration - 0.04f;
+                if ( Field.Classic != null )
+                    Field.Classic.Jump( lane.Brush, p, ref lateral, ref z );
+                else
+                {
+                    // Aim at the landing point, including the fixed-step gravity error.
+                    float duration = lane.Ticks * Step;
+                    var delta = Field.Pads[lane.To] - p.Pos;
+                    lateral = Flat( delta ) / duration;
+                    z = delta.Z / duration + Gravity * (duration + Step) / 2;
+                    p.LaunchTime = duration - 0.04f;
+                }
                 Sound?.Invoke( Cue.Jump, p.Pos );
             }
         }
 
         p.Velocity = lateral + V.UnitZ * (z - Gravity * Step);
         p.Pos = Field.MovePilot( p.Pos, ref p.Velocity, Step, out bool landed );
-        if ( landed ) p.LaunchTime = 0;
-        if ( p.Pos.Z < -215 )
+        if ( p.Relay >= 0 ) p.RelayTicks--;
+        if ( landed )
+        {
+            p.LaunchTime = 0;
+            p.Relay = -1;
+        }
+        if ( Field.Classic is {} classic && p.LaunchTime <= 0 )
+        {
+            // A push brush supplies a base displacement only while overlapping the pilot.
+            foreach ( var push in classic.Pushes )
+                if ( p.Pos.Z <= push.Top && p.Pos.Z + 72 >= push.Bottom && push.Covers( p.Pos, 16 ) )
+                    p.Pos += Direction( push.Yaw ) * (Step * push.Speed);
+            foreach ( var portal in classic.Teleports )
+            {
+                if ( p.GateWait > 0 || !portal.Contains( p.Pos + V.UnitZ * 36 ) ) continue;
+                Sound?.Invoke( Cue.Dash, p.Pos );
+                p.Pos = portal.Target + V.UnitZ;
+                p.Velocity = Direction( portal.Yaw ) * MathF.Max( 325, Flat( p.Velocity ).Length() );
+                p.GateWait = 0.5f;
+                Sound?.Invoke( Cue.Guard, p.Pos );
+                break;
+            }
+        }
+        if ( p.Pos.Z < (Field.Classic?.FallZ ?? -215) )
         {
             p.Respawn = 2;
             p.Capture = 0;
@@ -245,11 +279,18 @@ internal sealed class Match
         }
 
         int tile = Field.Ground( p );
-        if ( tile >= 0 )
+        if ( tile >= 0 || Field.Classic != null )
         {
             for ( int i = 0; i < Field.Cells.Length; ++i )
             {
-                if ( Field.Cells[i] != tile || State.CellWait[i] > 0 ||
+                if ( State.CellWait[i] > 0 ) continue;
+                if ( Field.Classic != null )
+                {
+                    var delta = Field.Classic.Pickups[i] - p.Pos;
+                    // Some launch arcs pass just above the floating cell at their apex.
+                    if ( delta.Z < -40 || delta.Z > 88 || Flat( delta ).LengthSquared() > 54 * 54 ) continue;
+                }
+                else if ( Field.Cells[i] != tile ||
                     Flat( p.Pos - Field.Pads[tile] ).LengthSquared() > 54 * 54 ) continue;
                 if ( p.Charge == 2 && p.DashWait <= 0 && p.GuardWait <= 0 ) continue;
                 p.Charge = 2;
@@ -279,9 +320,11 @@ internal sealed class Match
             foreach ( var mod in rules.Modifiers ) mod.OnThrow( context, ref tune );
             float speed = float.IsFinite( tune.Speed ) ? Math.Clamp( tune.Speed, 400, 3500 ) : rules.DiscSpeed;
             float push = float.IsFinite( tune.PushMultiplier ) ? Math.Clamp( tune.PushMultiplier, 0.25f, 3 ) : 1;
+            // Level shots pass through the centre of the classic 32–48 unit rails.
+            float release = Field.Classic != null && cmd.ReleaseOffset == V.Zero ? 40 : Eye;
             State.Discs.Add( new Disc {
                 Id = ++serial, Owner = seat, Velocity = aim * speed,
-                Pos = Flight.ReleasePoint( p.Pos + V.UnitZ * Eye, cmd.ReleaseOffset, Field ),
+                Pos = Flight.ReleasePoint( p.Pos + V.UnitZ * release, cmd.ReleaseOffset, Field ),
                 PushMultiplier = push
             } );
             Sound?.Invoke( Cue.Throw, p.Pos );

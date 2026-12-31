@@ -1,0 +1,45 @@
+{
+  "__guid": "2c18a0e0-610b-5e7f-bb18-45d1b3922b71",
+  "GameObjects": [
+    {
+      "__guid": "b3d91890-d06b-5f89-a6ce-d112510496ac",
+      "Name": "Classic",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "Components": [
+        {
+          "__type": "ReRicochet.Switchyard",
+          "__guid": "c077929e-7130-5e02-a4cc-20d224c50cbe",
+          "HostLobby": false,
+          "UsePreviousSkyboxes": false,
+          "TargetScore": 12,
+          "EnableBeacon": false,
+          "DiscSpeed": 1160,
+          "Knockback": 585,
+          "MaxBanks": 3,
+          "BotPrecision": 0.62,
+          "FieldOfView": 93,
+          "EffectsVolume": 0.65,
+          "RotateArenas": true,
+          "StartingArena": "RcArena"
+        }
+      ],
+      "Flags": 0,
+      "Children": []
+    }
+  ],
+  "SceneProperties": {
+    "FixedUpdateFrequency": 60,
+    "MaxFixedUpdates": 5,
+    "NetworkFrequency": 60,
+    "NetworkInterpolation": true,
+    "TimeScale": 1,
+    "UseFixedUpdate": true,
+    "Metadata": {
+      "Title": "Re:Ricochet · Classic"
+    }
+  },
+  "ResourceVersion": 3,
+  "__references": [],
+  "__version": 3
+}

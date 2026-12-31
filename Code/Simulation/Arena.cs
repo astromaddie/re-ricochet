@@ -85,6 +85,7 @@ internal sealed class Runner
 
     // Host only.
     public float Recharge, CreditTime, LaunchTime;
+    public int Relay = -1, RelayTicks;
     public int LastHit = -1;
     public bool Banked;
 }

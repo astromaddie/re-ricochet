@@ -38,7 +38,8 @@ internal static class Flight
 
     // Clip a swept point against the planes of a solid polygonal prism.
     // A shot leaving a surface cannot immediately hit that surface again.
-    static void Solid( Disc d, V top, float depth, float radius, V[] planes, ref float time, ref V normal )
+    internal static void Solid( Disc d, V top, float depth, float radius, V[] planes, ref float time, ref V normal,
+        float[] distances = null )
     {
         var local = d.Pos - top;
         var v = d.Velocity;
@@ -47,7 +48,7 @@ internal static class Flight
         for ( int side = -2; side < planes.Length; side++ )
         {
             V n = side == -2 ? V.UnitZ : side == -1 ? -V.UnitZ : planes[side];
-            float gap = (side == -2 ? 0 : side == -1 ? depth : radius) - V.Dot( n, local );
+            float gap = (side == -2 ? 0 : side == -1 ? depth : distances == null ? radius : distances[side]) - V.Dot( n, local );
             float speed = V.Dot( n, v );
             if ( MathF.Abs( speed ) < 0.0001f )
             {
@@ -80,6 +81,12 @@ internal static class Flight
     {
         float best = float.PositiveInfinity;
         normal = V.Zero;
+        if ( map.Classic is {} classic )
+        {
+            foreach ( var pad in classic.Pads ) pad.Sweep( d, duration, ref best, ref normal );
+            foreach ( var rail in classic.Rails ) rail.Sweep( d, duration, ref best, ref normal );
+            return best;
+        }
         foreach ( var face in map.Walls )
         {
             float closing = V.Dot( face, d.Velocity );
@@ -136,7 +143,8 @@ internal static class Flight
         return d.Pos + d.Velocity * MathF.Min( age, Rebound( d, map, age, out _ ) );
     }
 
-    public static bool Advance( Disc d, Runner[] players, Rules rules, Action<Cue, V> sound, Course map = null )
+    public static bool Advance( Disc d, Runner[] players, Rules rules, Action<Cue, V> sound, Course map = null,
+        Action<Disc, V> onBank = null )
     {
         map ??= Courses.Get( rules.FirstMap );
         float left = Step;
@@ -161,7 +169,7 @@ internal static class Flight
             }
             d.Pos += d.Velocity * t;
             left -= t;
-            if ( d.Pos.Z < -50 || d.Pos.Z > map.DiscCeiling ) return false;
+            if ( d.Pos.Z < -50 || d.Pos.Z > map.DiscCeiling || map.Classic?.Returned( d.Pos ) == true ) return false;
             if ( victim >= 0 )
             {
                 var p = players[victim];
@@ -178,6 +186,7 @@ internal static class Flight
                 p.Velocity = dir * rules.Impulse * d.PushMultiplier * (d.Banks > 0 ? 1.32f : 1) + V.UnitZ * 155;
                 p.Stun = 0.22f;
                 p.LaunchTime = 0;
+                p.Relay = -1;
                 p.CreditTime = 2.5f;
                 p.LastHit = d.Owner;
                 p.Banked = d.Banks > 0;
@@ -185,10 +194,24 @@ internal static class Flight
                 sound?.Invoke( Cue.Impact, d.Pos );
                 return false;
             }
-            if ( wall > t ) break;
+            if ( wall > t )
+            {
+                if ( map.Classic != null )
+                {
+                    foreach ( var portal in map.Classic.Teleports )
+                    {
+                        if ( !portal.Contains( d.Pos ) ) continue;
+                        d.Pos = portal.Target;
+                        d.Velocity = Direction( portal.Yaw ) * d.Velocity.Length();
+                        break;
+                    }
+                }
+                break;
+            }
             if ( ++d.Banks > rules.Banks ) return false;
             d.Velocity = V.Reflect( d.Velocity, normal );
-            sound?.Invoke( Cue.Bank, d.Pos );
+            if ( onBank == null ) sound?.Invoke( Cue.Bank, d.Pos );
+            else onBank( d, V.Dot( d.Velocity, normal ) >= 0 ? normal : -normal );
         }
         return true;
     }

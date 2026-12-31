@@ -80,6 +80,8 @@ public sealed class Switchyard : Component, Component.INetworkListener
             } );
             uniforms.CopyTo( host.State.Uniforms, 0 );
             host.Sound = ( cue, position ) => PlayCue( (int)cue, Stadium.World( position ) );
+            host.Banked = ( disc, normal ) => BankEffect( (int)host.State.Map, host.State.Tick,
+                disc.Id, disc.Owner, Stadium.World( disc.Pos ), Stadium.World( normal ) );
             if ( !Application.IsHeadless ) OnActive( Connection.Local );
             foreach ( var c in Connection.All ) OnActive( c );
         }
@@ -137,6 +139,15 @@ public sealed class Switchyard : Component, Component.INetworkListener
         if ( view != null ) Effects.Play( (Cue)cue, position, EffectsVolume );
     }
 
+    [Rpc.Broadcast( NetFlags.HostOnly )]
+    void BankEffect( int map, int tick, int disc, int owner, Vector3 point, Vector3 normal )
+    {
+        var frame = host?.State ?? remote;
+        if ( frame == null || view == null || (int)view.Map != map || frame.Tick - tick > 15 ) return;
+        view.Bank( disc, point, normal, Palette.Seat( frame, owner ), tick * Arena.Step );
+        Effects.Play( Cue.Bank, point, EffectsVolume );
+    }
+
     protected override void OnFixedUpdate()
     {
         if ( view != null && life > 0 )
@@ -170,7 +181,10 @@ public sealed class Switchyard : Component, Component.INetworkListener
             var selected = Input.Pressed( "Slot1" ) ? ArenaId.Solstice :
                 Input.Pressed( "Slot2" ) ? ArenaId.Crucible :
                 Input.Pressed( "Slot3" ) ? ArenaId.Parallax :
-                Input.Pressed( "Slot4" ) ? ArenaId.Switchyard : f.Map;
+                Input.Pressed( "Slot4" ) ? ArenaId.Switchyard :
+                Input.Pressed( "Slot5" ) ? ArenaId.RcArena :
+                Input.Pressed( "Slot6" ) ? ArenaId.RcDeathmatch :
+                Input.Pressed( "Slot7" ) ? ArenaId.RcDeathmatch2 : f.Map;
             if ( selected != f.Map ) host.ChangeMap( selected );
         }
         // Late joiners wait for the host's map choice before building any meshes.

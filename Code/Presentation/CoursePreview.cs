@@ -12,11 +12,42 @@ internal static class CoursePreview
         for ( int i = 0; i < sides; i++ ) Gizmo.Draw.Line( Point( i ), Point( i + 1 ) );
     }
 
+    static void Outline( ClassicBrush brush )
+    {
+        var v = brush.Poly;
+        for ( int i = 0; i < v.Length; i++ )
+            Gizmo.Draw.Line( Stadium.World( v[i] ), Stadium.World( v[(i + 1) % v.Length] ) );
+    }
+
+    static void Arc( Vector3 start, Vector3 end, int ticks )
+    {
+        // Semi-implicit gravity yields this parabola at each simulation sample.
+        float duration = ticks * Arena.Step;
+        var previous = start;
+        Gizmo.Draw.Color = Palette.Ice.WithAlpha( 0.45f );
+        for ( int j = 1; j <= 16; j++ )
+        {
+            float t = j / 16f;
+            var height = 0.5f * Arena.Gravity * duration * duration * t * (1 - t);
+            var point = start + (end - start) * t + Vector3.Up * height;
+            Gizmo.Draw.Line( previous, point );
+            previous = point;
+        }
+    }
+
     public static void Draw( Course course, bool beacon )
     {
         Gizmo.Draw.LineThickness = 2;
         Gizmo.Draw.Color = new Color( 1, 0.41f, 0.12f );
-        Outline( Vector3.Zero, course.Rim, course.Walls.Length );
+        if ( course.Classic == null ) Outline( Vector3.Zero, course.Rim, course.Walls.Length );
+        else
+        {
+            foreach ( var rail in course.Classic.Rails ) Outline( rail );
+            Gizmo.Draw.Color = new Color( 0.23f, 1, 0.67f );
+            foreach ( var cell in course.Classic.Pickups ) Outline( Stadium.World( cell ), 19, 4 );
+            Gizmo.Draw.Color = new Color( 0.84f, 0.35f, 1 );
+            foreach ( var portal in course.Classic.Teleports ) Outline( portal );
+        }
         foreach ( var stack in course.Drums )
         {
             var at = Stadium.World( stack.Center );
@@ -32,14 +63,15 @@ internal static class CoursePreview
         {
             var center = Stadium.World( course.Pads[i] );
             Gizmo.Draw.Color = beacon && i == course.Beacons[0] ? Palette.Gold : Palette.Ivory;
-            Outline( center, course.Radius, course.Normals.Length );
+            if ( course.Classic == null ) Outline( center, course.Radius, course.Normals.Length );
+            else Outline( course.Classic.Pads[i] );
             int seat = Array.IndexOf( course.Spawns, i );
             if ( seat >= 0 )
             {
                 Gizmo.Draw.Color = Palette.Seat( seat );
                 Gizmo.Draw.LineCapsule( new Capsule( center + Vector3.Up * 15, center + Vector3.Up * 60, 15 ) );
             }
-            if ( course.GateExit( i ) >= 0 || course.Cells.Contains( i ) )
+            if ( course.GateExit( i ) >= 0 || (course.Classic == null && course.Cells.Contains( i )) )
             {
                 Gizmo.Draw.Color = course.GateExit( i ) >= 0 ? new Color( 0.84f, 0.35f, 1 ) : new Color( 0.23f, 1, 0.67f );
                 Outline( center, 37, 16 );
@@ -54,20 +86,19 @@ internal static class CoursePreview
                 var end = Stadium.World( course.Pads[lane.To] );
                 Gizmo.Draw.Color = Palette.Ice;
                 Gizmo.Draw.Arrow( start, start + axis * 42, 12, 3 );
-                if ( i > lane.To ) continue;
-                // Draw one representative path for the pair. Semi-implicit
-                // gravity yields this parabola at each simulation sample.
-                float duration = lane.Ticks * Arena.Step;
-                var previous = start;
-                Gizmo.Draw.Color = Palette.Ice.WithAlpha( 0.45f );
-                for ( int j = 1; j <= 16; j++ )
+                if ( course.Classic == null )
                 {
-                    float t = j / 16f;
-                    var height = 0.5f * Arena.Gravity * duration * duration * t * (1 - t);
-                    var point = start + (end - start) * t + Vector3.Up * height;
-                    Gizmo.Draw.Line( previous, point );
-                    previous = point;
+                    if ( i < lane.To ) Arc( start, end, lane.Ticks );
+                    continue;
                 }
+                var jump = course.Classic.Jumps[lane.Brush];
+                if ( jump.Next >= 0 )
+                {
+                    var relay = Stadium.World( jump.Target ) - Vector3.Up * 36;
+                    Arc( start, relay, course.Classic.Duration( lane.Brush ) );
+                    Arc( relay, end, course.Classic.Duration( jump.Next ) );
+                }
+                else Arc( start, end, lane.Ticks );
             }
         }
     }

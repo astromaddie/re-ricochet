@@ -12,10 +12,11 @@ static partial class SimulationChecks
             SeatsAndDisconnects, Countdown, InputValidation, InputEdgesAndExpiry,
             MovementAndCooldowns, LaunchLanes, DiscCharges, Modifiers, WallReflections,
             SweptCollisions, GuardAndReturn, RingOutCredit, UncreditedFalls,
-            BeaconControl, RoundRestart, BotMatch, SnapshotRoundTrip, SnapshotIsolation,
+            BeaconControl, RoundRestart, BotMatch, FullCircuits, SnapshotRoundTrip, SnapshotIsolation,
             UniformChannels, UniformSnapshots,
             ArenaSpawns, ArenaLaunches, RaisedPlatforms, ArenaRims, FurnaceCover, FurnacePilots,
-            SolsticeGates, ParallaxCells, ArenaSnapshots, ArenaRotation, ModifierMap, SceneCatalog,
+            SolsticeGates, ParallaxCells, ArenaSnapshots, ArenaRotation, ClassicLaunches, ClassicPhysics,
+            ModifierMap, SceneCatalog,
             DiscPhysics, PerimeterMovement, ClientMotion,
             VrTriggerEdges, VrSnapTurns, VrWalkAndAim, VrReleaseBounds, VrThrowOrigins
         ];
@@ -326,7 +327,7 @@ static partial class SimulationChecks
     {
         var game = Controlled();
         var victim = game.State.Players[1];
-        victim.Pos = -V.UnitZ * 220;
+        victim.Pos = -V.UnitZ * 250;
         victim.LastHit = 0;
         victim.CreditTime = Step / 2;
         game.Advance();
@@ -382,6 +383,29 @@ static partial class SimulationChecks
     static void BotMatch()
     {
         foreach ( var id in Enum.GetValues<ArenaId>() ) RunBots( id );
+    }
+
+    static void FullCircuits()
+    {
+        // Catch unplayable rotations, including classic rounds with no
+        // control-point awards. Every point comes from ordinary bot play.
+        foreach ( var start in new[] { ArenaId.Solstice, ArenaId.RcArena } )
+        {
+            var game = new Match( new Rules { FirstMap = start, Objective = start == ArenaId.Solstice, Cycle = true } );
+            var f = game.State;
+            var visited = new HashSet<ArenaId>();
+            for ( int round = 0; round < 3; round++ )
+            {
+                var current = f.Map;
+                Check( visited.Add( current ) );
+                int until = f.Tick + 60 * 60 * 10;
+                while ( f.Winner < 0 && f.Tick < until ) game.Advance();
+                Check( f.Winner >= 0 && f.Players[f.Winner].Score >= 12, $"{current} stalled" );
+                for ( int i = 0; i < 305 && f.Winner >= 0; ++i ) game.Advance();
+                Check( f.Map == Courses.Next( current ) && f.Countdown > 0 && f.Players.All( p => p.Score == 0 ) );
+            }
+            Check( f.Map == start );
+        }
     }
 
     static void RunBots( ArenaId id )

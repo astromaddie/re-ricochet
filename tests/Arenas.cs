@@ -19,7 +19,7 @@ static partial class SimulationChecks
                 Check( map.Ground( p ) == map.Spawns[seat] );
                 Check( p.Pos == map.Pads[map.Spawns[seat]] && p.Shield > 0 );
                 CheckSpawnRoute( game, seat );
-                p.Pos = -V.UnitZ * 220;
+                p.Pos = -V.UnitZ * 250;
                 Tick( game, 123 );
                 Check( map.Ground( f.Players[seat] ) == map.Spawns[seat] && f.Players[seat].Owner == Id( seat ) );
                 CheckSpawnRoute( game, seat );
@@ -43,7 +43,8 @@ static partial class SimulationChecks
         // Hold forward without turning, jumping or steering in flight.
         var forward = new Command( 1, 0, p.Yaw, 0, Buttons.None );
         int landing = from;
-        for ( int tick = 0; tick < 100 && p.Respawn == 0; ++tick )
+        int limit = map.Classic == null ? 100 : 200;
+        for ( int tick = 0; tick < limit && p.Respawn == 0; ++tick )
         {
             game.Submit( p.Owner, forward );
             game.Advance();
@@ -68,6 +69,14 @@ static partial class SimulationChecks
                 // Every path handed to a bot must consist of playable links and terminate.
                 for ( int goal = 0; goal < map.Pads.Length; ++goal )
                 {
+                    // Arena has two four-pad loops. Anywhere outside two hops
+                    // is unreachable, including the isolated pickup tiles.
+                    if ( id == ArenaId.RcArena && from != goal &&
+                         !exits.Any( lane => lane.To == goal || map.Exits[lane.To].Any( second => second.To == goal ) ) )
+                    {
+                        Check( map.Next( from, goal ) == from );
+                        continue;
+                    }
                     int at = from;
                     for ( int hop = 0; hop < map.Pads.Length && at != goal; ++hop )
                     {
@@ -79,8 +88,10 @@ static partial class SimulationChecks
                 }
                 foreach ( var lane in exits )
                 {
-                    Check( map.Exits[lane.To].Any( back => back.To == from ) );
                     Check( map.Next( from, lane.To ) == lane.To );
+                    // ClassicLaunches covers the directed brushes and airborne relays.
+                    if ( map.Classic != null ) continue;
+                    Check( map.Exits[lane.To].Any( back => back.To == from ) );
                     foreach ( float shift in new[] { 0, -0.95f, 0.95f } )
                     {
                         try { Traverse( map, from, lane, shift ); }
@@ -146,6 +157,7 @@ static partial class SimulationChecks
         foreach ( var id in Enum.GetValues<ArenaId>() )
         {
             var map = Courses.Get( id );
+            if ( map.Classic != null ) continue;
             foreach ( var normal in map.Walls )
             {
                 // Use a high shot so that only the rim can intercept it.

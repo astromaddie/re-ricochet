@@ -1,0 +1,45 @@
+{
+  "__guid": "66de1ff1-b1ab-57f5-97a1-4239eee02333",
+  "GameObjects": [
+    {
+      "__guid": "cc6942aa-62ac-59c7-9d02-aeaec3a5961e",
+      "Name": "rc_deathmatch",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "Components": [
+        {
+          "__type": "ReRicochet.Switchyard",
+          "__guid": "cf1b7a08-a8ef-51d5-a61a-566552439fc5",
+          "HostLobby": false,
+          "UsePreviousSkyboxes": false,
+          "TargetScore": 12,
+          "EnableBeacon": false,
+          "DiscSpeed": 1160,
+          "Knockback": 585,
+          "MaxBanks": 3,
+          "BotPrecision": 0.62,
+          "FieldOfView": 93,
+          "EffectsVolume": 0.65,
+          "RotateArenas": false,
+          "StartingArena": "RcDeathmatch"
+        }
+      ],
+      "Flags": 0,
+      "Children": []
+    }
+  ],
+  "SceneProperties": {
+    "FixedUpdateFrequency": 60,
+    "MaxFixedUpdates": 5,
+    "NetworkFrequency": 60,
+    "NetworkInterpolation": true,
+    "TimeScale": 1,
+    "UseFixedUpdate": true,
+    "Metadata": {
+      "Title": "Re:Ricochet · rc_deathmatch"
+    }
+  },
+  "ResourceVersion": 3,
+  "__references": [],
+  "__version": 3
+}

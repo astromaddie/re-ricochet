@@ -1,0 +1,17 @@
+"Layer0"
+{
+    "shader" "shaders/standard.shader_c"
+    "g_flModelTintAmount" "1.0"
+    "g_vColorTint" "[1.000000 1.000000 1.000000 0.000000]"
+    "TextureColor" "classic/materials/scrollplas1.png"
+    "TextureNormal" "[0.501961 0.501961 1.000000 0.000000]"
+    "TextureAmbientOcclusion" "[1.000000 1.000000 1.000000 0.000000]"
+    "TextureRoughness" "[0.660000 0.660000 0.660000 0.000000]"
+    "g_flMetalness" "0.300000"
+    "F_SELF_ILLUM" "1"
+    "TextureSelfIllumMask" "classic/materials/scrollplas1_emit.png"
+    "g_vSelfIllumTint" "[1.000000 1.000000 1.000000 0.000000]"
+    "g_flSelfIllumScale" "1.000000"
+    "g_flSelfIllumAlbedoFactor" "0.000000"
+    "g_flSelfIllumBrightness" "1.600000"
+}

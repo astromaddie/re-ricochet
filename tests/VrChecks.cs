@@ -85,6 +85,16 @@ static partial class SimulationChecks
                 // Short movements in open space retain their full reach.
                 Check( V.Distance( Flight.ReleasePoint( eye, -outward * 6, map ), eye - outward * 6 ) < 0.001f );
             }
+            if ( map.Classic != null )
+            {
+                foreach ( var pad in map.Classic.Pads )
+                {
+                    StopAt( pad.Center - V.UnitZ * (pad.Top - pad.Bottom), -V.UnitZ );
+                    var side = (pad.Poly[0] + pad.Poly[1]) * 0.5f - V.UnitZ * 8;
+                    StopAt( side, pad.Normals[0] );
+                }
+                continue;
+            }
             foreach ( var wall in map.Walls )
                 StopAt( wall * map.Rim + V.UnitZ * 300, -wall );
             if ( id == ArenaId.Switchyard ) continue;

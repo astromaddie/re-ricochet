@@ -33,11 +33,11 @@ internal static class MatchHud
         Scores( p, frame, local, 24 - halfHeight );
         Locator( p, frame, self, 90 - halfWidth, 90 - halfHeight );
         Box( p, 22 - halfWidth, 164 - halfHeight, 136, 25, Ink, 5 );
-        Label( p, frame.Map.ToString().ToUpperInvariant(), 26 - halfWidth, 177 - halfHeight, 128, 14, Paper );
+        Label( p, Courses.FileName( frame.Map ).ToUpperInvariant(), 26 - halfWidth, 177 - halfHeight, 128, 14, Paper );
         if ( frame.Countdown > 0 )
         {
             Box( p, -304, -135, 608, 270, Ink, 12 );
-            Label( p, $"Re:Ricochet    /    {frame.Map.ToString().ToUpperInvariant()}", -275, -101, 550, 22, Ready );
+            Label( p, $"Re:Ricochet    /    {Courses.FileName( frame.Map ).ToUpperInvariant()}", -275, -101, 550, 22, Ready );
             Label( p, frame.Course.Hint, -278, -67, 556, 18, Paper, weight: 500 );
             Label( p, $"{MathF.Ceiling( frame.Countdown )}", -150, -10, 300, 62, Paper );
             Help( p, 47, frame.HotPad >= 0 );
@@ -114,13 +114,13 @@ internal static class MatchHud
         {
             var pos = course.Pads[i];
             var center = Point( pos );
-            Color pad = frame.HotPad == i ? Gold : Muted.WithAlpha( 0.37f + pos.Z / 560 );
+            Color pad = frame.HotPad == i ? Gold : Muted.WithAlpha( Math.Clamp( 0.86f - MathF.Abs( self.Pos.Z - pos.Z ) / 500, 0.18f, 0.86f ) );
             if ( frame.Map == ArenaId.Switchyard )
                 Box( p, center.x - radius, center.y - radius, 2 * radius, 2 * radius, pad, 3 );
             else
             {
                 p.Fill = pad;
-                p.Circle( center, radius );
+                p.Circle( center, course.Classic != null && course.Exits[i].Length == 0 ? radius * 0.32f : radius );
             }
             if ( course.GateExit( i ) >= 0 )
             {
@@ -132,7 +132,7 @@ internal static class MatchHud
         {
             if ( frame.CellWait[i] > 0 ) continue;
             p.Fill = Ready;
-            p.Circle( Point( course.Pads[course.Cells[i]] ), 5 );
+            p.Circle( Point( course.Classic?.Pickups[i] ?? course.Pads[course.Cells[i]] ), 5 );
         }
         if ( self.Respawn > 0 ) return;
         var marker = Point( self.Pos );
@@ -200,8 +200,8 @@ internal static class MatchHud
     {
         bool finished = frame.Winner >= 0;
         Box( p, -314, -245, 628, 490, Ink.WithAlpha( 0.97f ), 12 );
-        string map = frame.Map.ToString().ToUpperInvariant();
-        if ( frame.Cycle ) map += $"     /     NEXT   {Courses.Next( frame.Map ).ToString().ToUpperInvariant()}";
+        string map = Courses.FileName( frame.Map ).ToUpperInvariant();
+        if ( frame.Cycle ) map += $"     /     NEXT   {Courses.FileName( Courses.Next( frame.Map ) ).ToUpperInvariant()}";
         Label( p, map, -280, -211, 560, 16, Ready, TextFlag.LeftCenter );
         string title = !finished ? "Re:Ricochet" :
             frame.WinnerOwner == frame.Players[local].Owner ? "YOU WIN" : $"{frame.WinnerName} wins";
@@ -222,7 +222,7 @@ internal static class MatchHud
             Label( p, pilot.Score.ToString(), 165, y, 90, 24, Paper, TextFlag.RightCenter );
         }
         Help( p, 124, frame.HotPad >= 0 );
-        Label( p, "Host   TAB + 1  Solstice     2  Crucible     3  Parallax     4  Switchyard",
+        Label( p, "Host   TAB + 1–3  Circuit     4  Switchyard     5–7  Classic",
             -290, 215, 580, 15, Ready );
     }
 
@@ -232,7 +232,7 @@ internal static class MatchHud
             ? "KO +1     /     Bank shot KO +2     /     Hold gold alone for 3s +1"
             : "KO +1     /     Bank shot KO +2";
         Label( p, rules, -290, y, 580, 17, Gold );
-        Label( p, "WASD move    /    Cyan arrows launch    /    SPACE jump    /    SHIFT dash", -290, y + 30, 580, 16, Paper, weight: 500 );
+        Label( p, "WASD move    /    Arrows launch    /    SPACE jump    /    SHIFT dash", -290, y + 30, 580, 16, Paper, weight: 500 );
         Label( p, "M1  throw      M2  parry      TAB  scores", -290, y + 54, 580, 16, Paper, weight: 500 );
     }
 
