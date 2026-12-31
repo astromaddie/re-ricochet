@@ -13,6 +13,7 @@ static partial class SimulationChecks
             MovementAndCooldowns, LaunchLanes, DiscCharges, Modifiers, WallReflections,
             SweptCollisions, GuardAndReturn, RingOutCredit, UncreditedFalls,
             BeaconControl, RoundRestart, BotMatch, SnapshotRoundTrip, SnapshotIsolation,
+            UniformChannels, UniformSnapshots,
             ArenaSpawns, ArenaLaunches, RaisedPlatforms, ArenaRims, FurnaceCover, FurnacePilots,
             SolsticeGates, ParallaxCells, ArenaSnapshots, ArenaRotation, ModifierMap, SceneCatalog,
             DiscPhysics, PerimeterMovement, ClientMotion,
@@ -451,5 +452,46 @@ static partial class SimulationChecks
         Check( FrameWire.Read( bytes ).Discs.Single().Owner == 0 );
         f.Discs.Clear();
         Check( FrameWire.Read( FrameWire.Write( f ) ).Discs.Count == 0 );
+    }
+
+    static void UniformChannels()
+    {
+        Check( UniformRgb.FromChannels( -1, 0.5f, 2 ) == new UniformRgb( 0, 128, 255 ) );
+        Check( UniformRgb.FromChannels( float.NaN, 1, 1 ) == null );
+        Check( UniformRgb.FromChannels( 1, float.PositiveInfinity, 1 ) == null );
+        Check( UniformRgb.FromChannels( 1, 1, float.NegativeInfinity ) == null );
+        foreach ( var color in UniformRgb.Defaults() )
+            Check( UniformRgb.FromChannels( color.R / 255f, color.G / 255f, color.B / 255f ) == color );
+    }
+
+    static void UniformSnapshots()
+    {
+        var match = Controlled();
+        var f = match.State;
+        Check( f.Uniforms.Length == Seats && f.Uniforms.Distinct().Count() == Seats );
+        UniformRgb[] custom = [new( 0, 0, 0 ), new( 255, 255, 255 ), new( 23, 89, 145 ), new( 175, 4, 65 )];
+        custom.CopyTo( f.Uniforms, 0 );
+        var packet = FrameWire.Write( f );
+        // The original four two-character names and no discs occupy 468 bytes.
+        Check( packet.Length == 468 + Seats * 3 );
+        Check( FrameWire.Read( packet[..468] ).Uniforms.SequenceEqual( UniformRgb.Defaults() ) );
+        var first = FrameWire.Read( packet );
+        Check( first.Uniforms.SequenceEqual( custom ) && FrameWire.Write( first ).SequenceEqual( packet ) );
+
+        // A late join gets the latest colors from a single full snapshot.
+        match.Leave( Id( 2 ) );
+        match.ChangeMap( ArenaId.Parallax );
+        Check( match.Join( Id( 8 ), "Late" ) == 2 && f.Uniforms.SequenceEqual( custom ) );
+        f.Uniforms[2] = new( 254, 120, 15 );
+        match.Advance();
+        var late = FrameWire.Read( FrameWire.Write( f ) );
+        Check( late.Uniforms.SequenceEqual( f.Uniforms ) && first.Uniforms.SequenceEqual( custom ) );
+        late.Uniforms[0] = new( 255, 0, 0 );
+        Check( f.Uniforms[0] == custom[0] );
+
+        foreach ( var pilot in f.Players ) pilot.Name = new string( 'a', 16 );
+        for ( int i = 0; i < 12; ++i ) f.Discs.Add( new Disc { Id = i, Owner = i % Seats } );
+        packet = FrameWire.Write( f );
+        Check( packet.Length <= 1024 && FrameWire.Read( packet ).Uniforms.SequenceEqual( f.Uniforms ) );
     }
 }

@@ -16,8 +16,16 @@ public sealed class Switchyard : Component, Component.INetworkListener
     [Property, Range( 0, 1 )] public float BotPrecision { get; set; } = 0.62f;
     [Property, Range( 60, 115 )] public float FieldOfView { get; set; } = 93;
     [Property, Range( 0, 1 )] public float EffectsVolume { get; set; } = 0.65f;
+    [Property] public bool UsePreviousSkyboxes { get; set; }
+    [Property] public Model PilotModel { get; set; }
     [Property] public Material DeckMaterial { get; set; }
 
+    [Property, Group( "Uniforms" )] public Color Uniform1 { get => Uniform( 0 ); set => SetUniformColor( 0, value ); }
+    [Property, Group( "Uniforms" )] public Color Uniform2 { get => Uniform( 1 ); set => SetUniformColor( 1, value ); }
+    [Property, Group( "Uniforms" )] public Color Uniform3 { get => Uniform( 2 ); set => SetUniformColor( 2, value ); }
+    [Property, Group( "Uniforms" )] public Color Uniform4 { get => Uniform( 3 ); set => SetUniformColor( 3, value ); }
+
+    readonly UniformRgb[] uniforms = UniformRgb.Defaults();
     Match host;
     Frame remote;
     Stadium view;
@@ -28,6 +36,21 @@ public sealed class Switchyard : Component, Component.INetworkListener
     Command pending;
     bool firePressed;
     readonly Dictionary<Guid, int> sequences = new();
+
+    Color Uniform( int seat ) => remote == null ? Palette.Opaque( uniforms[seat] ) : Palette.Seat( remote, seat );
+
+    /// <summary>
+    /// Set the opaque uniform for a zero-based seat (0–3). Only the host can change it.
+    /// RGB channels are clamped to [0, 1]. Invalid seats and non-finite RGB values are rejected.
+    /// </summary>
+    public bool SetUniformColor( int seat, Color color )
+    {
+        if ( !Networking.IsHost || seat < 0 || seat >= Arena.Seats ) return false;
+        if ( UniformRgb.FromChannels( color.r, color.g, color.b ) is not { } rgb ) return false;
+        uniforms[seat] = rgb;
+        if ( host != null ) host.State.Uniforms[seat] = rgb;
+        return true;
+    }
 
     protected override void DrawGizmos()
     {
@@ -55,6 +78,7 @@ public sealed class Switchyard : Component, Component.INetworkListener
                 Banks = Math.Clamp( MaxBanks, 0, 12 ),
                 BotPrecision = Math.Clamp( BotPrecision, 0, 1 )
             } );
+            uniforms.CopyTo( host.State.Uniforms, 0 );
             host.Sound = ( cue, position ) => PlayCue( (int)cue, Stadium.World( position ) );
             if ( !Application.IsHeadless ) OnActive( Connection.Local );
             foreach ( var c in Connection.All ) OnActive( c );
@@ -153,7 +177,7 @@ public sealed class Switchyard : Component, Component.INetworkListener
         if ( view == null || view.Map != f.Map )
         {
             view?.Dispose();
-            view = new Stadium( DeckMaterial, FieldOfView, f.Course );
+            view = new Stadium( DeckMaterial, FieldOfView, f.Course, UsePreviousSkyboxes, PilotModel );
         }
         int seat = Array.FindIndex( f.Players, p => p.Owner == Connection.Local.Id );
         if ( seat < 0 ) return;

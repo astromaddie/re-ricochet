@@ -1,0 +1,11 @@
+"Layer0"
+{
+    "shader" "shaders/standard.shader_c"
+    "g_flModelTintAmount" "0.0"
+    "g_flMetalness" "0.000000"
+    "g_vColorTint" "[1.000000 1.000000 1.000000 0.000000]"
+    "TextureColor" "materials/players/ricochet/neckmeat.png"
+    "TextureNormal" "[0.501961 0.501961 1.000000 0.000000]"
+    "TextureRoughness" "[0.820000 0.820000 0.820000 0.000000]"
+    "TextureAmbientOcclusion" "[1.000000 1.000000 1.000000 0.000000]"
+}

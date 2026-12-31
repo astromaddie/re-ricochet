@@ -1,0 +1,5 @@
+"Layer0"
+{
+    "shader" "shaders/ricochet_cloth.shader_c"
+    "TextureColor" "materials/players/ricochet/dm_base.png"
+}

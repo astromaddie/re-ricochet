@@ -99,6 +99,8 @@ internal sealed class VrHud
         for ( int i = 0; i < pilots.Length; i++ )
         {
             var p = f.Players[i];
+            var color = Palette.Seat( f, i );
+            if ( pilots[i].Color != color ) pilots[i].Color = color;
             Set( pilots[i], $"{(i == local ? "YOU" : Short( p.Name, 10 ))}    {p.Score}" );
         }
         Set( message, f.Winner >= 0 ? $"Next round in {MathF.Ceiling( f.Restart )}s" :

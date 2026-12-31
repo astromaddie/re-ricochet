@@ -14,5 +14,5 @@
     "GameNetworkType": "Multiplayer",
     "StartupScene": "scenes/circuit.scene"
   },
-  "Resources": "materials/signal.vmat\nmaterials/arenas/solstice.vmat\nmaterials/arenas/crucible.vmat\nmaterials/arenas/parallax.vmat\nmaterials/arenas/frame.vmat\nscenes/switchyard.scene\nscenes/solstice.scene\nscenes/crucible.scene\nscenes/parallax.scene\nscenes/circuit.scene"
+  "Resources": "materials/signal.vmat\nmaterials/nebula.vmat\nmaterials/arenas/solstice.vmat\nmaterials/arenas/crucible.vmat\nmaterials/arenas/parallax.vmat\nmaterials/arenas/frame.vmat\nmaterials/players/ricochet/agparts.vmat\nmaterials/players/ricochet/armchrome.vmat\nmaterials/players/ricochet/bootchrome.vmat\nshaders/ricochet_cloth.shader\nmaterials/players/ricochet/dm_base.vmat\nmaterials/players/ricochet/head.vmat\nmaterials/players/ricochet/hosechrome.vmat\nmaterials/players/ricochet/neckmeat.vmat\nmodels/ricochet/player.json\nscenes/switchyard.scene\nscenes/solstice.scene\nscenes/crucible.scene\nscenes/parallax.scene\nscenes/circuit.scene"
 }

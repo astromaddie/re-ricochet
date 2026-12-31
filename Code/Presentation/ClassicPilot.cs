@@ -1,0 +1,136 @@
+namespace ReRicochet;
+
+// The source OBJ is a static T-pose. The bind positions and two-weight skin
+// use the same joint order as tools/player/convert.py.
+internal sealed class ClassicPilot
+{
+    public Surface[] Surfaces { get; set; }
+
+    public sealed class Surface
+    {
+        public string Material { get; set; }
+        public float[] Vertices { get; set; }
+        public int[] Indices { get; set; }
+    }
+
+    struct SkinVertex
+    {
+        [VertexLayout.Position] public Vector3 Position;
+        [VertexLayout.Normal] public Vector3 Normal;
+        [VertexLayout.Tangent] public Vector4 Tangent;
+        [VertexLayout.TexCoord] public Vector2 UV;
+        [VertexLayout.Color] public Color32 Color;
+        [VertexLayout.BlendIndices] public Color32 Bones;
+        [VertexLayout.BlendWeight] public Color32 Weights;
+    }
+
+    // Imported joint coordinates in the original Y-up reference frame.
+    static Vector3 Joint( float x, float y, float z ) =>
+        new Vector3( z - 2, x, y + 0.41f ) * (74f / 78.92f);
+
+    static readonly Vector3 Shoulder = Joint( 8.6f, 63.1f, 0.85f );
+    static readonly Vector3 Elbow = Joint( 19.7f, 62.3f, -0.65f );
+    static readonly Vector3 Hip = Joint( 4.8f, 37, 2.45f );
+    static readonly Vector3 Knee = Joint( 5.6f, 22.7f, 3.25f );
+    static readonly Vector3 Head = Joint( 0, 67.6f, 1.6f );
+    static Vector3 Side( Vector3 p, int sign ) => new( p.x, p.y * sign, p.z );
+
+    public static Model Build()
+    {
+        var source = FileSystem.Mounted.ReadJson<ClassicPilot>( "models/ricochet/player.json" );
+        var builder = Model.Builder;
+        // Explicit local bounds keep raised arms and the head in the frustum.
+        var limb = BBox.FromPositionAndSize( Vector3.Zero, 42 );
+        builder.AddBone( "root", Vector3.Zero, Rotation.Identity,
+            new BBox( new Vector3( -12, -14, 0 ), new Vector3( 12, 14, 74 ) ) );
+        void Pair( string first, string second, Vector3 a, Vector3 b, int sign )
+        {
+            builder.AddBone( first, Side( a, sign ), Rotation.Identity, limb, "root" );
+            // Poses already solve the second joint in model space. Keep both
+            // pivots relative to the root for the runtime skinning palette.
+            builder.AddBone( second, Side( b, sign ), Rotation.Identity, limb, "root" );
+        }
+        Pair( "arm_r", "forearm_r", Shoulder, Elbow, -1 );
+        Pair( "arm_l", "forearm_l", Shoulder, Elbow, 1 );
+        Pair( "thigh_r", "shin_r", Hip, Knee, -1 );
+        Pair( "thigh_l", "shin_l", Hip, Knee, 1 );
+        builder.AddBone( "head", Head, Rotation.Identity, limb, "root" );
+
+        foreach ( var surface in source.Surfaces )
+        {
+            var data = surface.Vertices;
+            const int stride = 11;
+            var vertices = new SkinVertex[data.Length / stride];
+            for ( int i = 0; i < vertices.Length; i++ )
+            {
+                int j = i * stride;
+                var normal = new Vector3( data[j+3], data[j+4], data[j+5] );
+                var tangent = Vector3.Cross( MathF.Abs( normal.z ) > 0.95f ? Vector3.Forward : Vector3.Up, normal ).Normal;
+                byte weight = (byte)MathF.Round( data[j+10] * 255 );
+                vertices[i] = new SkinVertex
+                {
+                    Position = new( data[j], data[j+1], data[j+2] ),
+                    Normal = normal,
+                    Tangent = new( tangent.x, tangent.y, tangent.z, -1 ),
+                    UV = new( data[j+6], data[j+7] ),
+                    Color = Color32.White,
+                    Bones = new( (byte)data[j+8], (byte)data[j+9], 0, 0 ),
+                    Weights = new( (byte)(255 - weight), weight, 0, 0 )
+                };
+            }
+            var mesh = new Mesh( Material.Load( $"materials/players/ricochet/{surface.Material}.vmat" ) );
+            mesh.CreateVertexBuffer( vertices.Length, vertices );
+            mesh.CreateIndexBuffer( surface.Indices.Length, surface.Indices );
+            mesh.Bounds = new BBox( new Vector3( -12, -38, 0 ), new Vector3( 12, 38, 75 ) );
+            builder.AddMesh( mesh );
+        }
+        return builder.Create();
+    }
+
+    public static void Pose( SkinnedModelRenderer skin, ModelRenderer disc, Runner p, float clock )
+    {
+        // The engine applies scene-model bone overrides before the world transform.
+        void Set( string bone, Vector3 point, Rotation rotation ) =>
+            skin.TrySetBoneTransform( bone, new Transform( point, rotation ) );
+
+        float stride = Math.Clamp( MathF.Sqrt( p.Velocity.X * p.Velocity.X + p.Velocity.Y * p.Velocity.Y ) / 270, 0, 1 );
+        bool air = MathF.Abs( p.Velocity.Z ) > 1;
+        float step = air ? 0.76f : MathF.Sin( clock * 13 ) * stride;
+        float pitch = Math.Clamp( p.Pitch, -50, 55 );
+        Set( "head", Head, Rotation.FromPitch( pitch * 0.7f ) );
+
+        // Bend each forearm in the upper arm's frame to keep the wrist roll
+        // continuous through release. Only the throwing arm follows aim.
+        for ( int sign = -1; sign <= 1; sign += 2 )
+        {
+            bool right = sign < 0;
+            float extend = right ? Math.Clamp( (p.Cooldown - 0.09f) / 0.15f, 0, 1 ) : 0;
+            float guard = p.Guard > 0 ? 1 : 0;
+            var axis = Vector3.Left * sign;
+            var upper = new Vector3( 0.08f - sign * step * 0.28f + guard * 0.47f, sign * 0.43f, -0.9f );
+            var lower = new Vector3( 1, -sign * (0.22f + guard * 0.48f), (right ? 0.11f : -0.46f) + guard * 0.87f );
+            var aim = Rotation.FromPitch( pitch ).Forward;
+            upper = Vector3.Lerp( upper, aim + axis * 0.14f, extend );
+            lower = Vector3.Lerp( lower, aim - axis * 0.09f, extend );
+            var arm = Rotation.FromToRotation( axis, upper.Normal );
+            var forearm = Rotation.FromToRotation( upper.Normal, lower.Normal ) * arm;
+            var shoulder = Side( Shoulder, sign );
+            var elbow = shoulder + arm * Side( Elbow - Shoulder, sign );
+            Set( right ? "arm_r" : "arm_l", shoulder, arm );
+            Set( right ? "forearm_r" : "forearm_l", elbow, forearm );
+
+            var hip = Side( Hip, sign );
+            float swing = sign * (6 + 23 * step);
+            var thigh = Rotation.From( -11 - swing, 0, sign * 6 );
+            var shin = Rotation.From( 7 - swing * 0.68f + (air ? 16 : 0), 0, sign * 3 );
+            Set( right ? "thigh_r" : "thigh_l", hip, thigh );
+            Set( right ? "shin_r" : "shin_l", hip + thigh * Side( Knee - Hip, sign ), shin );
+
+            if ( !right ) continue;
+            disc.Enabled = p.Charge > 0 && extend == 0;
+            disc.LocalPosition = elbow + forearm * (Joint( -34, 61, -0.9f ) - Side( Elbow, sign )) + Vector3.Up * 2;
+            disc.LocalRotation = Rotation.From( guard * -55, clock * 90, 0 );
+            disc.Tint = guard > 0 ? Palette.Gold : skin.Tint;
+        }
+    }
+}

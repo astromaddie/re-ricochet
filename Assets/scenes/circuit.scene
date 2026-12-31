@@ -11,6 +11,7 @@
           "__type": "ReRicochet.Switchyard",
           "__guid": "43a8dd64-1972-4929-84b7-b9785e055e75",
           "HostLobby": false,
+          "UsePreviousSkyboxes": false,
           "TargetScore": 12,
           "EnableBeacon": true,
           "DiscSpeed": 1160,

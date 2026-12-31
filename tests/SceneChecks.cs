@@ -36,6 +36,39 @@ static partial class SimulationChecks
         Check( physics.GetProperty( "FixedUpdateFrequency" ).GetInt32() == rate );
         foreach ( string path in paths ) Check( File.Exists( Asset( path ) ), path );
         Check( paths.Contains( "materials/arenas/frame.vmat" ) && paths.Contains( "materials/signal.vmat" ) );
+        Check( paths.Contains( "materials/nebula.vmat" ) && File.Exists( Asset( "materials/nebula_color.png" ) ) );
+        Check( paths.Contains( "models/ricochet/player.json" ) );
+        Check( paths.Contains( "shaders/ricochet_cloth.shader" ) );
+        using var pilot = JsonDocument.Parse( File.ReadAllText( Asset( "models/ricochet/player.json" ) ) );
+        var surfaces = pilot.RootElement.GetProperty( "Surfaces" );
+        Check( surfaces.GetArrayLength() == 7 );
+        var bones = new HashSet<int>();
+        var materials = new HashSet<string>();
+        int triangles = 0;
+        foreach ( var surface in surfaces.EnumerateArray() )
+        {
+            string name = surface.GetProperty( "Material" ).GetString();
+            string file = $"materials/players/ricochet/{name}";
+            Check( materials.Add( name ) && paths.Contains( file + ".vmat" ) );
+            Check( File.Exists( Asset( file + ".png" ) ) );
+            Check( File.ReadAllText( Asset( file + ".vmat" ) ).Contains( file + ".png" ) );
+            var data = surface.GetProperty( "Vertices" ).EnumerateArray().Select( x => x.GetSingle() ).ToArray();
+            const int stride = 11;
+            Check( data.Length % stride == 0 && data.All( float.IsFinite ) );
+            for ( int j = 0; j < data.Length; j += stride )
+            {
+                int a = (int)data[j+8], b = (int)data[j+9];
+                Check( a == data[j+8] && b == data[j+9] && data[j+10] is >= 0 and <= 1 );
+                if ( data[j+10] < 1 ) bones.Add( a );
+                if ( data[j+10] > 0 ) bones.Add( b );
+            }
+            var indices = surface.GetProperty( "Indices" );
+            Check( indices.GetArrayLength() % 3 == 0 );
+            triangles += indices.GetArrayLength() / 3;
+            foreach ( var index in indices.EnumerateArray() )
+                Check( index.GetInt32() >= 0 && index.GetInt32() < data.Length / stride );
+        }
+        Check( triangles == 2560 && bones.SetEquals( Enumerable.Range( 0, 10 ) ) );
         var identifiers = new HashSet<Guid>();
         foreach ( string path in paths.Where( x => x.EndsWith( ".scene" ) ) )
         {
@@ -49,6 +82,7 @@ static partial class SimulationChecks
             var controller = objects.SelectMany( o => o.GetProperty( "Components" ).EnumerateArray() )
                 .Single( c => c.GetProperty( "__type" ).GetString() == "ReRicochet.Switchyard" );
             Check( identifiers.Add( controller.GetProperty( "__guid" ).GetGuid() ) );
+            Check( !controller.GetProperty( "UsePreviousSkyboxes" ).GetBoolean() );
             var id = Enum.Parse<ArenaId>( controller.GetProperty( "StartingArena" ).GetString() );
             bool cycle = controller.GetProperty( "RotateArenas" ).GetBoolean();
             Check( cycle == (path == startup) );

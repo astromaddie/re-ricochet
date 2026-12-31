@@ -97,6 +97,20 @@ internal sealed class Disc
     public float PushMultiplier = 1;
 }
 
+// Seat colors survive pilot replacements, respawns and arena changes.
+internal readonly record struct UniformRgb( byte R, byte G, byte B )
+{
+    public static UniformRgb[] Defaults() =>
+        [new( 54, 255, 201 ), new( 255, 107, 28 ), new( 255, 69, 148 ), new( 143, 135, 255 )];
+
+    public static UniformRgb? FromChannels( float r, float g, float b )
+    {
+        if ( !float.IsFinite( r ) || !float.IsFinite( g ) || !float.IsFinite( b ) ) return null;
+        static byte Channel( float value ) => (byte)MathF.Round( Math.Clamp( value, 0, 1 ) * 255 );
+        return new UniformRgb( Channel( r ), Channel( g ), Channel( b ) );
+    }
+}
+
 internal sealed class Frame
 {
     public ArenaId Map;
@@ -107,6 +121,7 @@ internal sealed class Frame
     public float Countdown, Restart;
     public string Feed = "", WinnerName = "";
     public Guid WinnerOwner;
+    public readonly UniformRgb[] Uniforms = UniformRgb.Defaults();
     public readonly Runner[] Players = new Runner[Arena.Seats];
     public readonly List<Disc> Discs = new();
 }

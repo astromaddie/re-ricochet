@@ -51,6 +51,10 @@ internal static class FrameWire
             WriteVector( b, d.Pos );
             WriteVector( b, d.Velocity );
         }
+        foreach ( var color in f.Uniforms )
+        {
+            b.Write( color.R ); b.Write( color.G ); b.Write( color.B );
+        }
         return stream.ToArray();
     }
 
@@ -84,6 +88,10 @@ internal static class FrameWire
                 Id = b.ReadInt32(), Owner = b.ReadInt32(), Banks = b.ReadInt32(),
                 Pos = ReadVector( b ), Velocity = ReadVector( b )
             } );
+        // Older frames end after the discs and use the original uniform colors.
+        if ( stream.Position == stream.Length ) return f;
+        for ( int i = 0; i < f.Uniforms.Length; ++i )
+            f.Uniforms[i] = new( b.ReadByte(), b.ReadByte(), b.ReadByte() );
         return f;
     }
 }

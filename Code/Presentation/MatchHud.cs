@@ -52,7 +52,7 @@ internal static class MatchHud
         }
 
         Crosshair( p, self );
-        Actions( p, self, halfHeight - 56, Palette.Seat( local ) );
+        Actions( p, self, halfHeight - 56, Palette.Seat( frame, local ) );
         if ( frame.Course.GateExit( frame.Course.Ground( self ) ) >= 0 )
         {
             string hint = self.GateWait > 0 ? $"GATE READY IN  {self.GateWait:0.0} s" : "E    CROSS THE GATE";
@@ -75,7 +75,7 @@ internal static class MatchHud
         {
             var pilot = frame.Players[i];
             float x = -286 + i * 114 + ( i >= 2 ? 116 : 0 );
-            var color = Palette.Seat( i );
+            var color = Palette.Seat( frame, i );
             Box( p, x + 5, top + 43, 104, 3, color );
             Label( p, i == local ? "YOU" : pilot.Name, x + 6, top + 23, 66, 15, color );
             Label( p, pilot.Score.ToString(), x + 72, top + 23, 36, 24, Paper );
@@ -213,7 +213,7 @@ internal static class MatchHud
         {
             var pilot = frame.Players[i];
             float y = -100 + 53 * row++;
-            var color = Palette.Seat( i );
+            var color = Palette.Seat( frame, i );
             Box( p, -280, y - 24, 560, 48, color.WithAlpha( i == local ? 0.17f : 0.06f ), 4 );
             Box( p, -280, y - 19, 4, 38, color );
             Label( p, pilot.Name, -255, y, 288, 21, color, TextFlag.LeftCenter );
