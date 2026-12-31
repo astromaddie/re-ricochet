@@ -23,7 +23,7 @@ A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilo
 | Tab + 3 | [Parallax](docs/arenas.md#parallax) | Cross above or below a rival. Collect a mint cell to refill throws and reset dash and parry. |
 | Tab + 4 | [Switchyard](docs/switchyard.png) | Practice on the original Re:Ricochet grid, available separately from the three-map rotation. |
 
-[See overhead and deck-level views, route details and design references](docs/arenas.md). Re:Ricochet is an independent fan project inspired by Valve’s Ricochet. All arena art, geometry and gameplay code are original to this project. No GoldSrc installation is needed.
+[See overhead and deck-level views, route details and design references](docs/arenas.md). Re:Ricochet is an independent fan project inspired by Valve’s Ricochet. The arena layouts, space panorama and gameplay code were built for this project. The [player mesh and seven textures](tools/player/README.md) come from Valve’s Ricochet. No GoldSrc installation is needed.
 
 | Default control | Action |
 | --- | --- |
@@ -54,9 +54,25 @@ On Index controllers, use the left A and B buttons for X and Y. Turn your left w
 
 [Verification and headset checklist](docs/playtest.md#vr-checks). This build has been tested with simulated poses. Physical headset testing is still pending.
 
+## Player uniforms
+
+![Ricochet player on the Solstice deck](docs/native/portrait.png)
+
+Select **Re:Ricochet Arena → Uniforms** in the editor to set the four seat colours. Each seat keeps its colour when a pilot replaces a bot or the arena changes. Matching held discs, trails and scoreboard labels identify the seats in desktop and VR play.
+
+A host mod can change a colour mid-match. For example, a component on the arena controller can make the first uniform cyan with one call.
+
+```csharp
+GetComponent<ReRicochet.Switchyard>().SetUniformColor( 0, new Color( 0.12f, 0.88f, 1f ) );
+```
+
+The API accepts zero-based seats 0 to 3. It returns false for invalid seats, non-finite RGB values or client calls. Each full snapshot carries the four opaque RGB colours, including for late joiners. Choose contrasting colours that remain legible against the night sky. The game reserves gold for parries and banked shots.
+
+The [cloth shader](Assets/shaders/ricochet_cloth.shader) dyes the original orange panels while keeping the harness, skin and armour intact. The supplied T-pose now has a [ten-bone rig](Code/Presentation/ClassicPilot.cs). The game drives the head, arms, knees and throwing hand from movement, aim, guard and cooldown. Assign **Pilot Model** to use a custom model in place of the built-in rig. Its materials control how it accepts tint.
+
 ## Mod the game
 
-With editor gizmos visible, select the arena controller to see pad indices, spawn positions and launch arcs. Change **Starting Arena** to preview another course. The full scene, lighting and camera are built at play time. Disable **Rotate Arenas** to repeat the current course. The component also controls the score limit, disc speed, knockback, maximum bounces, bot precision, field of view and effects volume. Disable **Enable Beacon** to score only on ring-outs. Assign **Deck Material** to override the arena's floor VMAT.
+With editor gizmos visible, select the arena controller to see pad indices, spawn positions and launch arcs. Change **Starting Arena** to preview another course. The full scene, lighting and camera are built at play time. Disable **Rotate Arenas** to repeat the current course. The component also controls the score limit, disc speed, knockback, maximum bounces, bot precision, field of view and effects volume. Disable **Enable Beacon** to score only on ring-outs. Enable **Use Previous Skyboxes** to restore the earlier backdrops and lighting. Assign **Deck Material** to override the arena's floor VMAT.
 
 For an example mod, add [Vault Boost](Code/VaultBoost.cs) to the same object and set **Speed Scale** to 1.5. Compare ground and aerial throws. To create another mod, implement [IDiscModifier](Code/Simulation/IDiscModifier.cs) in a component in `Code/`. The host calls enabled modifiers in order when a pilot throws. The context includes the arena ID, seat, pad index (−1 in flight), airborne status and beacon occupancy. Set `Speed` in world units per second and scale `PushMultiplier`. The host clamps the results. A parried disc keeps the tuning.
 
@@ -64,7 +80,7 @@ For an example mod, add [Vault Boost](Code/VaultBoost.cs) to the same object and
 | --- | --- |
 | Pads, launch connections, rim, spawns and beacon sequence | [Courses.cs](Code/Simulation/Courses.cs) |
 | Geometry, gates, pickups, furnace stacks and rails | [Coursescapes.cs](Code/Presentation/Coursescapes.cs) |
-| Scenery and lighting | [Backdrops.cs](Code/Presentation/Backdrops.cs) and [Stadium.cs](Code/Presentation/Stadium.cs) |
+| Scenery and lighting | [Nebula.cs](Code/Presentation/Nebula.cs), [Backdrops.cs](Code/Presentation/Backdrops.cs) and [Stadium.cs](Code/Presentation/Stadium.cs) |
 | Deck and frame textures | [Material generator and VMAT guide](tools/materials/README.md) |
 | Movement, abilities, scoring and round progression | [Match.cs](Code/Simulation/Match.cs) |
 | Swept collisions, reflections and parries | [Flight.cs](Code/Simulation/Flight.cs) |
@@ -85,7 +101,7 @@ python3 tools/wad/wad3.py "/path/to/textures.wad"
 python3 tools/wad/wad3.py "/path/to/textures.wad" --assets Assets
 ```
 
-See the [BSP audit](tools/bsp/README.md) and [WAD3 importer](tools/wad/README.md) for supported formats and limits. Use material you have permission to use. Imported assets are ignored by Git, but assigning a material to the scene can still include it in an s&box publish. Check the package contents before distribution.
+See the [BSP audit](tools/bsp/README.md) and [WAD3 importer](tools/wad/README.md) for supported formats and limits. Use material you have permission to use. The WAD importer’s output directory is ignored by Git, but assigning a material to the scene can still include it in an s&box publish. Check the package contents before distribution.
 
 ## Test
 
