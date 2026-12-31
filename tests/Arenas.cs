@@ -279,18 +279,15 @@ static partial class SimulationChecks
         Check( map.Cells.Length == 2 );
         var p = f.Players[0];
         var center = map.Pads[map.Cells[0]];
-        p.Pos = center;
-        game.Advance();
-        Check( f.CellWait[0] == 0 ); // Full charge and ready abilities leave the cell untouched.
-        p.Pos += V.UnitX * 60;
+        p.Pos = center + V.UnitX * 60;
         p.DashWait = p.GuardWait = p.Recharge = 1;
         p.Charge = 0;
         game.Advance();
         Check( p.Charge == 0 && f.CellWait[0] == 0 );
         p.Pos = center;
         game.Advance();
-        Check( p.Charge == 2 && p.DashWait == 0 && p.GuardWait == 0 && p.Recharge == 0 );
-        Check( f.CellWait[0] == 7 && f.CellWait[1] == 0 );
+        Check( p.Charge == MaxCharge && p.DashWait == 0 && p.GuardWait == 0 && p.Recharge == 0 );
+        Check( f.CellWait[0] == 10 && f.CellWait[1] == 0 );
 
         // A second player cannot collect the same cell, but the other station stays live.
         var rival = f.Players[1];
@@ -300,14 +297,16 @@ static partial class SimulationChecks
         Check( rival.DashWait > 0 );
         rival.Pos = map.Pads[map.Cells[1]];
         game.Advance();
-        Check( rival.DashWait == 0 && f.CellWait[1] == 7 );
-        Tick( game, 416 );
+        Check( rival.DashWait == 0 && f.CellWait[1] == 10 );
+        p.Pos = f.Course.Pads[f.Course.Spawns[0]];
+        Tick( game, 596 );
         Check( f.CellWait[0] > 0 );
         Tick( game, 4 );
         Check( f.CellWait[0] == 0 );
-        p.GuardWait = 1;
+        // A fresh pickup is useful even if the collector has full charge and ready abilities.
+        p.Pos = center;
         game.Advance();
-        Check( f.CellWait[0] == 7 && p.GuardWait == 0 );
+        Check( f.CellWait[0] == 10 && p.GuardWait == 0 );
     }
 
     static void ArenaSnapshots()
@@ -323,6 +322,7 @@ static partial class SimulationChecks
             Check( copy.Map == id && copy.Course.Id == id && copy.Cycle && copy.HotPad == f.Course.Beacons[0] );
             Check( copy.Players[2].GateWait == f.Players[2].GateWait );
             Check( copy.CellWait.SequenceEqual( f.CellWait ) && copy.CellWait != f.CellWait );
+            Check( copy.Powers.SequenceEqual( f.Powers ) && copy.Powers != f.Powers );
             for ( int i = 0; i < Seats; ++i )
                 Check( copy.Players[i].Pos == f.Course.Pads[f.Course.Spawns[i]] );
         }

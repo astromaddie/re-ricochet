@@ -20,7 +20,8 @@ static partial class SimulationChecks
         var p = game.State.Players[0];
         void Sample( float right, float left )
         {
-            game.Submit( p.Owner, VrControls.Move( 0, 0, 0, 0, 0, pad.Triggers( right, left ), V.Zero ) );
+            // Aim between spawns so the first shot survives until the third launch.
+            game.Submit( p.Owner, VrControls.Move( 0, 0, 0, 22, 0, pad.Triggers( right, left ), V.Zero ) );
             game.Advance();
         }
         Sample( 0, 0 );
@@ -28,9 +29,9 @@ static partial class SimulationChecks
         Check( p.Guard > 0 );
         for ( int i = 0; i < 90; ++i ) Sample( 0, 1 );
         Check( p.Guard == 0 && p.GuardWait == 0 );
-        // The throw trigger is continuous and can spend both charges.
-        for ( int i = 0; i < 24; ++i ) Sample( 1, 1 );
-        Check( p.Charge == 0 && game.State.Discs.Count == 2 );
+        // The throw trigger is continuous and can spend all three charges.
+        for ( int i = 0; i < 45; ++i ) Sample( 1, 1 );
+        Check( p.Charge == 0 && game.State.Discs.Count == 3 );
         Sample( 0, 0 );
         Sample( 0, 1 );
         Check( p.Guard > 0 );
@@ -58,15 +59,19 @@ static partial class SimulationChecks
         {
             // Face north. Forward travels north and right travels east even
             // when the throwing hand points across or behind the pilot.
+            foreach ( bool vertical in new[] { false, true } )
             foreach ( bool strafe in new[] { false, true } )
             {
                 var game = Controlled();
                 var p = game.State.Players[0];
+                p.AimTime = vertical ? 1 : 0;
                 var cmd = VrControls.Move( strafe ? 1 : 0, strafe ? 0 : 1, 90, aim, -18, Buttons.Fire, V.Zero );
                 game.Submit( p.Owner, cmd );
                 game.Advance();
                 Check( V.Distance( Unit( p.Velocity ), strafe ? V.UnitX : V.UnitY ) < 0.001f );
-                Check( V.Distance( Unit( game.State.Discs.Single().Velocity ), Direction( aim, -18 ) ) < 0.001f );
+                Check( p.Pitch == -18 && p.Vertical == vertical );
+                var direction = Unit( game.State.Discs.Single().Velocity );
+                Check( V.Distance( direction, Direction( aim, vertical ? -18 : 0 ) ) < 0.001f );
             }
         }
     }
@@ -119,10 +124,14 @@ static partial class SimulationChecks
             var game = Controlled( new Rules { FirstMap = ArenaId.Solstice } );
             var p = game.State.Players[0];
             game.Submit( p.Owner, command );
+            bool decap = command.Held == Buttons.Decap;
+            // A second packet in this tick updates movement without erasing the hand release.
+            if ( decap ) game.Submit( p.Owner, command with { Held = Buttons.None, ReleaseOffset = V.Zero } );
             game.Advance();
             var d = game.State.Discs.Single();
             var origin = d.Pos - d.Velocity * Step;
-            Check( d.Owner == 0 && d.Banks == 0 && p.Charge == 1 );
+            Check( d.Owner == 0 && d.Banks == 0 && d.Lethal == decap );
+            Check( p.Charge == (decap ? 0 : MaxCharge - 1) && d.Velocity.Z == 0 );
             Check( V.Distance( origin, p.Pos + V.UnitZ * Eye + expected ) < 0.001f );
         }
         var desktop = new Command( 0, 0, 60, 0, Buttons.Fire );
@@ -130,6 +139,7 @@ static partial class SimulationChecks
         Throw( desktop, V.Zero );
         var hand = new V( 15, -9, -12 );
         Throw( VrControls.Move( 0, 0, 12, 60, 0, Buttons.Fire, hand ), hand );
+        Throw( VrControls.Move( 0, 0, 12, 60, -42, Buttons.Decap, hand ), hand );
 
         // Bypass the controller to exercise host validation of incoming offsets.
         var far = new V( 300, -400, 0 );

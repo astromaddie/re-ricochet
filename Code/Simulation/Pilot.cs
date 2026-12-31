@@ -58,12 +58,17 @@ internal static class Pilot
         float yaw = p.Yaw, pitch = 0;
         if ( enemy != null )
         {
-            float lead = MathF.Min( 0.42f, best / rules.DiscSpeed );
+            float lead = MathF.Min( 0.42f, best / (rules.DiscSpeed * (p.Power == Power.Fast ? 1.5f : 1)) );
             var aim = enemy.Pos - p.Pos + Flat( enemy.Velocity ) * lead * rules.BotPrecision;
             yaw = Heading( aim ) + MathF.Sin( time * 3.7f + index * 5 ) * (1 - rules.BotPrecision) * 14;
             pitch = MathF.Atan2( (map.Classic == null ? 13 : 0) - aim.Z, Flat( aim ).Length() ) / Rad;
             if ( (f.Tick + index * 21) % (80 - (int)(rules.BotPrecision * 38)) == 0 && enemy.Shield <= 0 )
-                actions |= Buttons.Fire;
+            {
+                bool linedUp = p.Vertical || MathF.Abs( aim.Z ) < 22;
+                bool commit = enemy.Frozen > 0 || (f.Tick / 90 + index) % 3 == 0;
+                actions |= linedUp && commit && p.Power != Power.Hard && p.Charge >= Powers.DecapCost( p )
+                    ? Buttons.Decap : Buttons.Fire;
+            }
         }
         if ( p.GuardWait <= 0 && (f.Tick + index * 7) % 18 == 0 )
         {

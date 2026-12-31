@@ -380,5 +380,5 @@ internal static partial class Courses
 
     static readonly Course Yard = new( ArenaId.Switchyard, "Run along the arrows to cross the gaps",
         Enumerable.Range( 0, 9 ).Select( Pad ).ToArray(), 4, HalfPad, 4, Boundary, Home, Arena.Rotation,
-        [(0,1),(1,2),(3,4),(4,5),(6,7),(7,8),(0,3),(3,6),(1,4),(4,7),(2,5),(5,8)] );
+        [(0,1),(1,2),(3,4),(4,5),(6,7),(7,8),(0,3),(3,6),(1,4),(4,7),(2,5),(5,8)], cells: [1,7] );
 }

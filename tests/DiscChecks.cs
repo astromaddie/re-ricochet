@@ -119,7 +119,7 @@ static partial class SimulationChecks
         Tick( game, 6 );
         game.Submit( p.Owner, new( 0, 0, 0, 0, Buttons.Fire ) );
         game.Advance();
-        Check( p.Charge == 1 && game.State.Discs.Count == 1, $"Aerial shot lost at eye height {p.Pos.Z + Eye}" );
+        Check( p.Charge == MaxCharge - 1 && game.State.Discs.Count == 1, $"Aerial shot lost at eye height {p.Pos.Z + Eye}" );
         var shot = game.State.Discs.Single();
         Check( shot.Pos.Z == p.Pos.Z + Eye && shot.Pos.X > p.Pos.X );
         var initial = shot.Pos;

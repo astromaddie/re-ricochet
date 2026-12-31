@@ -21,6 +21,7 @@ internal readonly record struct VrSample(
         var edges = Buttons.None;
         if ( r && Tap( right.ButtonA ) ) edges |= Buttons.Jump;
         if ( r && Tap( right.ButtonB ) ) edges |= Buttons.Dash;
+        if ( r && Tap( right.JoystickPress ) ) edges |= Buttons.Decap;
         if ( l && Tap( left.ButtonA ) ) edges |= Buttons.Use;
         return new( anchor.ToLocal( input.Head ), l ? anchor.ToLocal( left.Transform ) : Transform.Zero,
             r ? anchor.ToLocal( right.Transform ) : Transform.Zero, r ? anchor.ToLocal( right.AimTransform ) : Transform.Zero,

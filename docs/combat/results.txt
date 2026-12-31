@@ -1,0 +1,177 @@
+Re:Ricochet | s&box | Linux TestAppSystem | llvmpipe Vulkan | 60 Hz
+Scripted input and staged encounters. VR poses simulated.
+159 checks passed. The pickup respawn check advances the cooldown to its final tick.
+
+Native scene: scenes/solstice.scene scenario=combat
+PASS solstice combat local seat zero
+PASS solstice combat modern arena and nebula
+PASS solstice combat one camera
+PASS solstice combat 2 power spawns, 2 slots
+PASS solstice combat three charges after countdown
+PASS solstice combat Attack1 vertical=False, charges=2, velocity=<1160, 0, -0>
+PASS solstice combat partial charge cannot decapitate
+PASS solstice combat M2 opens parry
+PASS solstice combat return lethal blade, vertical=False v=<1160, 0, -0>
+PASS solstice combat skinned pilot in frame
+PASS solstice combat Reload vertical=False, charges=0, velocity=<1160, 0, -0>
+PASS solstice combat lethal disc model and rim
+PASS solstice combat decapitation scores, separate helmet and suit
+PASS solstice combat respawn restores pilot, clears effects
+PASS solstice combat collect Triple at <0, 738, 320> and hide model, power ammo=3, vertical=0, cooldown=10
+PASS solstice combat three-way fan, one power shot spent, velocities=<1160, 0, -0>,<1151.3535, -141.36844, -0>,<1151.3535, 141.36844, -0>
+PASS solstice combat collect Fast at <0, 738, 320> and hide model, power ammo=9, vertical=0, cooldown=10
+PASS solstice combat fast shot, velocity=<1740, 0, -0>, cooldown=0.2
+PASS solstice combat Fast Shot provides discounted Decapitator
+PASS solstice combat collect Hard at <0, 738, 320> and hide model, power ammo=3, vertical=0, cooldown=10
+PASS solstice combat Hard shot is lethal on M1
+PASS solstice combat Hard shot decapitates and scores
+PASS solstice combat collect Freeze at <0, 738, 320> and hide model, power ammo=3, vertical=0, cooldown=10
+PASS solstice combat Freeze shot slows and frosts pilot
+PASS solstice combat follow-up shatters frozen enemy and scores
+AIM horizontal camera=-12 expected reticle x=640 y=489.09357 pixel=0.99, 0.98, 0.92, 1.00
+PASS solstice combat aim projection under horizontal
+PASS solstice combat collect Vertical at <0, 738, 320> and hide model, power ammo=0, vertical=12, cooldown=10
+PASS solstice combat Attack1 vertical=True, charges=2, velocity=<1042.6011, 0, 508.51053>
+PASS solstice combat M2 opens parry
+PASS solstice combat return lethal blade, vertical=True v=<1042.6011, 0, 508.51053>
+PASS solstice combat collect Triple at <0, 738, 320> and hide model, power ammo=3, vertical=11.833336, cooldown=10
+AIM vertical camera=-12 expected reticle x=640 y=360 pixel=0.99, 0.98, 0.92, 1.00
+PASS solstice combat aim projection under vertical
+PASS solstice combat vertical expires at tick 1475
+PASS solstice combat Attack1 vertical=False, charges=2, velocity=<1160, 0, -0>
+PASS solstice combat own death enters spectator view with no held disc
+PASS solstice combat camera and disc return on respawn
+PASS solstice combat no runtime exceptions
+Native scene: scenes/solstice.scene scenario=vr
+PASS solstice vr local seat zero
+PASS solstice vr modern arena and nebula
+PASS solstice vr one camera
+PASS solstice vr 2 power spawns, 2 slots
+PASS solstice vr three charges after countdown
+PASS solstice vr stereo camera and near plane
+PASS solstice vr spawn-aligned headset
+PASS solstice vr VR aim pointer level by default
+PASS solstice vr room-scale lean
+PASS solstice vr snap pivots at head
+PASS solstice vr held stick stays latched
+PASS solstice vr manual recenter
+PASS solstice vr hide untracked hand
+PASS solstice vr tracked trigger to host
+PASS solstice vr shot follows right aim pose
+PASS solstice vr shot starts at rendered grip
+PASS solstice vr desktop restored after VR
+PASS solstice vr collect Triple at <0, 738, 320> and hide model, power ammo=3, vertical=0, cooldown=10
+PASS solstice vr collect Vertical at <0, 738, 320> and hide model, power ammo=3, vertical=12, cooldown=10
+PASS solstice vr VR aim pointer pitched under Vertical
+PASS solstice vr VR wrist enabled while tracking
+PASS solstice vr VR scoreboard replaces wrist
+PASS solstice vr VR trigger follows pitched aim with Vertical
+PASS solstice vr VR left trigger opens parry
+PASS solstice vr VR decap takes all charges
+PASS solstice vr no runtime exceptions
+Native scene: scenes/solstice.scene scenario=pickup
+PASS solstice pickup local seat zero
+PASS solstice pickup modern arena and nebula
+PASS solstice pickup one camera
+PASS solstice pickup 2 power spawns, 2 slots
+PASS solstice pickup three charges after countdown
+PASS solstice pickup active Vertical model, light and pickup 0 @ <0, 738, 320>
+PASS solstice pickup collect Vertical at <0, 738, 320> and hide model, power ammo=0, vertical=12, cooldown=10
+PASS solstice pickup pickup 0 respawned as Triple
+PASS solstice pickup active Fast model, light and pickup 1 @ <0, -738, 320>
+PASS solstice pickup collect Fast at <0, -738, 320> and hide model, power ammo=9, vertical=11.950001, cooldown=10
+PASS solstice pickup pickup 1 respawned as Hard
+PASS solstice pickup no runtime exceptions
+Native scene: scenes/crucible.scene scenario=pickup
+PASS crucible pickup local seat zero
+PASS crucible pickup modern arena and nebula
+PASS crucible pickup one camera
+PASS crucible pickup 2 power spawns, 2 slots
+PASS crucible pickup three charges after countdown
+PASS crucible pickup active Vertical model, light and pickup 0 @ <-252, 0, 320>
+PASS crucible pickup collect Vertical at <-252, 0, 320> and hide model, power ammo=0, vertical=12, cooldown=10
+PASS crucible pickup pickup 0 respawned as Triple
+PASS crucible pickup active Fast model, light and pickup 1 @ <252, 0, 320>
+PASS crucible pickup collect Fast at <252, 0, 320> and hide model, power ammo=9, vertical=11.950001, cooldown=10
+PASS crucible pickup pickup 1 respawned as Hard
+PASS crucible pickup no runtime exceptions
+Native scene: scenes/parallax.scene scenario=pickup
+PASS parallax pickup local seat zero
+PASS parallax pickup modern arena and nebula
+PASS parallax pickup one camera
+PASS parallax pickup 2 power spawns, 2 slots
+PASS parallax pickup three charges after countdown
+PASS parallax pickup active Vertical model, light and pickup 0 @ <-200, -580, 84>
+PASS parallax pickup collect Vertical at <-200, -580, 84> and hide model, power ammo=0, vertical=12, cooldown=10
+PASS parallax pickup pickup 0 respawned as Triple
+PASS parallax pickup active Fast model, light and pickup 1 @ <200, 580, 84>
+PASS parallax pickup collect Fast at <200, 580, 84> and hide model, power ammo=9, vertical=11.950001, cooldown=10
+PASS parallax pickup pickup 1 respawned as Hard
+PASS parallax pickup no runtime exceptions
+Native scene: scenes/switchyard.scene scenario=pickup
+PASS switchyard pickup local seat zero
+PASS switchyard pickup modern arena and nebula
+PASS switchyard pickup one camera
+PASS switchyard pickup 2 power spawns, 2 slots
+PASS switchyard pickup three charges after countdown
+PASS switchyard pickup active Vertical model, light and pickup 0 @ <-420, 0, 0>
+PASS switchyard pickup collect Vertical at <-420, 0, 0> and hide model, power ammo=0, vertical=12, cooldown=10
+PASS switchyard pickup pickup 0 respawned as Triple
+PASS switchyard pickup active Fast model, light and pickup 1 @ <420, 0, 0>
+PASS switchyard pickup collect Fast at <420, 0, 0> and hide model, power ammo=9, vertical=11.950001, cooldown=10
+PASS switchyard pickup pickup 1 respawned as Hard
+PASS switchyard pickup no runtime exceptions
+Native scene: scenes/rc_arena.scene scenario=pickup
+PASS rc_arena pickup local seat zero
+PASS rc_arena pickup classic arena and sky
+PASS rc_arena pickup one camera
+PASS rc_arena pickup 1 power spawns, 2 slots
+PASS rc_arena pickup three charges after countdown
+PASS rc_arena pickup active Vertical model, light and pickup 0 @ <0, 0, 64>
+PASS rc_arena pickup collect Vertical at <0, 0, 64> and hide model, power ammo=0, vertical=12, cooldown=10
+PASS rc_arena pickup pickup 0 respawned as Triple
+PASS rc_arena pickup no runtime exceptions
+Native scene: scenes/rc_deathmatch.scene scenario=pickup
+PASS rc_deathmatch pickup local seat zero
+PASS rc_deathmatch pickup classic arena and sky
+PASS rc_deathmatch pickup one camera
+PASS rc_deathmatch pickup 1 power spawns, 2 slots
+PASS rc_deathmatch pickup three charges after countdown
+PASS rc_deathmatch pickup active Vertical model, light and pickup 0 @ <0, 0, 360>
+PASS rc_deathmatch pickup collect Vertical at <0, 0, 360> and hide model, power ammo=0, vertical=12, cooldown=10
+PASS rc_deathmatch pickup pickup 0 respawned as Triple
+PASS rc_deathmatch pickup no runtime exceptions
+Native scene: scenes/rc_deathmatch2.scene scenario=pickup
+PASS rc_deathmatch2 pickup local seat zero
+PASS rc_deathmatch2 pickup classic arena and sky
+PASS rc_deathmatch2 pickup one camera
+PASS rc_deathmatch2 pickup 2 power spawns, 2 slots
+PASS rc_deathmatch2 pickup three charges after countdown
+PASS rc_deathmatch2 pickup active Vertical model, light and pickup 0 @ <-192, 192, 360>
+PASS rc_deathmatch2 pickup collect Vertical at <-192, 192, 360> and hide model, power ammo=0, vertical=12, cooldown=10
+PASS rc_deathmatch2 pickup pickup 0 respawned as Triple
+PASS rc_deathmatch2 pickup active Fast model, light and pickup 1 @ <296, -280, 600>
+PASS rc_deathmatch2 pickup collect Fast at <296, -280, 600> and hide model, power ammo=9, vertical=11.950001, cooldown=10
+PASS rc_deathmatch2 pickup pickup 1 respawned as Hard
+PASS rc_deathmatch2 pickup no runtime exceptions
+Native scene: scenes/solstice.scene scenario=bots
+PASS solstice bots local seat zero
+PASS solstice bots modern arena and nebula
+PASS solstice bots one camera
+PASS solstice bots 2 power spawns, 2 slots
+PASS solstice bots three charges after countdown
+PASS solstice bots fresh first-to-12 match, local input from Pilot.Think and three host bots
+PASS solstice bots full match, winner=3, scores=8-10-2-12, 3323 ticks, observed 116 shots, 155 banks, 9 combat KOs, 18 ejections and 4 beacon awards
+PASS solstice bots intermission restarted this arena with reset scores
+PASS solstice bots no runtime exceptions
+Native scene: scenes/rc_arena.scene scenario=bots
+PASS rc_arena bots local seat zero
+PASS rc_arena bots classic arena and sky
+PASS rc_arena bots one camera
+PASS rc_arena bots 1 power spawns, 2 slots
+PASS rc_arena bots three charges after countdown
+PASS rc_arena bots fresh first-to-12 match, local input from Pilot.Think and three host bots
+PASS rc_arena bots full match, winner=0, scores=12-10-8-6, 9041 ticks, observed 462 shots, 418 banks, 10 combat KOs, 21 ejections and 0 beacon awards
+PASS rc_arena bots intermission restarted this arena with reset scores
+PASS rc_arena bots no runtime exceptions
+Checks failed: 0

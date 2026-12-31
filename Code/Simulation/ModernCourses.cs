@@ -16,7 +16,7 @@ internal static partial class Courses
          (0,6),(1,6),(2,6),(3,6),(4,6),(5,6),
          (0,7),(7,8),(8,9),(9,3),(3,10),(10,11),(11,12),(12,0),
          (1,7),(2,9),(4,10),(5,12)],
-        gates: [0,3] );
+        gates: [0,3], cells: [8,11] );
 
     // The low approaches pass beneath the two crosswalks. Side lifts offer
     // a direct climb to either crosswalk or the bridge between the stacks.
@@ -30,11 +30,11 @@ internal static partial class Courses
          (7,8),(3,9),(8,9),(1,8),(1,9),(5,9),(5,8),
          (8,10),(10,11),(11,9),(9,12),(12,13),(13,8),
          (7,10),(7,13),(3,11),(3,12)],
-        drums: [new( new(0,217,0), 56, 396 ),new( new(0,-217,0), 56, 396 )] );
+        cells: [8,9], drums: [new( new(0,217,0), 56, 396 ),new( new(0,-217,0), 56, 396 )] );
 
     // The inner crossings pass at two heights. Farther out, pairs of
     // launchers cross diagonally to reach the four decks of the upper orbit.
-    static readonly Course Orbit = new( ArenaId.Parallax, "Recharge at mint cells or take the side lanes to the top",
+    static readonly Course Orbit = new( ArenaId.Parallax, "Collect power-ups or take the side lanes to the top",
         [new(-591,-315,0),new(-200,-580,84),new(200,-580,84),new(591,-315,0),
          new(591,315,0),new(200,580,84),new(-200,580,84),new(-591,315,0),
          new(-295,0,165),new(0,-255,25),new(295,0,165),new(0,255,25),

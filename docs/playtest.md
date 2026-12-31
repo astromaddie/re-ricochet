@@ -1,5 +1,7 @@
 # Re:Ricochet in s&box
 
+These captures predate the three-disc update. See the [current combat guide](combat.md) for the new controls, power-ups and displays.
+
 [Project](../README.md) · [Arena guide](arenas.md) · [Build checks](migration.md#verification) · [Recorded results](native/results.txt)
 
 **576 checks passed across the two test suites.** The [Linux s&box graphics host](https://github.com/Facepunch/sbox-public/blob/6028e3948a7818c1318275d4bb93685871d64336/engine/Sandbox.AppSystem/TestAppSystem.cs) ran the compiled game at 60 simulation ticks per second. Borealis.Vulkan rendered the captures at 1280 × 720 using Mesa llvmpipe. The table links to first-person views from the first crossing on each map.

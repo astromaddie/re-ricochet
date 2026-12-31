@@ -86,6 +86,8 @@ internal sealed class Match
         State.Feed = "";
         State.Discs.Clear();
         Array.Clear( State.CellWait, 0, State.CellWait.Length );
+        State.Powers[0] = Power.Vertical;
+        State.Powers[1] = Power.Fast;
         objective = 0;
         Rotate();
         for ( int i = 0; i < Seats; ++i )
@@ -108,6 +110,9 @@ internal sealed class Match
         if ( index < 0 ) return;
         var edges = received[index] == State.Tick ? input[index].Held & ~Buttons.Fire : Buttons.None;
         var clean = value.Sanitize();
+        // A later movement-only packet must not move an already queued VR throw to the eye.
+        if ( (edges & Buttons.Decap) != 0 && (clean.Held & Buttons.Decap) == 0 )
+            clean = clean with { ReleaseOffset = input[index].ReleaseOffset };
         input[index] = clean with { Held = clean.Held | edges };
         received[index] = State.Tick;
     }
@@ -151,7 +156,8 @@ internal sealed class Match
         for ( int i = State.Discs.Count - 1; i >= 0; --i )
         {
             var d = State.Discs[i];
-            if ( !Flight.Advance( d, State.Players, rules, Sound, Field, Banked ) ) State.Discs.RemoveAt( i );
+            if ( !Flight.Advance( d, State.Players, rules, Sound, Field, Banked, Decapitate ) ) State.Discs.RemoveAt( i );
+            if ( State.Winner >= 0 ) return;
         }
         if ( rules.Objective ) Capture();
     }
@@ -171,7 +177,9 @@ internal sealed class Match
         p.HitFlash = Down( p.HitFlash );
         p.CreditTime = Down( p.CreditTime );
         p.LaunchTime = Down( p.LaunchTime );
-        if ( p.Charge < 2 && (p.Recharge = Down( p.Recharge )) == 0 )
+        p.AimTime = Down( p.AimTime );
+        p.Frozen = Down( p.Frozen );
+        if ( p.Charge < MaxCharge && (p.Recharge = Down( p.Recharge )) == 0 )
         {
             p.Charge++;
             p.Recharge = 0.9f;
@@ -199,11 +207,11 @@ internal sealed class Match
         float z = p.Velocity.Z;
         if ( p.Stun == 0 && p.LaunchTime == 0 )
         {
-            var delta = wish * 325 - lateral;
+            var delta = wish * (p.Frozen > 0 ? 50 : 325) - lateral;
             float limit = (ground ? 2850 : 640) * Step;
             lateral += Unit( delta ) * MathF.Min( delta.Length(), limit );
         }
-        if ( (actions & Buttons.Dash) != 0 && p.DashWait <= 0 )
+        if ( (actions & Buttons.Dash) != 0 && p.DashWait <= 0 && p.Frozen == 0 )
         {
             lateral = (wish.LengthSquared() < 0.01f ? forward : Unit( wish )) * 760;
             z = MathF.Max( z, 145 );
@@ -268,8 +276,7 @@ internal sealed class Match
         }
         if ( p.Pos.Z < (Field.Classic?.FallZ ?? -215) )
         {
-            p.Respawn = 2;
-            p.Capture = 0;
+            p.Die();
             Sound?.Invoke( Cue.Drop, p.Pos );
             if ( p.CreditTime > 0 && p.LastHit >= 0 )
                 Award( p.LastHit, p.Banked ? 2 : 1, (p.Banked ? "banked " : "ejected ") + p.Name );
@@ -292,11 +299,11 @@ internal sealed class Match
                 }
                 else if ( Field.Cells[i] != tile ||
                     Flat( p.Pos - Field.Pads[tile] ).LengthSquared() > 54 * 54 ) continue;
-                if ( p.Charge == 2 && p.DashWait <= 0 && p.GuardWait <= 0 ) continue;
-                p.Charge = 2;
-                p.DashWait = p.GuardWait = p.Recharge = 0;
-                State.CellWait[i] = 7;
-                Message( p.Name + " recharged" );
+                var power = State.Powers[i];
+                Powers.Collect( p, power );
+                State.CellWait[i] = Powers.PickupDelay;
+                State.Powers[i] = Powers.Next( power );
+                Message( $"{p.Name} picked up {Powers.Name( power )}" );
                 Sound?.Invoke( Cue.Guard, p.Pos );
             }
         }
@@ -308,27 +315,58 @@ internal sealed class Match
             p.Shield = 0;
             Sound?.Invoke( Cue.Guard, p.Pos );
         }
-        if ( (actions & Buttons.Fire) != 0 && p.Charge > 0 && p.Cooldown == 0 && p.Guard == 0 && p.Pos.Z >= 0 )
+        if ( (actions & (Buttons.Fire | Buttons.Decap)) != 0 && p.Charge > 0 &&
+            p.Cooldown == 0 && p.Guard == 0 && p.Pos.Z >= 0 )
+            Throw( seat, p, cmd, tile, (actions & Buttons.Decap) != 0 );
+    }
+
+    void Throw( int seat, Runner p, Command cmd, int tile, bool decap )
+    {
+        var power = p.Power;
+        bool fast = power == Power.Fast;
+        // Fast Shot spends one disc per three ordinary throws, or one per Decapitator.
+        int cost = decap ? Powers.DecapCost( p ) : fast && p.PowerShots % 3 != 1 ? 0 : 1;
+        if ( p.Charge < cost ) return;
+        if ( cost > 0 && p.Charge == MaxCharge ) p.Recharge = 0.9f;
+        p.Charge -= cost;
+        p.Cooldown = fast ? 0.2f : 0.32f;
+        p.Shield = 0;
+        if ( power != Power.None )
         {
-            var aim = Direction( p.Yaw, p.Pitch );
-            if ( p.Charge == 2 ) p.Recharge = 0.9f;
-            p.Charge--;
-            p.Cooldown = 0.32f;
-            p.Shield = 0;
-            var context = new ThrowContext( seat, tile, tile < 0, tile >= 0 && tile == State.HotPad ) { Map = State.Map };
-            var tune = new DiscTuning { Speed = rules.DiscSpeed, PushMultiplier = 1 };
-            foreach ( var mod in rules.Modifiers ) mod.OnThrow( context, ref tune );
-            float speed = float.IsFinite( tune.Speed ) ? Math.Clamp( tune.Speed, 400, 3500 ) : rules.DiscSpeed;
-            float push = float.IsFinite( tune.PushMultiplier ) ? Math.Clamp( tune.PushMultiplier, 0.25f, 3 ) : 1;
-            // Level shots pass through the centre of the classic 32–48 unit rails.
-            float release = Field.Classic != null && cmd.ReleaseOffset == V.Zero ? 40 : Eye;
-            State.Discs.Add( new Disc {
-                Id = ++serial, Owner = seat, Velocity = aim * speed,
-                Pos = Flight.ReleasePoint( p.Pos + V.UnitZ * release, cmd.ReleaseOffset, Field ),
-                PushMultiplier = push
-            } );
-            Sound?.Invoke( Cue.Throw, p.Pos );
+            p.PowerShots = Math.Max( 0, p.PowerShots - (fast && decap ? 3 : 1) );
+            if ( p.PowerShots == 0 ) p.Power = Power.None;
         }
+
+        var context = new ThrowContext( seat, tile, tile < 0, tile >= 0 && tile == State.HotPad ) { Map = State.Map };
+        var tune = new DiscTuning { Speed = rules.DiscSpeed, PushMultiplier = 1 };
+        foreach ( var mod in rules.Modifiers ) mod.OnThrow( context, ref tune );
+        float speed = float.IsFinite( tune.Speed ) ? Math.Clamp( tune.Speed, 400, 3500 ) : rules.DiscSpeed;
+        if ( fast ) speed *= 1.5f;
+        float push = float.IsFinite( tune.PushMultiplier ) ? Math.Clamp( tune.PushMultiplier, 0.25f, 3 ) : 1;
+
+        // Level shots pass through the centre of the classic 32–48 unit rails.
+        float release = Field.Classic != null && cmd.ReleaseOffset == V.Zero ? 40 : Eye;
+        var origin = Flight.ReleasePoint( p.Pos + V.UnitZ * release, cmd.ReleaseOffset, Field );
+        void Emit( float yaw )
+        {
+            State.Discs.Add( new Disc {
+                Id = ++serial, Owner = seat, Velocity = Direction( yaw, p.AimPitch ) * speed,
+                Pos = origin, PushMultiplier = push, Power = power, Lethal = decap || power == Power.Hard
+            } );
+        }
+        Emit( p.Yaw );
+        if ( power == Power.Triple )
+        {
+            Emit( p.Yaw - 7 );
+            Emit( p.Yaw + 7 );
+        }
+        Sound?.Invoke( Cue.Throw, p.Pos );
+    }
+
+    void Decapitate( int victim, Disc d )
+    {
+        var p = State.Players[victim];
+        Award( d.Owner, d.Banks > 0 ? 2 : 1, (p.Shattered ? "shattered " : "decapitated ") + p.Name );
     }
 
     void Capture()

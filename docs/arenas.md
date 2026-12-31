@@ -4,7 +4,7 @@
 
 Open [circuit.scene](../Assets/scenes/circuit.scene) to play Solstice, Crucible and Parallax in order. Open [classic.scene](../Assets/scenes/classic.scene) for the three imported Ricochet maps. Each rotation loops after its third round. For practice, the individual scenes below repeat a single arena.
 
-Both rotations use Re:Ricochet’s four-player rules. A direct ring-out earns one point and a banked ring-out earns two. The modern Circuit also awards a point for holding the gold beacon alone for three seconds. **The beacon is off by default in the classic scenes.** Switching maps with a host shortcut keeps the current scene’s settings.
+Both rotations use Re:Ricochet’s four-player rules. A direct ring-out or decapitation earns one point. A banked one earns two. [All five power-ups](combat.md) appear in both rotations and on Switchyard. The modern Circuit also awards a point for holding the gold beacon alone for three seconds. **The beacon is off by default in the classic scenes.** Switching maps with a host shortcut keeps the current scene’s settings.
 
 ## Modern Circuit
 
@@ -36,7 +36,7 @@ In a dedicated modern scene, select the object named after the arena. Each scene
 
 [Play Solstice](../Assets/scenes/solstice.scene) · **Tab + 1**
 
-From any starting terrace, run forward to drop 128 units into the central fight. For a flank, turn outward and climb to a balcony. Each wing connects two balconies across a summit 320 units above the hub. The beacon visits the center, the summits and both low gates.
+From any starting terrace, run forward to drop 128 units into the central fight. For a flank, turn outward and climb to a balcony. Each wing connects two balconies across a summit 320 units above the hub. A power-up spawns on each summit. The beacon visits the center, the summits and both low gates.
 
 Press **E** on a violet gate deck to cross instantly. Your aim carries through, your momentum resets and the gate locks for 2.2 seconds for you. Turn toward a waiting opponent before crossing and be ready to parry. From either gate, the steepest arrows mark direct climbs to the balconies.
 
@@ -58,7 +58,7 @@ Bank a disc off a stack to intercept a landing. A stack also stops a dash. When 
 
 Take the inner crossings at 25 and 165 units for the shortest way through the middle. On either outer flank, two launchers send pilots diagonally up to a four-deck orbit at 464 units. Up there you can cross straight through the center or follow the perimeter to avoid an incoming shot. The beacon alternates between the inner and upper routes.
 
-Land near a mint diamond to refill both throws and clear your dash and parry cooldowns. A fully stocked pilot leaves it available. Each cell returns after seven seconds. The mint dot disappears from the radar while the station recharges.
+Look for two power-ups at height 84 on opposite sides of the lower orbit. Hold Tab to check the radar. Each dot takes the colour of the current power-up and disappears for ten seconds after collection.
 
 ## Classic rotation
 
@@ -74,7 +74,7 @@ The classic maps use the [supplied BSP layouts and WAD artwork](migration.md#cla
 
 ![The original red and blue routes on rc_arena](native/rc_arena.png)
 
-Two loops of four decks face each other. From either inner deck, walk onto the small diamond tiles to collect the central recharge. Use a violet side portal to cross to the other loop or throw a disc through it to attack the far side. Entering a portal activates it automatically. Solstice’s **E** control applies only to its own gates.
+Two loops of four decks face each other. From either inner deck, walk onto the small diamond tiles to collect the central power-up. Use a violet side portal to cross to the other loop or throw a disc through it to attack the far side. Entering a portal activates it automatically. Solstice’s **E** control applies only to its own gates.
 
 ### rc_deathmatch
 
@@ -86,7 +86,7 @@ The four outer decks on the lower floor each offer a direct run to the center an
 
 ![The stacked routes of rc_deathmatch2](native/rc_deathmatch2.png)
 
-Each of the three levels has six decks. Several share the same horizontal position, so check the arrows and look up before committing to a jump. Two routes drop directly from the top floor to the bottom. Watch for two recharge pickups near the elevated routes.
+Each of the three levels has six decks. Several share the same horizontal position, so check the arrows and look up before committing to a jump. Two routes drop directly from the top floor to the bottom. Watch for two power-ups near the elevated routes.
 
 ## Editing a course
 

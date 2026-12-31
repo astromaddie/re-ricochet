@@ -55,6 +55,19 @@ internal static class FrameWire
         {
             b.Write( color.R ); b.Write( color.G ); b.Write( color.B );
         }
+        // Append combat state so recordings ending at the uniform table still load.
+        foreach ( var power in f.Powers ) b.Write( (byte)power );
+        foreach ( var p in f.Players )
+        {
+            b.Write( (byte)p.Power ); b.Write( (byte)p.PowerShots );
+            b.Write( p.AimTime ); b.Write( p.Frozen );
+            b.Write( p.Decapitated ); b.Write( p.Shattered );
+            if ( p.Decapitated ) WriteVector( b, p.DeathDirection );
+        }
+        foreach ( var d in f.Discs )
+        {
+            b.Write( (byte)d.Power ); b.Write( d.Lethal );
+        }
         return stream.ToArray();
     }
 
@@ -92,6 +105,19 @@ internal static class FrameWire
         if ( stream.Position == stream.Length ) return f;
         for ( int i = 0; i < f.Uniforms.Length; ++i )
             f.Uniforms[i] = new( b.ReadByte(), b.ReadByte(), b.ReadByte() );
+        if ( stream.Position == stream.Length ) return f;
+        for ( int i = 0; i < f.Powers.Length; ++i ) f.Powers[i] = (Power)b.ReadByte();
+        foreach ( var p in f.Players )
+        {
+            p.Power = (Power)b.ReadByte(); p.PowerShots = b.ReadByte();
+            p.AimTime = b.ReadSingle(); p.Frozen = b.ReadSingle();
+            p.Decapitated = b.ReadBoolean(); p.Shattered = b.ReadBoolean();
+            if ( p.Decapitated ) p.DeathDirection = ReadVector( b );
+        }
+        foreach ( var d in f.Discs )
+        {
+            d.Power = (Power)b.ReadByte(); d.Lethal = b.ReadBoolean();
+        }
         return f;
     }
 }

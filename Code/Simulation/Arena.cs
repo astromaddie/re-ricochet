@@ -20,6 +20,8 @@ internal sealed class Rules
 internal static class Arena
 {
     public const int Seats = 4;
+    public const int MaxCharge = 3;
+    public const float RespawnTime = 2f;
     public const float Step = 1f / 60f;
     public const float Spacing = 420;
     public const float HalfPad = 150;
@@ -52,7 +54,7 @@ internal static class Arena
 }
 
 [Flags]
-internal enum Buttons { None = 0, Fire = 1, Guard = 2, Jump = 4, Dash = 8, Use = 16 }
+internal enum Buttons { None = 0, Fire = 1, Guard = 2, Jump = 4, Dash = 8, Use = 16, Decap = 32 }
 
 internal readonly record struct Command( float Forward, float Left, float Yaw, float Pitch, Buttons Held )
 {
@@ -65,7 +67,7 @@ internal readonly record struct Command( float Forward, float Left, float Yaw, f
         if ( !float.IsFinite( Forward ) || !float.IsFinite( Left ) || !float.IsFinite( Yaw ) || !float.IsFinite( Pitch ) )
             return default;
         return new( Math.Clamp( Forward, -1, 1 ), Math.Clamp( Left, -1, 1 ), Yaw % 360,
-            Math.Clamp( Pitch, -78, 78 ), Held & (Buttons)31 )
+            Math.Clamp( Pitch, -78, 78 ), Held & (Buttons)63 )
         {
             ReleaseOffset = Flight.LimitReach( ReleaseOffset )
         };
@@ -80,7 +82,23 @@ internal sealed class Runner
     public V Pos, Velocity;
     public float Yaw, Pitch, Respawn, Shield, Stun, HitFlash, Capture;
     public float DashWait, Guard, GuardWait, Cooldown, GateWait;
-    public int Charge = 2;
+    public int Charge = Arena.MaxCharge;
+    public Power Power;
+    public int PowerShots;
+    public float AimTime, Frozen;
+    public bool Vertical => AimTime > 0;
+    public float AimPitch => Vertical ? Pitch : 0;
+    public bool Decapitated, Shattered;
+    public V DeathDirection;
+
+    public void Die()
+    {
+        Respawn = Arena.RespawnTime;
+        Capture = AimTime = Frozen = Guard = 0;
+        Power = Power.None;
+        PowerShots = 0;
+    }
+
     public int Life;
 
     // Host only.
@@ -93,6 +111,8 @@ internal sealed class Runner
 internal sealed class Disc
 {
     public int Id, Owner, Banks;
+    public Power Power;
+    public bool Lethal;
     public V Pos, Velocity;
     public float Lifetime = 3.6f;
     public float PushMultiplier = 1;
@@ -117,6 +137,7 @@ internal sealed class Frame
     public ArenaId Map;
     public Course Course => Courses.Get( Map );
     public bool Cycle;
+    public readonly Power[] Powers = new Power[2];
     public readonly float[] CellWait = new float[2];
     public int Tick, Target, Winner = -1, HotPad = 4;
     public float Countdown, Restart;

@@ -1,5 +1,7 @@
 # Compare the arenas
 
+These captures predate the three-disc update. See the [current combat guide](combat.md) for the new controls, power-ups and displays.
+
 [See the previous and updated platforms, including side views of the ramps](platforms.md)
 
 Each pair shows the modern arena above the classic map. Tap an image to zoom in.

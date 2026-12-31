@@ -3,27 +3,46 @@ namespace ReRicochet;
 // Both eyes see the same physical surfaces. All dimensions are in arena inches.
 internal sealed class VrHud
 {
-    readonly GameObject wrist, board;
-    readonly TextRenderer charges, actions, status, heading, message;
+    readonly GameObject wrist, powers, alert, board, timer;
+    readonly ModelRenderer[] charges = new ModelRenderer[Arena.MaxCharge];
+    readonly TextRenderer shot, aim, status, heading, seconds;
     readonly TextRenderer[] pilots = new TextRenderer[Arena.Seats];
 
     public VrHud( GameObject root )
     {
         var material = Material.Load( "materials/signal.vmat" );
-        wrist = Panel( root, material, "Left wrist", 9.6f, 3.55f );
-        charges = Line( wrist, 0, 1.03f, 0.74f, Palette.Ivory );
-        actions = Line( wrist, 0, 0, 0.58f, Palette.Ice );
-        status = Line( wrist, 0, -1.03f, 0.61f, Palette.Gold );
+        const float width = 6.4f;
+        wrist = Panel( root, material, "Left wrist", width, 1.4f );
+        var disc = new Part( "Charge ring", Color.White, true );
+        disc.Ring3D( Vector3.Zero, 0.42f, 0.15f, 0.06f, Rotation.FromPitch( 90 ), 24, 1.04f );
+        var mesh = new Mesh( material );
+        mesh.CreateBuffers( disc.BuildVertices() );
+        var ring = Model.Builder.AddMesh( mesh ).Create();
+        for ( int i = 0; i < charges.Length; ++i )
+        {
+            var node = new GameObject( wrist, true, "Charge ring" ) { NetworkMode = NetworkMode.Never };
+            node.LocalPosition = new Vector3( -0.12f, (1 - i) * 1.96f, 0 );
+            charges[i] = node.AddComponent<ModelRenderer>();
+            charges[i].Model = ring;
+            charges[i].RenderType = ModelRenderer.ShadowRenderType.Off;
+        }
+        // Grow toward the forearm's upper edge only when there's more to show.
+        powers = Panel( wrist, material, "Active powers", width, 0.9f );
+        powers.LocalPosition = Vector3.Up * 1.15f;
+        shot = Line( powers, 0, 0, 0.57f, Palette.Ivory );
+        aim = Line( powers, 0, 0, 0.57f, Palette.Gold );
+        alert = Panel( wrist, material, "Cooldown", width, 0.9f );
+        status = Line( alert, 0, 0, 0.55f, Palette.Ice );
 
-        board = Panel( root, material, "Match board", 59, 33 );
-        heading = Line( board, 0, 12.6f, 2.65f, Palette.Gold );
+        timer = Panel( root, material, "Countdown", 4.6f, 4.6f );
+        seconds = Line( timer, 0, 0, 3.1f, Palette.Ivory );
+        board = Panel( root, material, "Match board", 52, 25 );
+        heading = Line( board, 0, 9.1f, 2.45f, Palette.Gold );
         for ( int i = 0; i < pilots.Length; i++ )
-            pilots[i] = Line( board, i % 2 == 0 ? 14 : -14, 7.9f - 3.6f * (i / 2), 2.1f, Palette.Seat( i ) );
-        message = Line( board, 0, 0, 1.9f, Palette.Ivory );
-        Set( Line( board, 0, -4.7f, 1.82f, Palette.Ice ), "Right trigger   THROW     /     Left trigger   PARRY" );
-        Set( Line( board, 0, -7.75f, 1.82f, Palette.Ice ), "Left stick   WALK     /     Right stick   SNAP TURN" );
-        Set( Line( board, 0, -10.8f, 1.82f, Palette.Ice ), "A   JUMP      B   DASH      X   GATE      Hold Y   SCORES" );
-        Set( Line( board, 0, -13.85f, 1.82f, Palette.Ice ), "Click left stick to recenter" );
+            pilots[i] = Line( board, i % 2 == 0 ? 12 : -12, 5.1f - 3.3f * (i / 2), 2.1f, Palette.Seat( i ) );
+        Set( Line( board, 0, -2.7f, 1.8f, Palette.Ivory ), "RT   Throw      LT   Parry      Right click   Decap" );
+        Set( Line( board, 0, -5.9f, 1.8f, Palette.Ivory ), "A   Jump      B   Dash      X   Gate      Hold Y   Scores" );
+        Set( Line( board, 0, -9.1f, 1.8f, Palette.Ivory ), "L   Move      R   Snap turn      Left click   Recenter" );
     }
 
     static GameObject Panel( GameObject root, Material material, string name, float width, float height )
@@ -56,8 +75,53 @@ internal sealed class VrHud
         if ( label.Text != text ) label.Text = text;
     }
 
-    static string Ready( float wait ) => wait > 0 ? $"{wait:0.0}s" : "OK";
     static string Short( string text, int limit ) => text.Length <= limit ? text : text[..limit];
+
+    void Wrist( Frame f, int local )
+    {
+        var self = f.Players[local];
+        for ( int i = 0; i < charges.Length; i++ )
+            charges[i].Tint = i < self.Charge ? Palette.Seat( f, local ) : Palette.Steel;
+
+        bool powered = self.Power != Power.None;
+        powers.Enabled = powered || self.Vertical;
+        if ( powers.Enabled )
+        {
+            shot.Enabled = powered;
+            aim.Enabled = self.Vertical;
+            if ( powered )
+            {
+                shot.LocalPosition = new Vector3( -0.12f, self.Vertical ? 1.53f : 0, 0 );
+                var tint = PowerStyle.Tint( self.Power );
+                if ( shot.Color != tint ) shot.Color = tint;
+                string name = self.Power == Power.Hard ? "POWER" : self.Power.ToString().ToUpperInvariant();
+                Set( shot, $"{name} {self.PowerShots}" );
+            }
+            if ( self.Vertical )
+            {
+                aim.LocalPosition = new Vector3( -0.12f, powered ? -1.53f : 0, 0 );
+                Set( aim, $"TILT {MathF.Ceiling( self.AimTime )}s" );
+            }
+        }
+
+        string cue = self.Frozen > 0 ? $"FROZEN {MathF.Ceiling( self.Frozen )}s" :
+            f.Course.GateExit( f.Course.Ground( self ) ) >= 0 && self.GateWait <= 0 ? "X   GATE" :
+            self.GuardWait > 0 && self.DashWait > 0 ? "PARRY     DASH" :
+            self.GuardWait > 0 ? "PARRY" : self.DashWait > 0 ? "DASH" : "";
+        alert.Enabled = cue.Length > 0;
+        if ( !alert.Enabled ) return;
+        alert.LocalPosition = Vector3.Up * (powers.Enabled ? 2.05f : 1.15f);
+        Set( status, cue );
+    }
+
+    static void Anchor( GameObject panel, Transform head )
+    {
+        // A stable bearing lets the player scan without inheriting head roll.
+        if ( !panel.Enabled || Vector3.Dot( panel.WorldRotation.Forward, head.Forward ) < 0.5f )
+            panel.WorldRotation = Rotation.LookAt( head.Forward );
+        panel.WorldPosition = head.Position + panel.WorldRotation.Forward * 68;
+        panel.Enabled = true;
+    }
 
     public void Draw( Frame f, int local, bool scores, Transform head, Transform offHand, bool tracked )
     {
@@ -66,36 +130,31 @@ internal sealed class VrHud
         var offset = center - head.Position;
         // Roll the left grip toward the eyes to read it. Hide the display at
         // arm's rest, behind the viewer or inside the near comfort limit.
-        bool show = scores || f.Winner >= 0 || f.Countdown > 0 || self.Respawn > 0;
-        wrist.Enabled = !show && tracked && offset.Length > 11 && Vector3.Dot( head.Forward, offset.Normal ) > 0.64f
+        bool show = scores || f.Winner >= 0;
+        float wait = MathF.Max( f.Countdown, self.Respawn );
+        wrist.Enabled = !show && wait <= 0 && tracked && offset.Length > 11 && Vector3.Dot( head.Forward, offset.Normal ) > 0.64f
             && Vector3.Dot( offHand.Up, -offset.Normal ) > 0.18f;
         if ( wrist.Enabled )
         {
             wrist.WorldTransform = new Transform( center, Rotation.LookAt( offset.Normal ) );
-            Set( charges, $"DISCS  {self.Charge} / 2     SCORE  {self.Score}" );
-            Set( actions, $"PARRY  {Ready( self.GuardWait )}     DASH  {Ready( self.DashWait )}" );
-            Set( status, self.Stun > 0 ? "STUNNED" : self.HitFlash > 0 ? "HIT" :
-                self.Guard > 0 ? "PARRY ACTIVE" : self.Shield > 0 ? "SHIELDED" :
-                f.Course.GateExit( f.Course.Ground( self ) ) >= 0 ? self.GateWait > 0
-                    ? $"GATE  {Ready( self.GateWait )}" : "X   CROSS GATE" :
-                self.Capture > 0 ? $"HOLD  {3 - self.Capture:0.0}s" : "Y   SCORES" );
+            Wrist( f, local );
         }
 
+        if ( !show && wait > 0 )
+        {
+            Anchor( timer, head );
+            Set( seconds, $"{MathF.Ceiling( wait )}" );
+        }
+        else timer.Enabled = false;
         if ( !show )
         {
             board.Enabled = false;
             return;
         }
 
-        // Anchor once per opening so small head movements can scan the board.
-        // Follow the player's translation without inheriting head roll.
-        if ( !board.Enabled || Vector3.Dot( board.WorldRotation.Forward, head.Forward ) < 0.5f )
-            board.WorldRotation = Rotation.LookAt( head.Forward );
-        board.WorldPosition = head.Position + board.WorldRotation.Forward * 68;
+        Anchor( board, head );
         Set( heading, f.Winner >= 0 ? $"{Short( f.WinnerName, 14 )} WINS" :
-            self.Respawn > 0 ? $"RESPAWN IN  {self.Respawn:0.0}s" :
-            f.Countdown > 0 ? $"{Courses.FileName( f.Map ).ToUpperInvariant()}    /    START IN  {MathF.Ceiling( f.Countdown )}" :
-            $"{Courses.FileName( f.Map ).ToUpperInvariant()}    /    FIRST TO {f.Target}" );
+            $"FIRST TO {f.Target}" );
         for ( int i = 0; i < pilots.Length; i++ )
         {
             var p = f.Players[i];
@@ -103,9 +162,5 @@ internal sealed class VrHud
             if ( pilots[i].Color != color ) pilots[i].Color = color;
             Set( pilots[i], $"{(i == local ? "YOU" : Short( p.Name, 10 ))}    {p.Score}" );
         }
-        Set( message, f.Winner >= 0 ? $"Next round in {MathF.Ceiling( f.Restart )}s" :
-            !string.IsNullOrEmpty( f.Feed ) ? Short( f.Feed, 38 ) :
-            f.HotPad >= 0 ? "Hold the gold pad for 3 seconds to score" : "Knock rivals off the decks to score" );
-        board.Enabled = true;
     }
 }

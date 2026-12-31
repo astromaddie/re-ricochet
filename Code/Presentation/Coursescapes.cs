@@ -5,7 +5,6 @@ namespace ReRicochet;
 internal static class Coursescapes
 {
     static Vector3 At( System.Numerics.Vector3 v ) => new( v.X, v.Y, v.Z );
-    static readonly Color Mint = new( 0.23f, 1.0f, 0.67f );
     static readonly Color Violet = new( 0.84f, 0.35f, 1.0f );
 
     public static IEnumerable<Part> Stage( Course c, int hotPad )
@@ -58,17 +57,6 @@ internal static class Coursescapes
         }
         parts.AddRange( patterns.Parts );
         if ( c.Gates.Length > 0 ) parts.Add( gate );
-        for ( int i = 0; i < c.Cells.Length; ++i )
-        {
-            var p = At( c.Pads[c.Cells[i]] );
-            var cell = new Part( $"Cell {i}", Mint, true );
-            var core = p + up * 52;
-            cell.Ring3D( core, 24, 4, 5, Rotation.FromPitch( 90 ) * Rotation.FromYaw( 45 ), 4 );
-            cell.Ring3D( core, 24, 4, 5, Rotation.FromRoll( 90 ) * Rotation.FromYaw( 45 ), 4 );
-            cell.Box( core, new( 12, 12, 12 ), 45 );
-            cell.Ring( p + up * 8, 30, 4, 2.5f, 24, 0.8f );
-            parts.Add( cell );
-        }
 
         foreach ( var stack in c.Drums )
         {

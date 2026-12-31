@@ -55,8 +55,6 @@ internal sealed partial class Stadium : IDisposable
                 Lamp( "Deck spill", World( course.Pads[i] ) + Vector3.Up * 23, color, course.Radius * 1.42f );
             }
         }
-        cells = new ModelRenderer[course.Cells.Length];
-        cellLights = new PointLight[cells.Length];
         var parts = classic == null ? Coursescapes.Stage( course, course.Beacons[0] ) : ClassicMarkers( course );
         foreach ( var part in parts )
         {
@@ -83,14 +81,6 @@ internal sealed partial class Stadium : IDisposable
                 };
             }
             if ( part.Name == "Beacon" ) marker = renderer;
-            for ( int i = 0; i < cells.Length; ++i )
-            {
-                if ( part.Name != $"Cell {i}" ) continue;
-                cells[i] = renderer;
-                var center = classic != null ? World( course.Classic.Pickups[i] )
-                    : World( course.Pads[course.Cells[i]] ) + Vector3.Up * 52;
-                cellLights[i] = Lamp( "Cell light", center, new Color( 0.15f, 1.9f, 1.4f ), 155 );
-            }
         }
         if ( classic == null && previousSkies )
         {
@@ -108,6 +98,10 @@ internal sealed partial class Stadium : IDisposable
         }
         var metal = Material.Load( "materials/plasma.vmat" );
         plates = Enumerable.Range( 0, 9 ).Select( i => DiscModel.Create( metal, i / 8f ) ).ToArray();
+        cells = new ModelRenderer[course.Cells.Length];
+        cellLights = new PointLight[cells.Length];
+        BuildPickups( course, metal );
+        BuildEffects( metal );
         BuildPilots( pilotModel );
         held = Place( plates[0], "Throw", castShadows: false );
         handLight = HeldLight( held, 85 );
@@ -120,15 +114,6 @@ internal sealed partial class Stadium : IDisposable
         beacon.Ring( at + Vector3.Up * 2, 44, 5, 1.5f, 24 );
         beacon.Ring( at + Vector3.Up * 101, 40, 4, 3, 24, 0.92f );
         yield return beacon;
-        for ( int i = 0; i < course.Classic.Pickups.Length; ++i )
-        {
-            var center = World( course.Classic.Pickups[i] );
-            var cell = new Part( $"Cell {i}", new Color( 0.23f, 1, 0.67f ), true );
-            cell.Ring3D( center, 19, 3, 4, Rotation.FromPitch( 90 ) * Rotation.FromYaw( 45 ), 4 );
-            cell.Ring3D( center, 19, 3, 4, Rotation.FromRoll( 90 ) * Rotation.FromYaw( 45 ), 4 );
-            cell.Box( center, new( 10, 10, 10 ), 45 );
-            yield return cell;
-        }
     }
 
     PointLight HeldLight( ModelRenderer disc, float radius )
@@ -259,7 +244,7 @@ internal sealed partial class Stadium : IDisposable
     void BuildPilots( Model pilotModel )
     {
         var guard = new Part( "Field", Color.White );
-        var chassis = pilotModel ?? ClassicPilot.Build();
+        var rig = ClassicPilot.Build( luminous );
         guard.Ring( Vector3.Up * 15, 27, 2, 2, 16, 0.74f );
         guard.Ring( Vector3.Up * 59, 27, 2, 2, 16, 0.74f );
         var halo = Bake( guard, luminous );
@@ -270,13 +255,14 @@ internal sealed partial class Stadium : IDisposable
             {
                 var skin = Node( "Shell", suit ).AddComponent<SkinnedModelRenderer>();
                 skin.UseAnimGraph = false;
-                skin.Model = chassis;
+                skin.Model = rig.Suit;
                 suits[i] = skin;
                 grips[i] = Place( plates[0], "Charge", suit, false );
                 gripLights[i] = HeldLight( grips[i], 119 );
             }
-            else suits[i] = Place( chassis, "Shell", suit );
+            else suits[i] = Place( pilotModel, "Shell", suit );
             barriers[i] = Place( halo, "Barrier", suit, castShadows: false );
+            BuildLoss( i, suit, rig.Body, rig.Head );
         }
     }
 
@@ -292,11 +278,6 @@ internal sealed partial class Stadium : IDisposable
             return World( course.MovePilot( pilot.Pos, ref velocity, age, out _ ) );
         }
 
-        for ( int i = 0; i < cells.Length; ++i )
-        {
-            cells[i].Enabled = cellLights[i].Enabled = f.CellWait[i] <= 0;
-            cells[i].WorldPosition = Vector3.Up * (MathF.Sin( clock * 3 + i ) * 3);
-        }
         marker.Enabled = beaconLight.Enabled = f.HotPad >= 0;
         if ( marker.Enabled )
         {
@@ -315,13 +296,16 @@ internal sealed partial class Stadium : IDisposable
             var p = f.Players[i];
             var body = pilots[i];
             body.Enabled = i != local && p.Respawn <= 0;
+            DrawLoss( i, f, age );
             if ( !body.Enabled ) continue;
-            body.WorldPosition = PilotPosition( p ) + Vector3.Up * (1 + MathF.Sin( clock * 5 + i ));
+            body.WorldPosition = PilotPosition( p ) + Vector3.Up * (p.Frozen > 0 ? 1 : 1 + MathF.Sin( clock * 5 + i ));
             body.WorldRotation = Rotation.From( p.Stun > 0 ? -13 : 0, p.Yaw, 0 );
             suits[i].Tint = Palette.Seat( f, i );
+            frost[i].Enabled = p.Frozen > 0;
             if ( suits[i] is SkinnedModelRenderer skin )
             {
                 ClassicPilot.Pose( skin, grips[i], p, clock );
+                grips[i].Tint = DiscTint( f, i );
                 gripLights[i].LightColor = grips[i].Tint;
             }
             barriers[i].Enabled = p.Guard > 0 || p.Shield > 0;
@@ -345,8 +329,12 @@ internal sealed partial class Stadium : IDisposable
         }
         var viewer = vr?.Head.Position ?? eye;
         var overview = new Vector3( -1.36f, -1.43f, 1.83f ) * course.Rim;
+        var focus = Vector3.Up * 60;
+        if ( vr == null && self.Respawn > 0 && f.Winner < 0 && (self.Decapitated || self.Shattered) )
+            (overview, focus) = LossCamera( self );
         // Move the sphere with the viewer but never rotate it with their gaze.
         var skyCenter = spectating && vr == null ? overview : viewer;
+        DrawPickups( f, skyCenter, clock );
         if ( nebula != null ) nebula.WorldPosition = skyCenter;
         classic?.Draw( skyCenter, clock );
         int frame = (int)(clock * 5) % 8;
@@ -360,18 +348,21 @@ internal sealed partial class Stadium : IDisposable
             if ( !discs.TryGetValue( d.Id, out var model ) )
             {
                 discs[d.Id] = model = Place( plates[0], "Flight", castShadows: false );
+                if ( d.Lethal )
+                    Place( edge, "Cutting edge", model.GameObject, false ).Tint = PowerStyle.Tint( Power.Hard );
                 trails[d.Id] = new Wake( this, clock );
             }
             var trail = trails[d.Id];
-            int phase = Math.Clamp( (int)((clock - trail.Birth) * 40), 0, plates.Length - 1 );
+            int phase = d.Lethal ? plates.Length - 1 : Math.Clamp( (int)((clock - trail.Birth) * 40), 0, plates.Length - 1 );
             if ( model.Model != plates[phase] ) model.Model = plates[phase];
             model.WorldPosition = World( Flight.DisplayPosition( d, course, age ) );
             // Hide the wake before it clears the camera. VR throws leave the hand.
             var distance = (model.WorldPosition - viewer).Length;
-            model.Enabled = d.Owner != local || d.Banks > 0 || distance > (vr == null ? 50 : 12);
-            model.WorldRotation = Rotation.LookAt( World( d.Velocity ) ) * Rotation.FromYaw( clock * 505 ) * Rotation.FromRoll( 9 );
+            model.GameObject.Enabled = model.Enabled = d.Owner != local || d.Banks > 0 || distance > (vr == null ? 50 : 12);
+            model.WorldRotation = Rotation.LookAt( World( d.Velocity ) ) * Rotation.FromYaw( clock * 505 ) * Rotation.FromRoll( d.Lethal ? 23 : 9 );
             var color = Palette.Seat( f, d.Owner );
-            model.Tint = d.Banks > 0 ? Palette.Gold : color;
+            model.Tint = d.Lethal ? PlasmaTint( Power.Hard ) :
+                d.Banks > 0 ? Palette.Gold : d.Power == Power.None ? color : PlasmaTint( d.Power );
             if ( distance > (vr == null ? 78 : 25) ) trail.Add( model.WorldPosition, clock );
             trail.Draw( clock, model, color );
         }
@@ -397,7 +388,7 @@ internal sealed partial class Stadium : IDisposable
         if ( spectating )
         {
             Camera.WorldPosition = overview;
-            Camera.WorldRotation = Rotation.LookAt( Vector3.Up * 60 - Camera.WorldPosition );
+            Camera.WorldRotation = Rotation.LookAt( focus - Camera.WorldPosition );
             held.GameObject.Enabled = false;
             return;
         }
@@ -406,7 +397,7 @@ internal sealed partial class Stadium : IDisposable
         var look = Rotation.From( pitch, yaw, 0 );
         Camera.WorldRotation = look;
         held.GameObject.Enabled = self.Charge > 0;
-        held.Tint = self.Guard > 0 ? Palette.Gold : Palette.Seat( f, local );
+        held.Tint = DiscTint( f, local );
         handLight.LightColor = held.Tint;
         held.WorldPosition = Camera.WorldPosition + look * new Vector3( 23, -13, -8 + MathF.Sin( clock * 4 ) * 0.3f - 12 * self.Cooldown );
         held.WorldRotation = look * Rotation.From( self.Guard > 0 ? -48 : -21, 0, self.Guard > 0 ? -26 : -12 ) * Rotation.FromYaw( clock * 100 );
@@ -440,9 +431,9 @@ internal sealed partial class Stadium : IDisposable
         var origin = new V( eye.x, eye.y, eye.z );
         var release = Flight.ReleasePoint( origin, vr.Command.ReleaseOffset, f.Course );
         pointer.WorldPosition = held.WorldPosition = World( release );
-        pointer.WorldRotation = Rotation.From( vr.Command.Pitch, vr.Command.Yaw, 0 );
+        pointer.WorldRotation = Rotation.From( pilot.Vertical ? vr.Command.Pitch : 0, vr.Command.Yaw, 0 );
         pointer.Tint = pilot.Charge > 0 ? Palette.Ice : Palette.Gold;
-        held.Tint = pilot.Guard > 0 ? Palette.Gold : Palette.Seat( f, local );
+        held.Tint = DiscTint( f, local );
         handLight.LightColor = held.Tint;
         held.WorldRotation = vr.Right.Rotation * Rotation.FromYaw( clock * 100 );
         held.WorldScale = Vector3.One * 0.85f;

@@ -49,8 +49,8 @@ static partial class SimulationChecks
                         landing = map.Ground( pilot );
                         for ( int cell = 0; cell < collected.Length; ++cell )
                         {
-                            if ( match.State.CellWait[cell] != 7 ) continue;
-                            Check( landing < 0 && pilot.Charge == 2, $"{route} failed to recharge in flight" );
+                            if ( match.State.CellWait[cell] != 10 ) continue;
+                            Check( landing < 0 && pilot.Charge == MaxCharge, $"{route} failed to recharge in flight" );
                             ++collected[cell];
                         }
                     }
@@ -185,7 +185,7 @@ static partial class SimulationChecks
                     game.Submit( pilot.Owner, new( 1, 0, aim, 0, Buttons.None ) );
                     game.Advance();
                 }
-                Check( pilot.Charge == 2 && game.State.CellWait[0] > 0 && map.Ground( pilot ) >= 0 );
+                Check( pilot.Charge == MaxCharge && game.State.CellWait[0] > 0 && map.Ground( pilot ) >= 0 );
             }
         }
     }

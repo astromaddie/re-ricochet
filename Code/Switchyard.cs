@@ -157,7 +157,8 @@ public sealed class Switchyard : Component, Component.INetworkListener
             else
             {
                 bool fire = (pending.Held & Buttons.Fire) != 0;
-                var hand = fire ? Stadium.World( pending.ReleaseOffset ) : Vector3.Zero;
+                var hand = fire || (pending.Held & Buttons.Decap) != 0
+                    ? Stadium.World( pending.ReleaseOffset ) : Vector3.Zero;
                 MoveInput( ++sequence, pending.Forward, pending.Left, pending.Yaw, pending.Pitch, fire, hand );
                 var edges = pending.Held & ~Buttons.Fire;
                 if ( edges != 0 ) Tap( pending.Forward, pending.Left, pending.Yaw, pending.Pitch, (int)edges, fire, hand );
@@ -243,6 +244,7 @@ public sealed class Switchyard : Component, Component.INetworkListener
         firePressed |= Input.Pressed( "Attack1" );
         if ( firePressed || Input.Down( "Attack1" ) ) held |= Buttons.Fire;
         if ( Input.Pressed( "Attack2" ) ) held |= Buttons.Guard;
+        if ( Input.Pressed( "Reload" ) ) held |= Buttons.Decap;
         if ( Input.Pressed( "Jump" ) ) held |= Buttons.Jump;
         if ( Input.Pressed( "Run" ) ) held |= Buttons.Dash;
         if ( Input.Pressed( "Use" ) ) held |= Buttons.Use;

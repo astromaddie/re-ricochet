@@ -183,14 +183,41 @@ internal static class Flight
         return d.Pos + d.Velocity * MathF.Min( age, Rebound( d, map, age, out _ ) );
     }
 
+    // Freeze Shot can bend toward a pilot before its first bank. Only steer
+    // the horizontal component, so tracking cannot grant vertical aim.
+    static void Guide( Disc d, Runner[] players )
+    {
+        var horizontal = Flat( d.Velocity );
+        var forward = Unit( horizontal );
+        float best = 0.6f;
+        var target = V.Zero;
+        for ( int i = 0; i < players.Length; ++i )
+        {
+            var p = players[i];
+            if ( i == d.Owner || p.Respawn > 0 || p.Shield > 0 ) continue;
+            var delta = Flat( p.Pos - d.Pos );
+            float height = d.Pos.Z + d.Velocity.Z * delta.Length() / MathF.Max( horizontal.Length(), 1 ) - p.Pos.Z;
+            if ( height < -5 || height > 80 ) continue;
+            var bearing = Unit( delta );
+            float dot = V.Dot( forward, bearing );
+            if ( dot <= best ) continue;
+            best = dot;
+            target = bearing;
+        }
+        if ( target != V.Zero )
+            d.Velocity = Unit( forward + target * 0.035f ) * horizontal.Length() + V.UnitZ * d.Velocity.Z;
+    }
+
     public static bool Advance( Disc d, Runner[] players, Rules rules, Action<Cue, V> sound, Course map = null,
-        Action<Disc, V> onBank = null )
+        Action<Disc, V> onBank = null, Action<int, Disc> onDecap = null )
     {
         map ??= Courses.Get( rules.FirstMap );
         float left = Step;
         if ( (d.Lifetime -= Step) <= 0 ) return false;
         foreach ( var face in map.Walls )
             if ( V.Dot( face, d.Pos ) > map.Rim + 0.01f ) return false;
+
+        if ( d.Power == Power.Freeze && d.Banks == 0 ) Guide( d, players );
 
         // Consume residual time on a bounce instead of snapping to a wall.
         for ( int pass = 0; pass < 5 && left > 0; ++pass )
@@ -219,9 +246,25 @@ internal static class Flight
                     p.Guard = 0;
                     p.HitFlash = 0.2f;
                     d.Owner = victim;
-                    d.Velocity = Direction( p.Yaw, p.Pitch ) * d.Velocity.Length();
+                    d.Velocity = Direction( p.Yaw, p.AimPitch ) * d.Velocity.Length();
                     sound?.Invoke( Cue.Guard, d.Pos );
                     continue;
+                }
+                players[d.Owner].HitFlash = 0.2f;
+                sound?.Invoke( Cue.Impact, d.Pos );
+                if ( d.Lethal )
+                {
+                    p.Decapitated = true;
+                    p.Shattered = p.Frozen > 0 || d.Power == Power.Freeze;
+                    p.DeathDirection = Unit( d.Velocity );
+                    p.Die();
+                    onDecap?.Invoke( victim, d );
+                    return false;
+                }
+                if ( d.Power == Power.Freeze && p.Frozen <= 0 )
+                {
+                    p.Frozen = Powers.FreezeDuration;
+                    return false;
                 }
                 p.Velocity = dir * rules.Impulse * d.PushMultiplier * (d.Banks > 0 ? 1.32f : 1) + V.UnitZ * 155;
                 p.Stun = 0.22f;
@@ -230,8 +273,6 @@ internal static class Flight
                 p.CreditTime = 2.5f;
                 p.LastHit = d.Owner;
                 p.Banked = d.Banks > 0;
-                players[d.Owner].HitFlash = 0.2f;
-                sound?.Invoke( Cue.Impact, d.Pos );
                 return false;
             }
             if ( wall > t )

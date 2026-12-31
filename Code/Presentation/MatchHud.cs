@@ -21,7 +21,6 @@ internal static class MatchHud
         p.Translate( size * 0.5f );
         p.Scale( scale );
         float halfHeight = size.y / ( 2 * scale );
-        float halfWidth = MathF.Min( size.x / ( 2 * scale ), 830 );
         var self = frame.Players[local];
         bool finished = frame.Winner >= 0;
         if ( scoreboard || finished )
@@ -30,59 +29,51 @@ internal static class MatchHud
             return;
         }
 
-        Scores( p, frame, local, 24 - halfHeight );
-        Locator( p, frame, self, 90 - halfWidth, 90 - halfHeight );
-        Box( p, 22 - halfWidth, 164 - halfHeight, 136, 25, Ink, 5 );
-        Label( p, Courses.FileName( frame.Map ).ToUpperInvariant(), 26 - halfWidth, 177 - halfHeight, 128, 14, Paper );
-        if ( frame.Countdown > 0 )
+        if ( frame.Countdown > 0 || self.Respawn > 0 )
         {
-            Box( p, -304, -135, 608, 270, Ink, 12 );
-            Label( p, $"Re:Ricochet    /    {Courses.FileName( frame.Map ).ToUpperInvariant()}", -275, -101, 550, 22, Ready );
-            Label( p, frame.Course.Hint, -278, -67, 556, 18, Paper, weight: 500 );
-            Label( p, $"{MathF.Ceiling( frame.Countdown )}", -150, -10, 300, 62, Paper );
-            Help( p, 47, frame.HotPad >= 0 );
+            bool start = frame.Countdown > 0;
+            float y = start ? 0 : halfHeight * 0.68f;
+            float time = start ? frame.Countdown : self.Respawn;
+            p.Fill = Ink.WithAlpha( 0.68f );
+            p.Circle( new Vector2( 0, y ), 29 );
+            p.Fill = Palette.Seat( frame, local );
+            p.Ring( new Vector2( 0, y ), 26, 29, -90, 360 * (time - MathF.Floor( time )) );
+            Label( p, $"{MathF.Ceiling( time )}", -26, y, 52, 29, Paper );
             return;
         }
 
-        if ( self.Respawn > 0 )
+        // Project the actual throw direction. Free look can put the horizon
+        // off-screen, in which case show a direction cue instead of a false dot.
+        var facing = camera.WorldRotation.Forward;
+        var flat = new Vector3( facing.x, facing.y, 0 ).Normal;
+        float horizon = self.Vertical ? 0 : camera.PointToScreenNormal( camera.WorldPosition + flat * 1000 ).y - 0.5f;
+        float offset = 2 * halfHeight * horizon;
+        if ( MathF.Abs( offset ) < halfHeight - 84 )
         {
-            Box( p, -116, -27, 232, 54, Ink, 8 );
-            Label( p, $"RESPAWN IN  {self.Respawn:0.0} s", -114, 0, 228, 18, Paper );
-            return;
+            using var scope = p.Scope();
+            p.Translate( 0, offset );
+            Crosshair( p, self );
+        }
+        else
+        {
+            float y = MathF.CopySign( halfHeight - 84, offset );
+            float tip = MathF.CopySign( 9, offset );
+            p.Fill = Paper;
+            p.Triangle( new( 0, y + tip ), new( -8, y ), new( 8, y ) );
         }
 
-        Crosshair( p, self );
-        Actions( p, self, halfHeight - 56, Palette.Seat( frame, local ) );
-        if ( frame.Course.GateExit( frame.Course.Ground( self ) ) >= 0 )
-        {
-            string hint = self.GateWait > 0 ? $"GATE READY IN  {self.GateWait:0.0} s" : "E    CROSS THE GATE";
-            Box( p, -108, halfHeight - 134, 216, 32, Ink, 5 );
-            Label( p, hint, -104, halfHeight - 118, 208, 16, Gate );
-        }
+        float baseline = halfHeight - 42;
+        Discs( p, self, baseline, Palette.Seat( frame, local ) );
         if ( self.Capture > 0 )
         {
-            Box( p, -103, 112, 206, 40, Ink, 6 );
-            Label( p, "HOLD THE GOLD PAD", -98, 130, 196, 15, Gold );
-            Meter( p, -97, 145, 194, self.Capture / 3, Gold );
+            Box( p, -40, baseline - 26, 80, 4, Ink, 2 );
+            Box( p, -40, baseline - 26, 80 * self.Capture / 3, 4, Gold, 2 );
         }
-    }
-
-    static void Scores( Painter p, Frame frame, int local, float top )
-    {
-        Box( p, -288, top, 576, 46, Ink, 7 );
-        Label( p, $"FIRST TO {frame.Target}", -56, top + 23, 112, 15, Paper );
-        for ( int i = 0; i < frame.Players.Length; i++ )
+        if ( frame.Course.GateExit( frame.Course.Ground( self ) ) >= 0 )
         {
-            var pilot = frame.Players[i];
-            float x = -286 + i * 114 + ( i >= 2 ? 116 : 0 );
-            var color = Palette.Seat( frame, i );
-            Box( p, x + 5, top + 43, 104, 3, color );
-            Label( p, i == local ? "YOU" : pilot.Name, x + 6, top + 23, 66, 15, color );
-            Label( p, pilot.Score.ToString(), x + 72, top + 23, 36, 24, Paper );
+            Box( p, -16, baseline - 69, 32, 29, Ink, 5 );
+            Label( p, self.GateWait > 0 ? $"{self.GateWait:0.0}" : "E", -16, baseline - 55, 32, 16, Gate );
         }
-        if ( string.IsNullOrWhiteSpace( frame.Feed ) ) return;
-        Box( p, -222, top + 54, 444, 31, Ink.WithAlpha( 0.83f ), 5 );
-        Label( p, frame.Feed, -212, top + 69, 424, 16, Paper, weight: 500 );
     }
 
     // Keep the player's facing up. Height changes pad brightness, and each
@@ -91,6 +82,7 @@ internal static class MatchHud
     {
         using var scope = p.Scope();
         p.Translate( x, y );
+        p.Scale( 1.36f );
         p.Fill = Ink;
         p.Circle( Vector2.Zero, 68 );
         p.Rotate( self.Yaw );
@@ -131,8 +123,11 @@ internal static class MatchHud
         for ( int i = 0; i < course.Cells.Length; i++ )
         {
             if ( frame.CellWait[i] > 0 ) continue;
-            p.Fill = Ready;
-            p.Circle( Point( course.Classic?.Pickups[i] ?? course.Pads[course.Cells[i]] ), 5 );
+            var point = Point( course.Classic?.Pickups[i] ?? course.Pads[course.Cells[i]] );
+            p.Fill = Ink;
+            p.Circle( point, 6 );
+            p.Fill = PowerStyle.Tint( frame.Powers[i] );
+            p.Circle( point, 4.5f );
         }
         if ( self.Respawn > 0 ) return;
         var marker = Point( self.Pos );
@@ -147,7 +142,8 @@ internal static class MatchHud
 
     static void Crosshair( Painter p, Runner self )
     {
-        var tint = self.Guard > 0 ? Ready : self.Charge > 0 && self.Cooldown <= 0 ? Paper : Muted;
+        var tint = self.Guard > 0 ? Gold : self.Stun > 0 ? PowerStyle.Tint( Power.Hard ) :
+            self.Shield > 0 ? Palette.Ice : self.Charge > 0 && self.Cooldown <= 0 ? Paper : Muted;
         p.Fill = Ink;
         p.Circle( Vector2.Zero, 3.5f );
         p.Ring( Vector2.Zero, 8, 12 );
@@ -169,77 +165,106 @@ internal static class MatchHud
                 p.Rotate( 90 );
             }
         }
-        string status = self.Stun > 0 ? "STUNNED" : self.Guard > 0 ? "PARRY" : self.Shield > 0 ? "SHIELDED" : "";
-        if ( status.Length == 0 ) return;
-        Box( p, -53, 34, 106, 26, Ink, 4 );
-        Label( p, status, -50, 47, 100, 14, self.Stun > 0 ? Gold : Ready );
     }
 
-    static void Actions( Painter p, Runner self, float y, Color color )
+    // One ring per disc. The side arcs only appear while parry or dash recovers.
+    static void Discs( Painter p, Runner self, float y, Color color )
     {
-        Box( p, -218, y - 32, 436, 64, Ink, 9 );
-        Ability( p, -197, y, "M2", "PARRY", self.GuardWait, 1.4f );
-        Ability( p, 67, y, "SHIFT", "DASH", self.DashWait, 1.7f );
-        for ( int i = 0; i < 2; i++ )
+        for ( int i = 0; i < Arena.MaxCharge; i++ )
         {
-            var center = new Vector2( i * 38 - 19, y );
-            p.Fill = i < self.Charge ? color : Muted.WithAlpha( 0.32f );
-            p.Ring( center, 8, 14 );
-            if ( i < self.Charge && self.Cooldown <= 0 ) p.Circle( center, 4 );
+            var center = new Vector2( (i - 1) * 29, y );
+            p.Fill = Ink.WithAlpha( 0.84f );
+            p.Circle( center, 12 );
+            p.Fill = i < self.Charge ? color : Muted.WithAlpha( 0.36f );
+            p.Ring( center, 5, 10 );
         }
+        static void Recovery( Painter p, float x, float y, float wait, float duration, float start )
+        {
+            if ( wait <= 0 ) return;
+            var center = new Vector2( x, y );
+            p.Fill = Ink;
+            p.Ring( center, 14, 19, start, 140 );
+            p.Fill = Paper;
+            p.Ring( center, 15, 18, start, 140 * wait / duration );
+        }
+        Recovery( p, -29, y, self.GuardWait, 1.4f, 110 );
+        Recovery( p, 29, y, self.DashWait, 1.7f, -70 );
+        if ( self.Power != Power.None )
+            Badge( p, -90, y, self.Power, self.PowerShots.ToString() );
+        if ( self.Vertical )
+            Badge( p, 90, y, Power.Vertical, $"{MathF.Ceiling( self.AimTime )}s" );
+        if ( self.Frozen > 0 )
+            Badge( p, self.Vertical ? 172 : 90, y, Power.Freeze, $"{MathF.Ceiling( self.Frozen )}s" );
     }
 
-    static void Ability( Painter p, float x, float y, string key, string action, float wait, float duration )
+    static void Badge( Painter p, float x, float y, Power power, string count )
     {
-        Label( p, key, x, y - 5, 48, 13, Muted, TextFlag.LeftCenter );
-        Label( p, wait > 0 ? $"{wait:0.0} s" : action, x + 51, y - 5, 79, 16, Paper, TextFlag.RightCenter );
-        Meter( p, x, y + 12, 130, 1 - wait / duration, wait > 0 ? Muted : Ready );
+        using var scope = p.Scope();
+        p.Translate( x, y );
+        Box( p, -36, -16, 72, 32, Ink.WithAlpha( 0.79f ), 16 );
+        var color = PowerStyle.Tint( power );
+        Label( p, count, -1, 0, 32, 17, Paper );
+        p.Translate( -16, 0 );
+        p.Fill = color;
+        switch ( power )
+        {
+            case Power.Triple:
+                for ( int i = -1; i <= 1; ++i )
+                    Box( p, -9, i * 6 - 2, 18, 4, color, 2 );
+                break;
+            case Power.Fast:
+                for ( int i = 0; i < 3; ++i )
+                    Box( p, -11 + i * 3, -8 + i * 6, 22 - i * 6, 4, color, 2 );
+                break;
+            case Power.Hard:
+                for ( int i = 0; i < 3; ++i )
+                {
+                    p.Ring( new Vector2( 2.6f, 0 ), 4, 8, -90, 115 );
+                    p.Rotate( 120 );
+                }
+                break;
+            case Power.Freeze:
+                for ( int i = 0; i < 3; ++i )
+                {
+                    Box( p, -1.6f, -10, 3.2f, 20, color, 1 );
+                    p.Rotate( 60 );
+                }
+                break;
+            case Power.Vertical:
+                p.Triangle( new( 0, -11 ), new( 8, -3 ), new( -8, -3 ) );
+                p.Triangle( new( 0, 11 ), new( -8, 3 ), new( 8, 3 ) );
+                break;
+        }
     }
 
     static void Standings( Painter p, Frame frame, int local )
     {
         bool finished = frame.Winner >= 0;
-        Box( p, -314, -245, 628, 490, Ink.WithAlpha( 0.97f ), 12 );
-        string map = Courses.FileName( frame.Map ).ToUpperInvariant();
-        if ( frame.Cycle ) map += $"     /     NEXT   {Courses.FileName( Courses.Next( frame.Map ) ).ToUpperInvariant()}";
-        Label( p, map, -280, -211, 560, 16, Ready, TextFlag.LeftCenter );
-        string title = !finished ? "Re:Ricochet" :
-            frame.WinnerOwner == frame.Players[local].Owner ? "YOU WIN" : $"{frame.WinnerName} wins";
-        Label( p, title, -280, -164, 384, 32, finished ? Gold : Paper, TextFlag.LeftCenter );
-        string target = finished ? $"NEXT ROUND IN {MathF.Ceiling( frame.Restart )}" : $"FIRST TO {frame.Target}";
-        Label( p, target, 110, -164, 170, 16, Muted, TextFlag.RightCenter );
+        Box( p, -302, -182, 604, 364, Ink, 12 );
+        string title = finished ? frame.WinnerOwner == frame.Players[local].Owner ? "YOU WIN" : $"{frame.WinnerName} wins"
+            : Courses.FileName( frame.Map ).ToUpperInvariant();
+        Label( p, title, -274, -141, 350, 25, finished ? Gold : Paper, TextFlag.LeftCenter );
+        string target = finished ? $"{MathF.Ceiling( frame.Restart )}s" : $"FIRST TO {frame.Target}";
+        Label( p, target, 94, -141, 180, 16, Muted, TextFlag.RightCenter );
         int row = 0;
         foreach ( int i in Enumerable.Range( 0, frame.Players.Length ).OrderByDescending( i => frame.Players[i].Score ) )
         {
             var pilot = frame.Players[i];
-            float y = -100 + 53 * row++;
+            float y = -78 + 47 * row++;
             var color = Palette.Seat( frame, i );
-            Box( p, -280, y - 24, 560, 48, color.WithAlpha( i == local ? 0.17f : 0.06f ), 4 );
-            Box( p, -280, y - 19, 4, 38, color );
-            Label( p, pilot.Name, -255, y, 288, 21, color, TextFlag.LeftCenter );
-            string tag = i == local ? "YOU" : pilot.Owner == Guid.Empty ? "BOT" : "";
-            Label( p, tag, 50, y, 80, 14, i == local ? Paper : Muted );
-            Label( p, pilot.Score.ToString(), 165, y, 90, 24, Paper, TextFlag.RightCenter );
+            if ( i == local ) Box( p, -274, y - 20, 313, 40, color.WithAlpha( 0.14f ), 4 );
+            Box( p, -274, y - 13, 4, 26, color );
+            Label( p, i == local ? "YOU" : pilot.Name, -255, y, 228, 20, color, TextFlag.LeftCenter );
+            Label( p, pilot.Score.ToString(), -28, y, 56, 23, Paper, TextFlag.RightCenter );
         }
-        Help( p, 124, frame.HotPad >= 0 );
-        Label( p, "Host   TAB + 1–3  Circuit     4  Switchyard     5–7  Classic",
-            -290, 215, 580, 15, Ready );
-    }
-
-    static void Help( Painter p, float y, bool objective )
-    {
-        string rules = objective
-            ? "KO +1     /     Bank shot KO +2     /     Hold gold alone for 3s +1"
-            : "KO +1     /     Bank shot KO +2";
-        Label( p, rules, -290, y, 580, 17, Gold );
-        Label( p, "WASD move    /    Arrows launch    /    SPACE jump    /    SHIFT dash", -290, y + 30, 580, 16, Paper, weight: 500 );
-        Label( p, "M1  throw      M2  parry      TAB  scores", -290, y + 54, 580, 16, Paper, weight: 500 );
-    }
-
-    static void Meter( Painter p, float x, float y, float width, float value, Color color )
-    {
-        Box( p, x, y, width, 4, Muted.WithAlpha( 0.23f ), 2 );
-        if ( value > 0 ) Box( p, x, y, width * MathF.Min( 1, value ), 4, color, 2 );
+        Locator( p, frame, frame.Players[local], 166, -8 );
+        if ( finished )
+        {
+            if ( frame.Cycle ) Label( p, $"NEXT   {Courses.FileName( Courses.Next( frame.Map ) ).ToUpperInvariant()}", -272, 132, 544, 17, Ready );
+            return;
+        }
+        Label( p, "M1  Throw        M2  Parry        R  Decap        Shift  Dash        Space  Jump", -280, 119, 560, 16, Paper );
+        Label( p, frame.HotPad >= 0 ? "KO  +1       Bank  +2       Gold  3s  +1" : "KO  +1       Bank  +2", -280, 151, 560, 16, Gold );
     }
 
     static void Box( Painter p, float x, float y, float w, float h, Color color, float radius = 0 )

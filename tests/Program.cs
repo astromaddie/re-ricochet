@@ -12,6 +12,8 @@ static partial class SimulationChecks
             SeatsAndDisconnects, Countdown, InputValidation, InputEdgesAndExpiry,
             MovementAndCooldowns, LaunchLanes, DiscCharges, Modifiers, WallReflections,
             SweptCollisions, GuardAndReturn, RingOutCredit, UncreditedFalls,
+            PowerStations, DecapInput, DecapScoring, DecapAtBeacon, LethalParry, PoweredThrows, PoweredDecapCosts,
+            VerticalExpiry, FreezeAndShatter, PowerSnapshots,
             BeaconControl, RoundRestart, BotMatch, FullCircuits, SnapshotRoundTrip, SnapshotIsolation,
             UniformChannels, UniformSnapshots,
             ArenaSpawns, ArenaLaunches, ModernLaunchers, RaisedPlatforms, ArenaRims, FurnaceCover, FurnacePilots,
@@ -90,7 +92,7 @@ static partial class SimulationChecks
         Check( game.Join( Id( 4 ), "Replacement" ) == 0 );
         game.State.Countdown = 0;
         game.Advance();
-        Check( players[0].Charge == 2 && players[0].Velocity == V.Zero );
+        Check( players[0].Charge == MaxCharge && players[0].Velocity == V.Zero );
     }
 
     static void Countdown()
@@ -111,7 +113,7 @@ static partial class SimulationChecks
         var game = Controlled();
         var p = game.State.Players[0];
         var raw = new Command( 5, -6, 725, -180, (Buttons)255 );
-        Check( raw.Sanitize() == new Command( 1, -1, 5, -78, Buttons.Fire | Buttons.Guard | Buttons.Jump | Buttons.Dash | Buttons.Use ) );
+        Check( raw.Sanitize() == new Command( 1, -1, 5, -78, Buttons.Fire | Buttons.Guard | Buttons.Jump | Buttons.Dash | Buttons.Use | Buttons.Decap ) );
         foreach ( float bad in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity } )
         {
             Check( (raw with { Forward = bad }).Sanitize() == default );
@@ -123,7 +125,7 @@ static partial class SimulationChecks
         game.Submit( Id( 9 ), raw );
         game.Submit( p.Owner, raw with { Yaw = float.NaN } );
         game.Advance();
-        Check( p.Velocity == V.Zero && p.Charge == 2 && p.Guard == 0 && p.DashWait == 0 );
+        Check( p.Velocity == V.Zero && p.Charge == MaxCharge && p.Guard == 0 && p.DashWait == 0 );
     }
 
     static void InputEdgesAndExpiry()
@@ -134,12 +136,12 @@ static partial class SimulationChecks
         game.Submit( p.Owner, new( 0, 0, 0, 0, Buttons.Jump | Buttons.Fire ) );
         game.Submit( p.Owner, new( 0, 0, 95, 90, Buttons.None ) );
         game.Advance();
-        Check( p.Pos.Z > 0 && p.Charge == 2 && p.Yaw == 95 && p.Pitch == 78 );
+        Check( p.Pos.Z > 0 && p.Charge == MaxCharge && p.Yaw == 95 && p.Pitch == 78 );
         Tick( game, 45 );
         Check( game.State.Course.Ground( p ) >= 0 );
         game.Submit( p.Owner, new( 1, 0, 90, 27, Buttons.Fire ) );
         Tick( game, 30 );
-        Check( p.Velocity == V.Zero && p.Charge == 1 && p.Yaw == 90 && p.Pitch == 27 );
+        Check( p.Velocity == V.Zero && p.Charge == MaxCharge - 1 && p.Yaw == 90 && p.Pitch == 27 );
     }
 
     static void MovementAndCooldowns()
@@ -197,22 +199,27 @@ static partial class SimulationChecks
         var fire = new Command( 0, 0, 0, -15, Buttons.Fire );
         game.Submit( p.Owner, fire with { Held = Buttons.Guard | Buttons.Fire } );
         game.Advance();
-        Check( p.Guard > 0 && p.Charge == 2 && p.Shield == 0 );
+        Check( p.Guard > 0 && p.Charge == MaxCharge && p.Shield == 0 );
         game.Submit( p.Owner, default );
         Tick( game, 15 );
         game.Submit( p.Owner, fire );
         game.Advance();
         var first = game.State.Discs.Single();
-        Check( p.Charge == 1 && first.Velocity.Z > 0 && MathF.Abs( first.Velocity.Length() - 900 ) < 0.01f );
+        Check( p.Charge == 2 && first.Velocity.Z == 0 && MathF.Abs( first.Velocity.Length() - 900 ) < 0.01f );
         Tick( game, 12 );
+        Check( p.Charge == 2 );
+        game.Submit( p.Owner, fire );
+        Tick( game, 18 );
         Check( p.Charge == 1 );
         game.Submit( p.Owner, fire );
         Tick( game, 12 );
-        Check( p.Charge == 0 && game.State.Discs.Select( d => d.Id ).Distinct().Count() == 2 );
+        Check( p.Charge == 0 && game.State.Discs.Select( d => d.Id ).Distinct().Count() == 3 );
         Tick( game, 35 );
         Check( p.Charge == 1 );
         Tick( game, 60 );
         Check( p.Charge == 2 );
+        Tick( game, 60 );
+        Check( p.Charge == MaxCharge );
     }
 
     sealed class ExampleMod : IDiscModifier
@@ -318,7 +325,7 @@ static partial class SimulationChecks
             Tick( game, 122 );
             var fresh = f.Players[1];
             Check( fresh.Life == victim.Life + 1 && fresh.Owner == victim.Owner && fresh.Pos == Pad( Home[1] ) );
-            Check( fresh.Shield > 0 && fresh.LastHit == -1 && fresh.Charge == 2 );
+            Check( fresh.Shield > 0 && fresh.LastHit == -1 && fresh.Charge == MaxCharge );
             Check( f.Players[0].Score == (banked ? 2 : 1) );
         }
     }
@@ -330,8 +337,11 @@ static partial class SimulationChecks
         victim.Pos = -V.UnitZ * 250;
         victim.LastHit = 0;
         victim.CreditTime = Step / 2;
+        Powers.Collect( victim, Power.Freeze );
+        Powers.Collect( victim, Power.Vertical );
         game.Advance();
         Check( victim.Respawn > 0 && game.State.Players.All( p => p.Score == 0 ) );
+        Check( victim.Power == Power.None && victim.PowerShots == 0 && !victim.Vertical && !victim.Decapitated );
         Tick( game, 185 );
         Check( game.State.Feed == "" );
     }
@@ -426,7 +436,7 @@ static partial class SimulationChecks
             foreach ( var p in f.Players )
             {
                 Check( float.IsFinite( p.Pos.LengthSquared() ) && float.IsFinite( p.Velocity.LengthSquared() ) );
-                Check( p.Charge is >= 0 and <= 2 && p.Respawn >= 0 && p.Score >= 0 );
+                Check( p.Charge is >= 0 and <= MaxCharge && p.Respawn >= 0 && p.Score >= 0 );
             }
             foreach ( var d in f.Discs )
                 Check( d.Owner is >= 0 and < Seats && float.IsFinite( d.Pos.LengthSquared() ) && d.Lifetime > 0 );
@@ -452,7 +462,7 @@ static partial class SimulationChecks
         Check( copy.HotPad == f.HotPad && copy.Countdown == f.Countdown );
         var runner = copy.Players[2];
         Check( runner.Owner == p.Owner && runner.Name == p.Name && runner.Score == 1 && runner.Life == p.Life );
-        Check( runner.Yaw == -125 && runner.Pitch == 30 && runner.Cooldown > 0 && runner.Charge == 1 );
+        Check( runner.Yaw == -125 && runner.Pitch == 30 && runner.Cooldown > 0 && runner.Charge == MaxCharge - 1 );
         var disc = copy.Discs.Single();
         Check( disc.Owner == 2 && disc.Id == f.Discs[0].Id && disc.Pos == f.Discs[0].Pos && disc.Velocity == f.Discs[0].Velocity );
         Check( bytes.SequenceEqual( FrameWire.Write( copy ) ) );
@@ -497,8 +507,12 @@ static partial class SimulationChecks
         custom.CopyTo( f.Uniforms, 0 );
         var packet = FrameWire.Write( f );
         // The original four two-character names and no discs occupy 468 bytes.
-        Check( packet.Length == 468 + Seats * 3 );
-        Check( FrameWire.Read( packet[..468] ).Uniforms.SequenceEqual( UniformRgb.Defaults() ) );
+        const int original = 468, withUniforms = original + Seats * 3;
+        Check( packet.Length > withUniforms );
+        Check( FrameWire.Read( packet[..original] ).Uniforms.SequenceEqual( UniformRgb.Defaults() ) );
+        var legacy = FrameWire.Read( packet[..withUniforms] );
+        Check( legacy.Uniforms.SequenceEqual( custom ) );
+        Check( legacy.Players.All( p => p.Power == Power.None && !p.Vertical && p.Frozen == 0 && !p.Decapitated ) );
         var first = FrameWire.Read( packet );
         Check( first.Uniforms.SequenceEqual( custom ) && FrameWire.Write( first ).SequenceEqual( packet ) );
 
@@ -516,6 +530,6 @@ static partial class SimulationChecks
         foreach ( var pilot in f.Players ) pilot.Name = new string( 'a', 16 );
         for ( int i = 0; i < 12; ++i ) f.Discs.Add( new Disc { Id = i, Owner = i % Seats } );
         packet = FrameWire.Write( f );
-        Check( packet.Length <= 1024 && FrameWire.Read( packet ).Uniforms.SequenceEqual( f.Uniforms ) );
+        Check( packet.Length <= 1200 && FrameWire.Read( packet ).Uniforms.SequenceEqual( f.Uniforms ) );
     }
 }
