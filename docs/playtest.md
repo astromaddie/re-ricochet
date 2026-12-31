@@ -4,7 +4,9 @@
 
 The Linux [s&box graphics test host](https://github.com/Facepunch/sbox-public/blob/6028e3948a7818c1318275d4bb93685871d64336/engine/Sandbox.AppSystem/TestAppSystem.cs) ran the compiled game with the Source 2 runtime and Borealis.Vulkan on Mesa llvmpipe. The first-person views below are 1280 × 720 captures from the game camera with the in-game HUD.
 
-**89 native desktop checks passed.** A scripted local pilot played against the three bots through a complete Circuit. Each round ended at the default 12-point target and the Circuit returned to Solstice. The final scores below follow the HUD order.
+**All 179 checks passed.** The run covered 89 desktop gameplay checks, 42 player and uniform checks, nine checks with the previous skyboxes and 39 checks with simulated VR poses.
+
+A scripted local pilot played against the three bots through a complete Circuit. Each round ended at the default 12-point target and the Circuit returned to Solstice. The final scores below follow the HUD order.
 
 | Arena | Local | Rook | Mica | Echo | First crossing from spawn |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -43,7 +45,13 @@ The source model has 2,560 triangles and seven textures. Each original PNG match
 
 A close-up caught a double transform in the first rig. The revised model uses root-relative joint positions. The test host checks the head, elbows and knees relative to the pilot, then changes the same pilot's colour during the match. The host rejects out-of-range seat numbers. A separate [snapshot test](../tests/Program.cs) checks colour updates, replacement players, late joins and fallback to the default palette on older packets.
 
-![The imported player holding a disc on Solstice](native/portrait.png)
+The first close-up showed a bright edge where the disc should be. The third-person model now holds the segmented grip at 49° and raises it to 78° on a parry. The rim and disc both disappear during release and when both charges are spent. These staged camera views isolate the poses.
+
+| Ready | Release | Parry |
+| --- | --- | --- |
+| ![Tilted orange disc in hand](native/portrait.png) | ![Open hand on release](native/release.png) | ![Upright gold disc on parry](native/parry.png) |
+
+[Compare the four uniforms in a staged lineup on Solstice](native/uniforms.png).
 
 ## How the checks ran
 
@@ -58,6 +66,8 @@ The gate, stack, pickup and high-shot checks used stationary opponents to isolat
 The [engine’s OpenXR startup](https://github.com/Facepunch/sbox-public/blob/6028e3948a7818c1318275d4bb93685871d64336/engine/Sandbox.Engine/Platform/VR/VRSystem.cs) requires Windows. The Linux graphics host supplied synthetic headset and controller poses at the input boundary. It rendered the world-space UI to a single camera image. It did not connect a headset or submit frames to an OpenXR compositor.
 
 All three arenas passed the same 13 checks, including camera eye selection, lean, snap-turn pivot, recentering, loss of hand tracking, throw origin and direction, and switching back to desktop. [Five simulation tests](../tests/VrChecks.cs) also check analog thresholds, movement, aim, charge consumption and collisions between the pilot and the release point.
+
+![Parallax wrist display and controller aim with simulated tracking](native/vr-wrist.png)
 
 ### Check on a headset
 

@@ -56,7 +56,7 @@ On Index controllers, use the left A and B buttons for X and Y. Turn your left w
 
 ## Player uniforms
 
-![Ricochet player on the Solstice deck](docs/native/portrait.png)
+![Staged s&box comparison of the four uniforms with matching discs on Solstice](docs/native/uniforms.png)
 
 Select **Re:Ricochet Arena → Uniforms** in the editor to set the four seat colours. Each seat keeps its colour when a pilot replaces a bot or the arena changes. Matching held discs, trails and scoreboard labels identify the seats in desktop and VR play.
 
