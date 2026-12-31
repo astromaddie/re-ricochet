@@ -68,7 +68,7 @@ Four of the 84 jump brushes are midair relays on `rc_deathmatch`. Each extends a
 | Crucible | 10 | 14 | 160 | 412 | 25 |
 | Parallax | 12 | 20 | 165 | 464 | 38 |
 
-The modern decks use the original WAD motifs across their top and bottom faces. [NeonDecks.cs](../Code/Presentation/NeonDecks.cs) projects one pattern per polygon and uses the animated arrow and square frames on the outboard launchers. The 174 triangular tabs support players and reflect shots. [Launcher tests](../tests/LauncherChecks.cs) check every route for walkable space, launch intent, tip and side boundaries, and rebounds. [Disc checks](../tests/DiscChecks.cs) cover the flat joins between the wedges and the decks.
+The modern decks use the original WAD motifs across their top and bottom faces. [NeonDecks.cs](../Code/Presentation/NeonDecks.cs) projects one pattern per polygon and uses the animated arrow and square frames on the outboard launchers. The modern pads use the classic 20-sided profile and 16-unit depth. A single animated texture spans each launcher. The flat lip reaches the launch line, where uphill arrows tilt by 15 degrees plus one degree per 16 units of rise, capped at 32 degrees. The flight targets the destination centre even when the arrow points a few degrees away to line up with the rim. All 174 wedges support players and reflect shots off both the top and the sloping underside. [Launcher tests](../tests/LauncherChecks.cs) check every route for walkable space, launch intent, tip and side boundaries, and rebounds. [Disc checks](../tests/DiscChecks.cs) cover the flat joins between the wedges and the decks.
 
 ## Design decisions
 

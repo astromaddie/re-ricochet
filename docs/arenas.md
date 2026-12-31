@@ -8,13 +8,13 @@ Both rotations use Re:Ricochet’s four-player rules. A direct ring-out earns on
 
 ## Modern Circuit
 
-Fight on the full black deck, right up to the edge. To cross a gap, run outward onto an animated yellow triangle. The launch line sits six units beyond the deck’s outermost corner. You can stop or walk back before crossing that line. A sideways dodge or an impact alone cannot trigger it.
+Fight on the full black deck, right up to the edge. To cross a gap, run outward onto an animated yellow triangle. The launch line sits two units beyond the deck’s outermost corner. You can stop or walk back before crossing that line. A sideways dodge or an impact alone cannot trigger it.
 
 The three arenas use different pairs of original red and blue geometric motifs on the tops and undersides. Solstice’s centre combines both colours. These patterns identify the platforms. Players keep their own uniform colours.
 
 ![Solstice deck with the launcher triangles outside the main play surface](native/launcher.png)
 
-**One white bar** marks a climb of more than 40 units. **Two bars** mark a rise of at least 200. Every link works in both directions. An orange stripe marks the bank surface at eye height on the highest deck.
+**Look at the tip.** A flat arrow leads across or down. A raised tip leads up, with steeper angles for higher climbs. [Compare the launchers from above and from the side](platforms.md). Every link works in both directions. An orange stripe marks the bank surface at eye height on the highest deck.
 
 | Host shortcut | Arena | Pads | Heights in units | Launch directions |
 | --- | --- | ---: | --- | ---: |
@@ -38,7 +38,7 @@ In a dedicated modern scene, select the object named after the arena. Each scene
 
 From any starting terrace, run forward to drop 128 units into the central fight. For a flank, turn outward and climb to a balcony. Each wing connects two balconies across a summit 320 units above the hub. The beacon visits the center, the summits and both low gates.
 
-Press **E** on a violet gate deck to cross instantly. Your aim carries through, your momentum resets and the gate locks for 2.2 seconds for you. Turn toward a waiting opponent before crossing and be ready to parry. From either gate, the double bars mark direct climbs to the balconies.
+Press **E** on a violet gate deck to cross instantly. Your aim carries through, your momentum resets and the gate locks for 2.2 seconds for you. Turn toward a waiting opponent before crossing and be ready to parry. From either gate, the steepest arrows mark direct climbs to the balconies.
 
 ## Crucible
 
@@ -90,7 +90,7 @@ Each of the three levels has six decks. Several share the same horizontal positi
 
 ## Editing a course
 
-1. Open [ModernCourses.cs](../Code/Simulation/ModernCourses.cs) for the modern Circuit. [Courses.cs](../Code/Simulation/Courses.cs) defines Switchyard and builds the route graph. Pad coordinates use X and Y for the floor plane and Z for elevation. The radius is the center-to-side distance of the regular polygon. Each link creates two launch directions. The spawn array assigns the four seats. The beacon array controls rotation and can revisit a pad.
+1. Open [ModernCourses.cs](../Code/Simulation/ModernCourses.cs) for the modern Circuit. [Courses.cs](../Code/Simulation/Courses.cs) defines Switchyard and builds the route graph. Pad coordinates use X and Y for the floor plane and Z for elevation. The radius is the center-to-side distance of the regular polygon. Each link creates two launch directions. Arrows align with a face or a corner every 9 degrees. Leave at least 36 degrees between neighbouring arrows after rounding. The spawn array assigns the four seats. The beacon array controls rotation and can revisit a pad.
 2. Move a pad or change a link. The lane directions and launch speeds, bot routes, radar, editor arcs and game meshes all derive from that definition. Keep four distinct spawn pads, a connected route graph and clear space for the full arc. The current snapshot carries two cell timers. Extend it before adding a third cell.
 3. Select the arena controller with gizmos visible. Check the pad labels and the cyan route arcs. Each arc represents a launch from one end of the connection. Air dashes and enemy hits can alter a real flight.
 4. Run `dotnet run --project tests/Simulation.csproj -c Release` from the project root. Traversal checks start in the middle and at 95% of either half-width of every lane. Then open the dedicated scene and check sightlines and landing readability during play.

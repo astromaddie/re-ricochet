@@ -1,7 +1,40 @@
 Re:Ricochet    /    s&box graphics test host
 Linux x64 · Borealis.Vulkan · llvmpipe · 1280 × 720 · 60 Hz
 
-Modern Circuit and uniform checks
+Platform comparisons, Modern Circuit and uniform checks
+PASS solstice survey local seat zero
+PASS solstice survey modern arena and nebula
+PASS solstice survey one camera
+PASS solstice survey spawn deck 4, 4 exits
+PASS solstice survey 48 arrow tilts match route height
+PASS solstice survey no runtime exceptions
+PASS crucible survey local seat zero
+PASS crucible survey modern arena and nebula
+PASS crucible survey one camera
+PASS crucible survey spawn deck 0, 2 exits
+PASS crucible survey 50 arrow tilts match route height
+PASS crucible survey no runtime exceptions
+PASS parallax survey local seat zero
+PASS parallax survey modern arena and nebula
+PASS parallax survey one camera
+PASS parallax survey spawn deck 0, 4 exits
+PASS parallax survey 76 arrow tilts match route height
+PASS parallax survey no runtime exceptions
+PASS rc_arena survey local seat zero
+PASS rc_arena survey classic arena and sky
+PASS rc_arena survey one camera
+PASS rc_arena survey spawn deck 2, 2 exits
+PASS rc_arena survey no runtime exceptions
+PASS rc_deathmatch survey local seat zero
+PASS rc_deathmatch survey classic arena and sky
+PASS rc_deathmatch survey one camera
+PASS rc_deathmatch survey spawn deck 1, 2 exits
+PASS rc_deathmatch survey no runtime exceptions
+PASS rc_deathmatch2 survey local seat zero
+PASS rc_deathmatch2 survey classic arena and sky
+PASS rc_deathmatch2 survey one camera
+PASS rc_deathmatch2 survey spawn deck 0, 2 exits
+PASS rc_deathmatch2 survey no runtime exceptions
 PASS solstice launch local seat zero
 PASS solstice launch modern arena and nebula
 PASS solstice launch one camera
@@ -9,9 +42,9 @@ PASS solstice launch animated triangular arrows and side lights
 PASS solstice launch colored light per pad
 PASS solstice launch red and blue neon deck patterns
 PASS solstice launch 180 fixed ticks complete the countdown
-PASS solstice launch pad 4, spawn yaw 60.0
-PASS solstice launch launch from separate tab at 152.04 beyond deck bound 143.23
-PASS solstice launch W launch after 33 ticks
+PASS solstice launch pad 4, spawn yaw 63.0
+PASS solstice launch launch from separate tab at 146.63, rim 143.77, tip 175.40
+PASS solstice launch W launch after 32 ticks
 PASS solstice launch pad 4 to 6, flight 49 ticks, landing error 0.53
 PASS solstice launch jump vertical speed 317.3
 PASS solstice launch air parry 0.22s
@@ -24,9 +57,9 @@ PASS crucible launch animated triangular arrows and side lights
 PASS crucible launch colored light per pad
 PASS crucible launch red and blue neon deck patterns
 PASS crucible launch 180 fixed ticks complete the countdown
-PASS crucible launch pad 0, spawn yaw -3.2
-PASS crucible launch launch from separate tab at 146.62 beyond deck bound 137.41
-PASS crucible launch W launch after 32 ticks
+PASS crucible launch pad 0, spawn yaw 0.0
+PASS crucible launch launch from separate tab at 130.38, rim 126.00, tip 155.64
+PASS crucible launch W launch after 29 ticks
 PASS crucible launch pad 0 to 1, flight 56 ticks, landing error 0.53
 PASS crucible launch jump vertical speed 317.3
 PASS crucible launch air parry 0.22s
@@ -39,10 +72,10 @@ PASS parallax launch animated triangular arrows and side lights
 PASS parallax launch colored light per pad
 PASS parallax launch red and blue neon deck patterns
 PASS parallax launch 180 fixed ticks complete the countdown
-PASS parallax launch pad 0, spawn yaw 46.8
-PASS parallax launch launch from separate tab at 135.79 beyond deck bound 125.56
-PASS parallax launch W launch after 30 ticks
-PASS parallax launch pad 0 to 8, flight 49 ticks, landing error 5.11
+PASS parallax launch pad 0, spawn yaw 45.0
+PASS parallax launch launch from separate tab at 124.96, rim 120.48, tip 146.99
+PASS parallax launch W launch after 28 ticks
+PASS parallax launch pad 0 to 8, flight 48 ticks, landing error 0.53
 PASS parallax launch jump vertical speed 317.3
 PASS parallax launch air parry 0.22s
 PASS parallax launch air dash speed 799.0
@@ -52,11 +85,11 @@ PASS solstice climb modern arena and nebula
 PASS solstice climb one camera
 PASS solstice climb 180 fixed ticks complete the countdown
 PASS solstice climb at least one uphill route
-PASS solstice climb launch from separate tab at 152.04 beyond deck bound 143.23
-PASS solstice climb W launch after 33 ticks
+PASS solstice climb launch from separate tab at 146.62, rim 143.77, tip 175.40
+PASS solstice climb W launch after 32 ticks
 PASS solstice climb pad 0 to 7, flight 56 ticks, landing error 0.53
-PASS solstice climb launch from separate tab at 152.04 beyond deck bound 143.23
-PASS solstice climb W launch after 33 ticks
+PASS solstice climb launch from separate tab at 146.62, rim 143.77, tip 175.40
+PASS solstice climb W launch after 32 ticks
 PASS solstice climb pad 7 to 0, flight 56 ticks, landing error 0.53
 PASS solstice climb no runtime exceptions
 PASS crucible climb local seat zero
@@ -64,11 +97,11 @@ PASS crucible climb modern arena and nebula
 PASS crucible climb one camera
 PASS crucible climb 180 fixed ticks complete the countdown
 PASS crucible climb at least one uphill route
-PASS crucible climb launch from separate tab at 146.63 beyond deck bound 137.41
-PASS crucible climb W launch after 32 ticks
+PASS crucible climb launch from separate tab at 130.37, rim 127.57, tip 155.64
+PASS crucible climb W launch after 29 ticks
 PASS crucible climb pad 3 to 11, flight 53 ticks, landing error 0.53
-PASS crucible climb launch from separate tab at 146.63 beyond deck bound 137.41
-PASS crucible climb W launch after 32 ticks
+PASS crucible climb launch from separate tab at 130.38, rim 127.57, tip 155.64
+PASS crucible climb W launch after 29 ticks
 PASS crucible climb pad 11 to 3, flight 53 ticks, landing error 0.53
 PASS crucible climb no runtime exceptions
 PASS parallax climb local seat zero
@@ -76,61 +109,13 @@ PASS parallax climb modern arena and nebula
 PASS parallax climb one camera
 PASS parallax climb 180 fixed ticks complete the countdown
 PASS parallax climb at least one uphill route
-PASS parallax climb launch from separate tab at 135.79 beyond deck bound 125.56
-PASS parallax climb W launch after 30 ticks
+PASS parallax climb launch from separate tab at 124.96, rim 119.00, tip 146.99
+PASS parallax climb W launch after 28 ticks
 PASS parallax climb pad 12 to 16, flight 56 ticks, landing error 0.53
-PASS parallax climb launch from separate tab at 135.79 beyond deck bound 125.56
-PASS parallax climb W launch after 30 ticks
+PASS parallax climb launch from separate tab at 124.96, rim 119.00, tip 146.99
+PASS parallax climb W launch after 28 ticks
 PASS parallax climb pad 16 to 12, flight 56 ticks, landing error 0.53
 PASS parallax climb no runtime exceptions
-PASS solstice vr local seat zero
-PASS solstice vr modern arena and nebula
-PASS solstice vr one camera
-PASS solstice vr 180 fixed ticks complete the countdown
-PASS solstice vr stereo camera and near plane
-PASS solstice vr spawn-aligned headset
-PASS solstice vr room-scale lean
-PASS solstice vr snap pivots at head
-PASS solstice vr held stick stays latched
-PASS solstice vr manual recenter
-PASS solstice vr hide untracked hand
-PASS solstice vr tracked trigger to host
-PASS solstice vr shot follows right aim pose
-PASS solstice vr shot starts at rendered grip
-PASS solstice vr desktop restored after VR
-PASS solstice vr no runtime exceptions
-PASS crucible vr local seat zero
-PASS crucible vr modern arena and nebula
-PASS crucible vr one camera
-PASS crucible vr 180 fixed ticks complete the countdown
-PASS crucible vr stereo camera and near plane
-PASS crucible vr spawn-aligned headset
-PASS crucible vr room-scale lean
-PASS crucible vr snap pivots at head
-PASS crucible vr held stick stays latched
-PASS crucible vr manual recenter
-PASS crucible vr hide untracked hand
-PASS crucible vr tracked trigger to host
-PASS crucible vr shot follows right aim pose
-PASS crucible vr shot starts at rendered grip
-PASS crucible vr desktop restored after VR
-PASS crucible vr no runtime exceptions
-PASS parallax vr local seat zero
-PASS parallax vr modern arena and nebula
-PASS parallax vr one camera
-PASS parallax vr 180 fixed ticks complete the countdown
-PASS parallax vr stereo camera and near plane
-PASS parallax vr spawn-aligned headset
-PASS parallax vr room-scale lean
-PASS parallax vr snap pivots at head
-PASS parallax vr held stick stays latched
-PASS parallax vr manual recenter
-PASS parallax vr hide untracked hand
-PASS parallax vr tracked trigger to host
-PASS parallax vr shot follows right aim pose
-PASS parallax vr shot starts at rendered grip
-PASS parallax vr desktop restored after VR
-PASS parallax vr no runtime exceptions
 PASS solstice plasma local seat zero
 PASS solstice plasma modern arena and nebula
 PASS solstice plasma one camera
@@ -236,12 +221,60 @@ PASS parallax bank bank flash fades
 PASS parallax bank disc and Disc light removed before afterglow
 PASS parallax bank Plasma burst and Plasma wake fully decayed
 PASS parallax bank no runtime exceptions
+PASS solstice vr local seat zero
+PASS solstice vr modern arena and nebula
+PASS solstice vr one camera
+PASS solstice vr 180 fixed ticks complete the countdown
+PASS solstice vr stereo camera and near plane
+PASS solstice vr spawn-aligned headset
+PASS solstice vr room-scale lean
+PASS solstice vr snap pivots at head
+PASS solstice vr held stick stays latched
+PASS solstice vr manual recenter
+PASS solstice vr hide untracked hand
+PASS solstice vr tracked trigger to host
+PASS solstice vr shot follows right aim pose
+PASS solstice vr shot starts at rendered grip
+PASS solstice vr desktop restored after VR
+PASS solstice vr no runtime exceptions
+PASS crucible vr local seat zero
+PASS crucible vr modern arena and nebula
+PASS crucible vr one camera
+PASS crucible vr 180 fixed ticks complete the countdown
+PASS crucible vr stereo camera and near plane
+PASS crucible vr spawn-aligned headset
+PASS crucible vr room-scale lean
+PASS crucible vr snap pivots at head
+PASS crucible vr held stick stays latched
+PASS crucible vr manual recenter
+PASS crucible vr hide untracked hand
+PASS crucible vr tracked trigger to host
+PASS crucible vr shot follows right aim pose
+PASS crucible vr shot starts at rendered grip
+PASS crucible vr desktop restored after VR
+PASS crucible vr no runtime exceptions
+PASS parallax vr local seat zero
+PASS parallax vr modern arena and nebula
+PASS parallax vr one camera
+PASS parallax vr 180 fixed ticks complete the countdown
+PASS parallax vr stereo camera and near plane
+PASS parallax vr spawn-aligned headset
+PASS parallax vr room-scale lean
+PASS parallax vr snap pivots at head
+PASS parallax vr held stick stays latched
+PASS parallax vr manual recenter
+PASS parallax vr hide untracked hand
+PASS parallax vr tracked trigger to host
+PASS parallax vr shot follows right aim pose
+PASS parallax vr shot starts at rendered grip
+PASS parallax vr desktop restored after VR
+PASS parallax vr no runtime exceptions
 PASS solstice bots local seat zero
 PASS solstice bots modern arena and nebula
 PASS solstice bots one camera
 PASS solstice bots 180 fixed ticks complete the countdown
 PASS solstice bots fresh first-to-12 match, local input from Pilot.Think and three host bots
-PASS solstice bots full match, winner=3, scores=2-9-9-12, 3530 ticks, observed 124 shots, 76 banks, 29 ejections and 2 beacon awards
+PASS solstice bots full match, winner=0, scores=12-7-8-8, 4399 ticks, observed 170 shots, 103 banks, 33 ejections and 1 beacon awards
 PASS solstice bots intermission restarted this arena with reset scores
 PASS solstice bots no runtime exceptions
 PASS crucible bots local seat zero
@@ -249,7 +282,7 @@ PASS crucible bots modern arena and nebula
 PASS crucible bots one camera
 PASS crucible bots 180 fixed ticks complete the countdown
 PASS crucible bots fresh first-to-12 match, local input from Pilot.Think and three host bots
-PASS crucible bots full match, winner=2, scores=5-4-12-5, 3503 ticks, observed 152 shots, 155 banks, 22 ejections and 1 beacon awards
+PASS crucible bots full match, winner=2, scores=11-11-12-10, 5740 ticks, observed 252 shots, 284 banks, 35 ejections and 5 beacon awards
 PASS crucible bots intermission restarted this arena with reset scores
 PASS crucible bots no runtime exceptions
 PASS parallax bots local seat zero
@@ -257,7 +290,7 @@ PASS parallax bots modern arena and nebula
 PASS parallax bots one camera
 PASS parallax bots 180 fixed ticks complete the countdown
 PASS parallax bots fresh first-to-12 match, local input from Pilot.Think and three host bots
-PASS parallax bots full match, winner=1, scores=8-12-6-10, 4667 ticks, observed 204 shots, 199 banks, 28 ejections and 7 beacon awards
+PASS parallax bots full match, winner=0, scores=12-4-5-9, 4034 ticks, observed 173 shots, 134 banks, 27 ejections and 3 beacon awards
 PASS parallax bots intermission restarted this arena with reset scores
 PASS parallax bots no runtime exceptions
 PASS solstice colors active ten-bone pilot
@@ -548,4 +581,4 @@ PASS rc_deathmatch2 bank disc and Disc light removed before afterglow
 PASS rc_deathmatch2 bank Plasma burst and Plasma wake fully decayed
 PASS rc_deathmatch2 bank no runtime exceptions
 
-543 checks passed across the two suites.
+576 checks passed across the two suites.

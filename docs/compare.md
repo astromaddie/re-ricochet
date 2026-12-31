@@ -1,5 +1,7 @@
 # Compare the arenas
 
+[See the previous and updated platforms, including side views of the ramps](platforms.md)
+
 Each pair shows the modern arena above the classic map. Tap an image to zoom in.
 
 [Arena layouts](#arena-layouts) · [Launchers](#launchers) · [Starting view](#starting-view) · [First crossing](#first-crossing) · [Disc in flight](#disc-in-flight) · [Bank shots](#bank-shots) · [VR wrist display](#vr-wrist-display)
@@ -18,11 +20,11 @@ All 42 views come from [scripted s&box playtests](playtest.md). The disc and ban
 
 ## Launchers
 
-![Solstice and rc_arena · Launchers. On Solstice, the yellow triangles extend beyond the rim. The whole black deck stays open for dodging.](compare/deck-solstice.jpg)
+![Solstice and rc_arena · Launchers. The starting decks share a 20-sided outline. Solstice has four launch options here, rc_arena has two.](compare/deck-solstice.jpg)
 
-![Crucible and rc_deathmatch · Launchers. Crucible keeps the blue pattern clear. Run outward onto a yellow triangle to jump.](compare/deck-crucible.jpg)
+![Crucible and rc_deathmatch · Launchers. Crucible uses a thin circular deck with broad arrows. The jump triggers just beyond the edge.](compare/deck-crucible.jpg)
 
-![Parallax and rc_deathmatch2 · Launchers. On Parallax, you can strafe along the rim. Run out over a triangle to jump.](compare/deck-parallax.jpg)
+![Parallax and rc_deathmatch2 · Launchers. Parallax has four arrows here. A raised tip leads uphill. A horizontal tip takes you across or down.](compare/deck-parallax.jpg)
 
 [Back to the views](#compare-the-arenas)
 
