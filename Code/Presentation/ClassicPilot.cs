@@ -127,9 +127,13 @@ internal sealed class ClassicPilot
             Set( right ? "shin_r" : "shin_l", hip + thigh * Side( Knee - Hip, sign ), shin );
 
             if ( !right ) continue;
-            disc.Enabled = p.Charge > 0 && extend == 0;
-            disc.LocalPosition = elbow + forearm * (Joint( -34, 61, -0.9f ) - Side( Elbow, sign )) + Vector3.Up * 2;
-            disc.LocalRotation = Rotation.From( guard * -55, clock * 90, 0 );
+            // Rest the inside rim on the fingers. Tilt the face towards the
+            // opponent and spin about the disc's local axis, keeping the tilt.
+            disc.GameObject.Enabled = p.Charge > 0 && extend == 0;
+            var hand = elbow + forearm * (Joint( -34, 61, -0.9f ) - Side( Elbow, sign ));
+            var tilt = Rotation.From( guard > 0 ? 78 : 49, -16, 0 );
+            disc.LocalPosition = hand + tilt.Right * 5.7f + Vector3.Up * 1.1f;
+            disc.LocalRotation = tilt * Rotation.FromYaw( clock * 90 );
             disc.Tint = guard > 0 ? Palette.Gold : skin.Tint;
         }
     }

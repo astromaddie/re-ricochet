@@ -96,15 +96,15 @@ internal sealed class Stadium : IDisposable
         disc.Ring( Vector3.Zero, 5.7f, 1.4f, 2, 12, 0.75f );
         disc.Box( Vector3.Forward * 8, new( 6, 3, 3 ) );
         plate = Bake( disc, luminous );
-        BuildPilots( pilotModel );
-        held = Place( plate, "Throw", castShadows: false );
         // A contrasting grip and separated rim lights keep the held disc
         // legible against both the sunlit decks and the dark sky.
         var rim = new Part( "Grip", Palette.Ink );
         rim.Ring( Vector3.Zero, 9.8f, 3.2f, 3.1f, 24, 0.79f );
         rim.Ring( Vector3.Zero, 7.65f, 1.3f, 2.3f, 24 );
         rim.Ring( Vector3.Zero, 11.6f, 0.64f, 1.35f, 24 );
-        Place( Bake( rim, ceramic ), "Grip", held.GameObject, castShadows: false ).Tint = rim.Tint;
+        var grip = Bake( rim, ceramic );
+        BuildPilots( pilotModel, grip );
+        held = HeldDisc( "Throw", grip );
         var line = new Part( "Wake", Color.White, true );
         for ( int i = 0; i < 5; ++i )
             line.Box( Vector3.Backward * (12 + i * 10), new( 8, 9 - i * 1.6f, 1.2f ) );
@@ -218,7 +218,14 @@ internal sealed class Stadium : IDisposable
         return r;
     }
 
-    void BuildPilots( Model pilotModel )
+    ModelRenderer HeldDisc( string name, Model grip, GameObject parent = null )
+    {
+        var disc = Place( plate, name, parent, castShadows: false );
+        Place( grip, "Grip", disc.GameObject, castShadows: false ).Tint = Palette.Ink;
+        return disc;
+    }
+
+    void BuildPilots( Model pilotModel, Model grip )
     {
         var guard = new Part( "Field", Color.White );
         var chassis = pilotModel ?? ClassicPilot.Build();
@@ -234,7 +241,7 @@ internal sealed class Stadium : IDisposable
                 skin.UseAnimGraph = false;
                 skin.Model = chassis;
                 suits[i] = skin;
-                grips[i] = Place( plate, "Charge", suit, castShadows: false );
+                grips[i] = HeldDisc( "Charge", grip, suit );
                 grips[i].LocalScale = Vector3.One * 0.61f;
             }
             else suits[i] = Place( chassis, "Shell", suit );
