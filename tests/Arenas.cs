@@ -246,29 +246,77 @@ static partial class SimulationChecks
         var game = Controlled( new Rules { FirstMap = ArenaId.Solstice } );
         var map = game.State.Course;
         Check( map.Gates.Length == 2 );
-        var origin = map.Pads[map.Gates[0]];
-        var exit = map.Pads[map.Gates[1]];
+        int east = map.Gates[0], west = map.Gates[1];
         var p = game.State.Players[0];
-        void Use()
+        p.Pos = map.Pads[east];
+        // A legacy Use packet and simply standing on the marker do nothing.
+        game.Submit( p.Owner, new( 0, 0, 0, 0, (Buttons)16 ) );
+        Tick( game, 12 );
+        Check( p.Pos == map.Pads[east] && p.GateWait == 0 );
+
+        void Walk( Command command )
         {
-            game.Submit( p.Owner, new( 0, 0, 0, 0, Buttons.Use ) );
+            for ( int step = 0; step < 40 && p.GateWait == 0; step++ )
+            {
+                game.Submit( p.Owner, command );
+                game.Advance();
+            }
+            Check( p.GateWait > 2 && p.Yaw == command.Yaw && p.Pitch == command.Pitch );
+        }
+        p.Pos += V.UnitY * 18;
+        Walk( new( 1, 0, 0, -12, Buttons.None ) );
+        Check( map.Ground( p ) == west && p.Velocity.X > 300 && p.Pos.Y == 18 );
+        Check( V.Dot( p.Pos - map.GateCenter( west ), V.UnitX ) >= 32 );
+        // Turning back during cooldown cannot retrigger the same portal.
+        for ( int i = 0; i < 21; i++ )
+        {
+            game.Submit( p.Owner, new( 1, 0, 180, 0, Buttons.None ) );
             game.Advance();
         }
-        Use();
-        Check( p.Pos == map.Pads[map.Spawns[0]] && p.GateWait == 0 );
-        p.Pos = origin + V.UnitZ * 2;
-        Use();
-        Check( p.Pos.Z > origin.Z && p.GateWait == 0 );
-        p.Pos = origin;
-        p.Velocity = V.UnitX * 80;
-        Use();
-        Check( p.Pos == exit && p.Velocity == V.Zero && p.GateWait > 2 );
-        Use();
-        Check( p.Pos == exit );
+        Check( p.Pos.X < map.GateCenter( west ).X && p.GateWait > 0, $"west {p.Pos} wait {p.GateWait}" );
+        p.Pos = map.Pads[west];
+        p.Velocity = V.Zero;
+        game.Submit( p.Owner, default );
         Tick( game, 133 );
-        Check( p.Pos == exit && p.GateWait == 0 );
-        Use();
-        Check( p.Pos == origin && p.GateWait > 0 );
+        Check( p.Pos == map.Pads[west] && p.GateWait == 0 );
+        // VR walk direction follows the head while the throwing hand aims sideways.
+        Walk( VrControls.Move( 0, 1, 180, 90, -10, Buttons.None, V.Zero ) );
+        Check( map.Ground( p ) == east && p.Velocity.X < -300 );
+    }
+
+    static void GateOpening()
+    {
+        var rules = new Rules { FirstMap = ArenaId.Solstice };
+        var game = Controlled( rules );
+        var map = game.State.Course;
+        foreach ( int entry in map.Gates )
+        {
+            var normal = map.GateOut( entry );
+            var foot = map.GateCenter( entry ) - V.UnitZ * 65;
+            bool Cross( V offset ) => map.CrossGate( foot + offset - normal * 9, foot + offset + normal * 3, out _ );
+            Check( Cross( V.Zero ) && Cross( V.UnitY * 36 ) && Cross( V.UnitZ * 47 ) );
+            Check( !Cross( V.UnitY * 44 ) && !Cross( V.UnitZ * 76 ) && !Cross( -V.UnitZ * 5 ) );
+            Check( !map.CrossGate( foot + normal, foot - normal, out _ ) );
+            Check( !map.CrossGate( foot, foot, out _ ) );
+            var p = game.State.Players[0];
+            p.GateWait = p.DashWait = 0;
+            p.Pos = foot - normal * 8;
+            p.Velocity = V.Zero;
+            game.Submit( p.Owner, new( 1, 0, Heading( normal ), 0, Buttons.Dash ) );
+            game.Advance();
+            Check( p.GateWait > 2 && p.Pos.Z > 0 && V.Dot( p.Velocity, normal ) > 700 );
+            Check( map.NearestPad( p.Pos ) == map.GateExit( entry ) );
+        }
+
+        var bot = game.State.Players[1];
+        bot.Pos = map.Pads[map.Gates[0]];
+        game.State.HotPad = map.Gates[1];
+        for ( int tick = 0; tick < 45 && bot.GateWait == 0; tick++ )
+        {
+            game.Submit( bot.Owner, Pilot.Think( game.State, 1, rules ) );
+            game.Advance();
+        }
+        Check( bot.GateWait > 2 && map.Ground( bot ) == map.Gates[1] );
     }
 
     static void ParallaxCells()

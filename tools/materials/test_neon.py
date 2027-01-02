@@ -10,6 +10,9 @@ from PIL import Image
 CLASSIC = Path(__file__).resolve().parents[2] / "Assets" / "classic"
 MATERIALS = CLASSIC / "materials"
 DECKS = ["disc_dual1"] + [f"disc_{hue}{i}" for hue in ("red", "blue") for i in range(1, 4)]
+GOLD = ["arrow1", "squareyel", "trim_yellow1", "bumper1"] + [
+    f"anim_{i}{name}" for i in range(8) for name in ("arrow1", "square1")
+]
 PADS = DECKS + ["squarered", "squareblue", "trim_red1", "trim_blue1"]
 
 
@@ -34,18 +37,36 @@ def uv_at(surface, point):
 
 
 class NeonTests(unittest.TestCase):
-    def test_pad_masks(self):
-        for name in PADS:
+    def test_neon_masks(self):
+        for name in PADS + GOLD:
             with self.subTest(name=name):
                 material = (MATERIALS / f"{name}.vmat").read_text()
                 self.assertIn('"shaders/ricochet_neon.shader_c"', material)
                 self.assertIn(f'"TextureColor" "classic/materials/{name}_emit.png"', material)
+                self.assertEqual('"g_flGold" "1.000000"' in material, name in GOLD)
                 source, mask = pixels(name), pixels(name + "_emit")
                 dark = (source.max(axis=2) <= 16) | (source.max(axis=2) == source.min(axis=2))
                 self.assertFalse(mask[dark].any())
                 active = mask.any(axis=2)
                 self.assertTrue(active.any())
                 np.testing.assert_array_equal(mask[active], source[active])
+
+    def test_gold_animation(self):
+        for suffix in ("arrow1", "square1"):
+            frames = set()
+            for i in range(8):
+                name = f"anim_{i}{suffix}"
+                mask = pixels(name + "_emit")
+                r, g, b = mask.transpose(2, 0, 1)
+                active = r > 0
+                self.assertTrue((np.minimum(r, g)[active] > b[active]).all())
+                # The moving pale highlights must survive the colour cutoff.
+                self.assertGreater(b.max(), 130)
+                if suffix == "arrow1":
+                    # The triangle centroid lies two thirds of the way down the tile.
+                    self.assertFalse(mask[38:46, 28:36].any(), name)
+                frames.add(mask.tobytes())
+            self.assertEqual(len(frames), 8)
 
     def test_modern_strokes(self):
         for name in DECKS:

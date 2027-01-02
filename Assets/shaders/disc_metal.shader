@@ -5,6 +5,9 @@ import sbox.surface.v1;
 [Features( FeatureSet.Sbox ), VertexLayout( VertexLayout.Standard ), ShaderFlag( "NeedsLightProbe" )]
 public struct DiscMetal : ISurface
 {
+    // Pickup icons share the mesh finish but keep their existing, softer light.
+    [Group( "Neon" ), Range( 0, 12 )] float DiscGlow = 0;
+
     public void Evaluate( SurfaceInput i, inout SurfaceOutput o )
     {
         float3 dye = i.VertexTint.rgb;
@@ -17,8 +20,19 @@ public struct DiscMetal : ISurface
         o.Albedo = lerp( alloy * (0.66 + 0.34 * dye), dye * 0.14, lamp );
         o.Roughness = lerp( 0.5, 0.21, polish );
         o.Metalness = 0.86 * (1.0 - lamp);
-        o.Emission = alloy * (0.09 + 0.19 * edge + 0.33 * glint) * (1.0 - lamp)
-            + dye * (lamp * 1.95 + 0.065 * polish);
+        if ( DiscGlow > 0 )
+        {
+            // Only the recessed tracks, outer rim and deployed blade strips
+            // emit. Preserve saturation as the hottest channel passes white.
+            float3 track = dye * dye * dye;
+            o.Emission = track * (lamp * DiscGlow);
+            o.Albedo = lerp( alloy * (0.41 + 0.25 * dye + 0.24 * edge + 0.31 * glint), track * 0.08, lamp );
+        }
+        else
+        {
+            o.Emission = alloy * (0.09 + 0.19 * edge + 0.33 * glint) * (1.0 - lamp)
+                + dye * (lamp * 1.95 + 0.065 * polish);
+        }
         o.Opacity = 1.0;
     }
 }

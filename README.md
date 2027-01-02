@@ -8,7 +8,7 @@ A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilo
 
 [![Red, blue and split pads on Solstice in s&box](docs/neon/solstice-after.png)](docs/neon.md)
 
-*Captured in s&box. [Pad lighting before and after](docs/neon.md) · [Decapitators and power-ups](docs/combat.md) · [What changed from Ricochet?](docs/ricochet.md) · [Compare all six arenas on your phone](docs/compare.md) · [See the test results](docs/playtest.md)*
+*Captured in s&box. [Neon, discs and walk-through gates](docs/neon.md) · [Decapitators and power-ups](docs/combat.md) · [What changed from Ricochet?](docs/ricochet.md) · [Compare all six arenas on your phone](docs/compare.md) · [See the test results](docs/playtest.md)*
 
 ## Play the Circuit
 
@@ -18,7 +18,7 @@ A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilo
 
 | Shortcut | Arena | How to play it |
 | --- | --- | --- |
-| Tab + 1 | [Solstice](docs/arenas.md#solstice) | Climb from the central hub to either high balcony. Press E on either violet gate pad to flank through the opposite gate. |
+| Tab + 1 | [Solstice](docs/arenas.md#solstice) | Climb from the central hub to either high balcony. Walk through either violet ring to flank from the opposite pad. |
 | Tab + 2 | [Crucible](docs/arenas.md#crucible) | Take the high walkways or slip underneath. Use striped furnace stacks for cover and bank shots. |
 | Tab + 3 | [Parallax](docs/arenas.md#parallax) | Cross beneath the four-deck upper orbit or take a side route to the top. Look for power-ups on the middle tier. |
 | Tab + 4 | [Switchyard](docs/switchyard.png) | Practice on the original Re:Ricochet grid, available separately from the three-map rotation. |
@@ -44,7 +44,6 @@ Re:Ricochet is an independent fan project. The original maps, WAD textures, sky 
 | Right mouse | Parry a front-facing disc for 0.22 seconds and redirect it along your aim |
 | Space | Jump |
 | Shift | Dash, including in midair |
-| E | Use a Solstice gate while grounded on its pad |
 | Tab | Show radar, scores and controls |
 
 **A Decapitator can come back at you.** Parrying a red blade transfers the shot and its score to the defender. Look up or down freely and follow the ring on the horizon. Collect the gold double arrow to unlock vertical throws and parries for 12 seconds. [See the five power-ups and their combinations](docs/combat.md).
@@ -62,15 +61,17 @@ For private play, stop the game, select the object named after the scene and ena
 | Right trigger | Aim with the right controller and squeeze to throw. Hold to repeat |
 | Left trigger | Squeeze to parry. Release before the next parry |
 | Right A / B | Jump / dash |
-| Left X / Y | Use gate / hold for scoreboard and controls |
+| Left Y | Hold for scoreboard and controls |
 
-On Index controllers, use the left A and B buttons for X and Y. Turn your left wrist toward you for ammo, cooldowns and active powers. The dotted line shows your throwing direction. The host limits hand reach to 32 units and checks for obstructions between your pilot and the release point. Both desktop and VR clients must use the same project revision.
+On Index controllers, use left B for the scoreboard. Turn your left wrist toward you for ammo, cooldowns and active powers. The dotted line shows your throwing direction. The host limits hand reach to 32 units and checks for obstructions between your pilot and the release point. Both desktop and VR clients must use the same project revision.
 
 [Verification and headset checklist](docs/playtest.md#vr-checks). This build has been tested with simulated poses. Physical headset testing is still pending.
 
 ## Disc and plasma
 
-![The eight deployed points and glowing inner and outer tracks of a disc in flight](docs/native/disc.png)
+![The eight deployed points and glowing inner and outer tracks of a disc in flight](docs/neon/flight.png)
+
+The desktop disc sits low in the centre. Enter `rr_showdisc false` in the console for Ricochet’s [HUD-only view](docs/neon.md#discs). Use `rr_showdisc true` to bring the disc back. VR follows your right hand.
 
 The [disc mesh](Code/Presentation/DiscModel.cs) has a hollow 16-sided grip and eight swept points that extend in flight. A [metal shader](Assets/shaders/disc_metal.shader) lights the rim in the pilot’s colour. A travelling point light illuminates nearby surfaces. A bank throws sparks away from the contact and turns an ordinary disc gold. Lethal discs have a red cutting edge even after a bank.
 

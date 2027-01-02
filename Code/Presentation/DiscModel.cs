@@ -5,6 +5,8 @@ namespace ReRicochet;
 // narrow luminous insert. UV.x selects a finish, UV.y follows the spin.
 internal static class DiscModel
 {
+    public const float Radius = 6.68f;
+
     public static Model Create( Material metal, float open )
     {
         var buffer = new VertexBuffer();
@@ -33,7 +35,7 @@ internal static class DiscModel
             (4.36f, 0.26f, 1.84f), (4.48f, 0.26f, 0.03f), (4.63f, 0.26f, 0.9f),
             (4.76f, 0.31f, 0.69f), (5.58f, 0.31f, 0.95f), (5.74f, 0.23f, 0.02f),
             (5.9f, 0.23f, 2), (6.36f, 0.23f, 0.06f), (6.49f, 0.23f, 1),
-            (6.68f, 0.1f, 1.82f), (6.68f, -0.1f, 1), (6.49f, -0.23f, 0.06f),
+            (Radius, 0.1f, 1.82f), (Radius, -0.1f, 1), (6.49f, -0.23f, 0.06f),
             (6.36f, -0.23f, 2), (5.9f, -0.23f, 0.02f), (5.74f, -0.23f, 0.96f),
             (5.58f, -0.3f, 0.6f), (4.63f, -0.3f, 0.04f), (4.48f, -0.25f, 1.84f),
             (4.36f, -0.25f, 0.09f), (4.18f, -0.25f, 0.84f)

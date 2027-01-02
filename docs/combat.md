@@ -2,7 +2,9 @@
 
 [Controls](../README.md#controls) · [Aiming](#aiming) · [Pickups](#pickups) · [VR](#vr) · [Tests](#verification)
 
-![Solstice with just the reticle and three charged discs](combat/default.png)
+![Solstice with a centred disc and three charges](neon/disc-after.png)
+
+For the [original HUD-only layout](neon.md#discs), enter `rr_showdisc false` in the desktop console.
 
 Each ring is a disc. One comes back every 0.9 seconds. The arcs on the left and right show parry and dash cooldowns. Hold **Tab** for [scores, radar and controls](combat/tab.png).
 
@@ -48,7 +50,7 @@ Use the right trigger to throw, the left trigger to parry and the right stick cl
 
 ## Verification
 
-**159 native s&box checks passed.** All 12 pickup locations worked across seven maps. Bot matches on Solstice and `rc_arena` reached 12 points and restarted. The 54 simulation checks also passed in Debug and Release.
+**159 native s&box checks passed.** All 12 pickup locations worked across seven maps. Bot matches on Solstice and `rc_arena` reached 12 points and restarted. The 55 simulation checks also passed in Debug and Release.
 
 The images are from scripted s&box sessions on Solstice. Close-ups use staged cameras. The VR checks used simulated poses. Physical headset play and live multiplayer still need testing.
 

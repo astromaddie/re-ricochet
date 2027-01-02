@@ -17,7 +17,7 @@ static partial class SimulationChecks
             BeaconControl, RoundRestart, BotMatch, FullCircuits, SnapshotRoundTrip, SnapshotIsolation,
             UniformChannels, UniformSnapshots,
             ArenaSpawns, ArenaLaunches, ModernLaunchers, RaisedPlatforms, ArenaRims, FurnaceCover, FurnacePilots,
-            SolsticeGates, ParallaxCells, ArenaSnapshots, ArenaRotation, ClassicLaunches, ClassicPhysics,
+            SolsticeGates, GateOpening, ParallaxCells, ArenaSnapshots, ArenaRotation, ClassicLaunches, ClassicPhysics,
             ModifierMap, SceneCatalog,
             DiscPhysics, PerimeterMovement, ClientMotion,
             VrTriggerEdges, VrSnapTurns, VrWalkAndAim, VrReleaseBounds, VrThrowOrigins
@@ -113,7 +113,7 @@ static partial class SimulationChecks
         var game = Controlled();
         var p = game.State.Players[0];
         var raw = new Command( 5, -6, 725, -180, (Buttons)255 );
-        Check( raw.Sanitize() == new Command( 1, -1, 5, -78, Buttons.Fire | Buttons.Guard | Buttons.Jump | Buttons.Dash | Buttons.Use | Buttons.Decap ) );
+        Check( raw.Sanitize() == new Command( 1, -1, 5, -78, Buttons.Fire | Buttons.Guard | Buttons.Jump | Buttons.Dash | Buttons.Decap ) );
         foreach ( float bad in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity } )
         {
             Check( (raw with { Forward = bad }).Sanitize() == default );

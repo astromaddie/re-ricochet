@@ -14,16 +14,27 @@ static partial class SimulationChecks
                 var game = Controlled( new Rules { FirstMap = id } );
                 var p = game.State.Players[0];
                 p.Pos = map.Pads[i];
+                int exit = map.GateExit( i );
+                bool reachedExit = false, reachedHub = false;
                 // Dash away from the center, then keep holding forward until the
                 // next landing or ring-out. The camera and held disc must stay inside.
                 for ( int tick = 0; tick < 120 && p.Respawn == 0; ++tick )
                 {
                     game.Submit( p.Owner, new( 1, 0, Heading( map.Pads[i] ), 0, tick == 0 ? Buttons.Dash : 0 ) );
                     game.Advance();
+                    if ( exit >= 0 )
+                    {
+                        int landed = map.Ground( p );
+                        reachedExit |= landed == exit && p.GateWait > 0;
+                        reachedHub |= reachedExit && landed >= 0 && map.Pads[landed] == V.Zero;
+                    }
                     foreach ( var n in map.Walls )
                         Check( V.Dot( n, p.Pos ) <= map.Rim - 32 + 0.001f, $"{id} dash from {i} clipped the wall" );
                 }
-                Check( p.Respawn > 0 || map.Ground( p ) >= 0 );
+                // Through a gate, holding forward reaches the far deck and the
+                // central hub, then starts another jump before tick 120.
+                if ( exit >= 0 ) Check( reachedHub && p.Respawn == 0 );
+                else Check( p.Respawn > 0 || map.Ground( p ) >= 0 );
             }
 
             foreach ( var n in map.Walls )

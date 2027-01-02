@@ -1,0 +1,4 @@
+"Layer0"
+{
+    "shader" "shaders/gate_plasma.shader_c"
+}

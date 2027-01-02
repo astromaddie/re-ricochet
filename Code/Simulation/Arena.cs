@@ -54,7 +54,7 @@ internal static class Arena
 }
 
 [Flags]
-internal enum Buttons { None = 0, Fire = 1, Guard = 2, Jump = 4, Dash = 8, Use = 16, Decap = 32 }
+internal enum Buttons { None = 0, Fire = 1, Guard = 2, Jump = 4, Dash = 8, Decap = 32 }
 
 internal readonly record struct Command( float Forward, float Left, float Yaw, float Pitch, Buttons Held )
 {
@@ -67,7 +67,7 @@ internal readonly record struct Command( float Forward, float Left, float Yaw, f
         if ( !float.IsFinite( Forward ) || !float.IsFinite( Left ) || !float.IsFinite( Yaw ) || !float.IsFinite( Pitch ) )
             return default;
         return new( Math.Clamp( Forward, -1, 1 ), Math.Clamp( Left, -1, 1 ), Yaw % 360,
-            Math.Clamp( Pitch, -78, 78 ), Held & (Buttons)63 )
+            Math.Clamp( Pitch, -78, 78 ), Held & (Buttons.Fire | Buttons.Guard | Buttons.Jump | Buttons.Dash | Buttons.Decap) )
         {
             ReleaseOffset = Flight.LimitReach( ReleaseOffset )
         };

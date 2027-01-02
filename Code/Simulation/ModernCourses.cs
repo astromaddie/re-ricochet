@@ -6,7 +6,7 @@ internal static partial class Courses
 {
     // Two wings surround the low central hub. From each starting terrace,
     // run inward for the beacon or climb out to a balcony above the gates.
-    static readonly Course Sun = new( ArenaId.Solstice, "Press E on either low violet gate to cross the arena",
+    static readonly Course Sun = new( ArenaId.Solstice, "Walk through the violet rings to cross the arena",
         [new(490,0,0),new(245,424,128),new(-245,424,128),new(-490,0,0),
          new(-245,-424,128),new(245,-424,128),new(0,0,0),
          new(594,565,256),new(0,738,320),new(-594,565,256),

@@ -9,7 +9,7 @@ internal sealed partial class Stadium
     readonly Loss[] losses = new Loss[Arena.Seats];
     Model edge, ice, crystal;
 
-    // HUD colours are authored for display. The metal shader adds nearly
+    // Pickup colours are authored for display. The icon material adds nearly
     // 2x linear emission, so compensate before the bright channels clip.
     static Color PlasmaTint( Power power )
     {
@@ -21,8 +21,8 @@ internal sealed partial class Stadium
     {
         var p = frame.Players[seat];
         if ( p.Guard > 0 ) return Palette.Gold;
-        if ( p.Frozen > 0 ) return PlasmaTint( Power.Freeze );
-        return p.Power == Power.None ? Palette.Seat( frame, seat ) : PlasmaTint( p.Power );
+        if ( p.Frozen > 0 ) return PowerStyle.Tint( Power.Freeze );
+        return p.Power == Power.None ? Palette.Seat( frame, seat ) : PowerStyle.Tint( p.Power );
     }
 
     void BuildPickups( Course course, Material metal )
@@ -66,11 +66,11 @@ internal sealed partial class Stadium
         }
     }
 
-    void BuildEffects( Material metal )
+    void BuildEffects( Material metal, Material glow )
     {
         var blade = new Part( "Cutting edge", Color.White, true );
         blade.Ring( Vector3.Zero, 11.3f, 1.1f, 1.35f, 32, 0.84f );
-        edge = Bake( blade, luminous );
+        edge = Bake( blade, glow );
         ice = PowerModels.Frost( metal, false );
         crystal = PowerModels.Frost( metal, true );
     }

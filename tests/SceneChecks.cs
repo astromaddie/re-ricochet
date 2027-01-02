@@ -40,8 +40,18 @@ static partial class SimulationChecks
         Check( paths.Contains( "models/ricochet/player.json" ) );
         Check( paths.Contains( "shaders/ricochet_cloth.shader" ) );
         Check( paths.Contains( "shaders/ricochet_neon.shader" ) );
+        foreach ( string name in new[] { "arena_glow", "gate_plasma" } )
+        {
+            string material = $"materials/{name}.vmat";
+            string shader = $"shaders/{name}.shader";
+            Check( paths.Contains( material ) && paths.Contains( shader ) );
+            Check( File.ReadAllText( Asset( material ) ).Contains( shader + "_c" ) );
+        }
         Check( paths.Contains( "materials/plasma.vmat" ) && paths.Contains( "shaders/disc_metal.shader" ) );
         Check( File.ReadAllText( Asset( "materials/plasma.vmat" ) ).Contains( "shaders/disc_metal.shader_c" ) );
+        Check( paths.Contains( "materials/disc.vmat" ) );
+        var disc = File.ReadAllText( Asset( "materials/disc.vmat" ) );
+        Check( disc.Contains( "shaders/disc_metal.shader_c" ) && disc.Contains( "g_flDiscGlow" ) );
         using var pilot = JsonDocument.Parse( File.ReadAllText( Asset( "models/ricochet/player.json" ) ) );
         var surfaces = pilot.RootElement.GetProperty( "Surfaces" );
         Check( surfaces.GetArrayLength() == 7 );

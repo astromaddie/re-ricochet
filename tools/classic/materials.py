@@ -16,7 +16,10 @@ sys.path.pop(0)
 SKIES = ("discrt", "disclf", "discbk", "discft", "discup", "discdn")
 TOOLS = {"aaatrigger", "clip", "sky"}
 ANIMATED = {"arrow1", "square1", "light1", "light2", "light3"}
-# Only the pad faces, rims and small tiles use the non-reflective neon surface.
+# WAD surfaces that must stay black between the luminous markings.
+GOLD = {"arrow1", "squareyel", "trim_yellow1", "bumper1"} | {
+    f"anim_{frame}{pattern}" for pattern in ("arrow1", "square1") for frame in range(8)
+}
 PADS = {"disc_dual1", "squareblue", "squarered", "trim_blue1", "trim_red1"} | {
     f"disc_{colour}{variant}" for colour in ("red", "blue") for variant in (1, 2, 3)
 }
@@ -75,7 +78,8 @@ def emission_palette(rgb, gold, pad=False):
     result = [bytearray(256) for _ in range(3)]
     for index, (red, green, blue) in enumerate(zip(*rgb)):
         if gold:
-            neon = red > 80 and red > 1.5 * blue and green > blue
+            # Include the pale moving highlight as well as the amber edge.
+            neon = min(red, green) > 16 and min(red, green) > 1.1 * blue and red >= 0.8 * green
         else:
             neon = (red > floor and red > 1.4 * max(green, blue)
                     or blue > floor and blue > 1.4 * red and blue > 1.12 * green)
@@ -113,12 +117,15 @@ def standard_surface(name, path, masked, brightness):
 
 def material(folder, name, *, masked=False, brightness=None):
     path = "classic/materials/" + name
-    if name in PADS:
+    if name in PADS or name in GOLD:
         params = {
             "shader": "shaders/ricochet_neon.shader_c",
             "TextureColor": path + "_emit.png",
             "g_flNeonGain": "3.000000" if name.startswith("trim_") else "4.000000",
         }
+        if name in GOLD:
+            params["g_flGold"] = "1.000000"
+            params["g_flNeonGain"] = "2.400000" if name.endswith("square1") else "3.800000"
     else:
         params = standard_surface(name, path, masked, brightness)
     lines = ['"Layer0"', '{', *(f'    "{k}" "{v}"' for k, v in params.items()), '}', '']
@@ -136,13 +143,13 @@ def export_texture(folder, name, w, h, pixels, palette):
         wad3.write_png(folder / (name + "_alpha.png"), w, h, pixels, [opacity])
 
     neon = name in PADS or name.startswith("scrollplas") or name in {"anim_0discbut1", "anim_adiscbut1"}
-    gold = name.endswith(("arrow1", "square1")) or name in {"squareyel", "trim_yellow1", "bumper1"}
+    gold = name in GOLD
     brightness = None
     if neon or gold:
         channels = emission_palette(rgb, gold, pad=name in PADS) + [b"\xff" * 256]
         wad3.write_png(folder / (name + "_emit.png"), w, h, pixels, channels)
-        if name not in PADS:
-            brightness = "1.600000" if neon else "-1.000000"
+        if name not in PADS and not gold:
+            brightness = "1.600000"
     material(folder, name, masked=masked, brightness=brightness)
 
 

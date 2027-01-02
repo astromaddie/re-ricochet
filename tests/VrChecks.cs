@@ -51,9 +51,9 @@ static partial class SimulationChecks
     {
         var idle = VrControls.Move( 0.1f, -0.1f, 40, 80, 0, Buttons.None, V.Zero );
         Check( idle.Forward == 0 && idle.Left == 0 );
-        var diagonal = VrControls.Move( 1, 1, 0, 0, 90, Buttons.Jump | Buttons.Use, V.Zero );
+        var diagonal = VrControls.Move( 1, 1, 0, 0, 90, Buttons.Jump | Buttons.Guard, V.Zero );
         Check( V.Distance( new( diagonal.Forward, diagonal.Left, 0 ), Unit( V.UnitX - V.UnitY ) ) < 0.001f );
-        Check( diagonal.Pitch == 78 && diagonal.Held == (Buttons.Jump | Buttons.Use) );
+        Check( diagonal.Pitch == 78 && diagonal.Held == (Buttons.Jump | Buttons.Guard) );
 
         foreach ( float aim in new[] { 0f, 125f, -179f } )
         {

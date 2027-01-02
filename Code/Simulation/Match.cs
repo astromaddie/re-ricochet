@@ -192,17 +192,6 @@ internal sealed class Match
         p.GateWait = Down( p.GateWait );
         int start = Field.Ground( p );
         bool ground = start >= 0;
-        int exit = Field.GateExit( start );
-        if ( (actions & Buttons.Use) != 0 && exit >= 0 && p.GateWait <= 0 )
-        {
-            Sound?.Invoke( Cue.Dash, p.Pos );
-            p.Pos = Field.Pads[exit];
-            p.Velocity = V.Zero;
-            p.GateWait = 2.2f;
-            p.Capture = 0;
-            start = exit;
-            Sound?.Invoke( Cue.Guard, p.Pos );
-        }
         var lateral = Flat( p.Velocity );
         float z = p.Velocity.Z;
         if ( p.Stun == 0 && p.LaunchTime == 0 )
@@ -250,7 +239,16 @@ internal sealed class Match
         }
 
         p.Velocity = lateral + V.UnitZ * (z - Gravity * Step);
-        p.Pos = Field.MovePilot( p.Pos, ref p.Velocity, Step, out bool landed );
+        var previous = p.Pos;
+        p.Pos = Field.MovePilot( previous, ref p.Velocity, Step, out bool landed );
+        if ( p.GateWait <= 0 && Field.CrossGate( previous, p.Pos, out var destination ) )
+        {
+            Sound?.Invoke( Cue.Dash, p.Pos );
+            p.Pos = destination;
+            p.GateWait = 2.2f;
+            p.Capture = 0;
+            Sound?.Invoke( Cue.Guard, p.Pos );
+        }
         if ( p.Relay >= 0 ) p.RelayTicks--;
         if ( landed )
         {

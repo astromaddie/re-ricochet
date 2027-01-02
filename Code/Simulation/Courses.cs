@@ -324,6 +324,36 @@ internal sealed class Course
         return index >= 0 && p.Pos.Z == Pads[index].Z ? index : -1;
     }
 
+    // Solstice's two gates face one another. The ring mesh, spill light,
+    // bot target and swept player crossing all share this plane.
+    public const float GateRadius = 47;
+    public V GateOut( int tile ) => Unit( Flat( Pads[tile] ) );
+    public V GateCenter( int tile ) => Pads[tile] + GateOut( tile ) * (Radius - 21) + V.UnitZ * 65;
+
+    public bool CrossGate( V from, V to, out V destination )
+    {
+        destination = to;
+        foreach ( int tile in Gates )
+        {
+            var center = GateCenter( tile );
+            var normal = GateOut( tile );
+            float start = V.Dot( from - center, normal );
+            float end = V.Dot( to - center, normal );
+            if ( start > 0 || end < 0 || end <= start ) continue;
+
+            // Sample the pilot's chest where the step crosses the opening.
+            // Sweeping catches a dash without catching a launch above the rim.
+            var hit = V.Lerp( from, to, -start / (end - start) );
+            if ( hit.Z < Pads[tile].Z || V.DistanceSquared( hit + V.UnitZ * 44, center ) > GateRadius * GateRadius )
+                continue;
+            // Carry the lateral offset, height and unspent step through. Put
+            // the player clear of the far rim, facing back into the arena.
+            destination = GateCenter( GateExit( tile ) ) + (to - center) + normal * 32;
+            return true;
+        }
+        return false;
+    }
+
     public int GateExit( int tile ) => Gates.Length == 2
         ? tile == Gates[0] ? Gates[1] : tile == Gates[1] ? Gates[0] : -1
         : -1;

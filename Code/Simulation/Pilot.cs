@@ -18,10 +18,16 @@ internal static class Pilot
         var offset = p.Pos - map.Pads[tile];
         var target = map.Pads[tile];
         Buttons actions = Buttons.None;
-        if ( tile != goal )
+        if ( map.GateExit( tile ) == goal && p.GateWait <= 0 )
         {
-            if ( map.GateExit( tile ) == goal && p.GateWait <= 0 )
-                actions |= Buttons.Use;
+            // Approach the opening from the pad, looking independently at rivals.
+            var outward = map.GateOut( tile );
+            var center = map.GateCenter( tile );
+            if ( MathF.Abs( V.Cross( offset, outward ).Z ) < 30 && V.Dot( p.Pos - center, outward ) < 0 )
+                target = center + outward * 60;
+        }
+        else if ( tile != goal )
+        {
             int next = map.Next( tile, goal );
             var dir = Unit( Flat( map.Pads[next] - target ) );
             if ( map.Classic != null && map.Exits[tile].Length > 0 )

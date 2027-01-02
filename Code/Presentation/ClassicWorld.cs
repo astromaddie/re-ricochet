@@ -82,7 +82,10 @@ internal sealed class ClassicWorld
             line.Additive = true;
             line.Width = source.Width;
             var rgb = source.Color;
-            line.Color = new Color( rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, source.Brightness / 255 );
+            // The additive line shader linearises vertex RGB before blending.
+            // Lift the coloured beams above bloom while keeping the BSP alpha.
+            const float beam = 2.55f / 255;
+            line.Color = new Color( rgb[0] * beam, rgb[1] * beam, rgb[2] * beam, source.Brightness / 255 );
             var span = Point( source.End ) - Point( source.Start );
             var wave = Rotation.LookAt( span ).Right * source.Noise;
             beams.Add( (line, Point( source.Start ) - offset, span, wave, source.Scroll * 0.35f) );

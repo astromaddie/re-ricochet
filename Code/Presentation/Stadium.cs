@@ -13,7 +13,7 @@ internal sealed partial class Stadium : IDisposable
     readonly ModelRenderer[] grips = new ModelRenderer[Arena.Seats];
     readonly ModelRenderer[] barriers = new ModelRenderer[Arena.Seats];
     readonly Dictionary<int, ModelRenderer> discs = new();
-    readonly ModelRenderer held, marker, nebula;
+    readonly ModelRenderer held, marker, nebula, gatePlasma;
     readonly ClassicWorld classic;
     readonly List<(ModelRenderer Renderer, Material[] Frames)> animated = new();
     int arrowFrame = -1;
@@ -49,6 +49,7 @@ internal sealed partial class Stadium : IDisposable
             frame = Material.Load( "materials/arenas/frame.vmat" );
             if ( deck == null ) LightDecks( course );
         }
+        var glow = Material.Load( "materials/arena_glow.vmat" );
         var parts = classic == null ? Coursescapes.Stage( course, course.Beacons[0] ) : ClassicMarkers( course );
         foreach ( var part in parts )
         {
@@ -56,8 +57,13 @@ internal sealed partial class Stadium : IDisposable
             string name = part.ClassicMaterial;
             if ( name != null )
                 material = name.StartsWith( "disc_" ) && deck != null ? deck : Material.Load( $"classic/materials/{name}.vmat" );
+            // Limit HDR to world markings. HUD geometry, suits and backdrops
+            // also use the ordinary unlit material and retain their own tint.
+            if ( part.Unlit )
+                material = part.Name == "Gate plasma" ? Material.Load( "materials/gate_plasma.vmat" ) : glow;
             var renderer = Surface( part, material );
-            if ( material != null ) renderer.Tint = Color.White;
+            if ( material != null && !part.Unlit ) renderer.Tint = Color.White;
+            if ( part.Name == "Gate plasma" ) gatePlasma = renderer;
             if ( name != null && name.StartsWith( "anim_0" ) )
             {
                 var frames = Enumerable.Range( 0, 8 )
@@ -91,11 +97,12 @@ internal sealed partial class Stadium : IDisposable
             } );
         }
         var metal = Material.Load( "materials/plasma.vmat" );
-        plates = Enumerable.Range( 0, 9 ).Select( i => DiscModel.Create( metal, i / 8f ) ).ToArray();
+        var discMetal = Material.Load( "materials/disc.vmat" );
+        plates = Enumerable.Range( 0, 9 ).Select( i => DiscModel.Create( discMetal, i / 8f ) ).ToArray();
         cells = new ModelRenderer[course.Cells.Length];
         cellLights = new PointLight[cells.Length];
         BuildPickups( course, metal );
-        BuildEffects( metal );
+        BuildEffects( metal, glow );
         BuildPilots( pilotModel );
         held = Place( plates[0], "Throw", castShadows: false );
         handLight = HeldLight( held, 85 );
@@ -195,8 +202,8 @@ internal sealed partial class Stadium : IDisposable
                 fill.Color = new Color( 0.46f, 0.62f, 0.74f );
                 foreach ( int gate in course.Gates )
                 {
-                    var p = World( course.Pads[gate] );
-                    Lamp( "Portal light", p + p.Normal * 90 + Vector3.Up * 62, new Color( 0.78f, 0.20f, 1.48f ), 205 );
+                    var center = World( course.GateCenter( gate ) );
+                    Lamp( "Portal light", center, new Color( 1.26f, 0.18f, 2.65f ), 190 );
                 }
                 break;
             case ArenaId.Crucible:
@@ -335,6 +342,9 @@ internal sealed partial class Stadium : IDisposable
             discs.Remove( id );
         }
         var self = f.Players[local];
+        // The lockout is personal. Show it on the portal instead of the HUD.
+        if ( gatePlasma != null )
+            gatePlasma.Tint = self.GateWait > 0 ? new Color( 0.055f, 0.055f, 0.055f ) : Color.White;
         var eye = PilotPosition( self ) + Vector3.Up * Arena.Eye;
         bool spectating = self.Respawn > 0 || f.Winner >= 0;
         if ( vr != null )
@@ -377,8 +387,8 @@ internal sealed partial class Stadium : IDisposable
             model.GameObject.Enabled = model.Enabled = d.Owner != local || d.Banks > 0 || distance > (vr == null ? 50 : 12);
             model.WorldRotation = Rotation.LookAt( World( d.Velocity ) ) * Rotation.FromYaw( clock * 505 ) * Rotation.FromRoll( d.Lethal ? 23 : 9 );
             var color = Palette.Seat( f, d.Owner );
-            model.Tint = d.Lethal ? PlasmaTint( Power.Hard ) :
-                d.Banks > 0 ? Palette.Gold : d.Power == Power.None ? color : PlasmaTint( d.Power );
+            model.Tint = d.Lethal ? PowerStyle.Tint( Power.Hard ) :
+                d.Banks > 0 ? Palette.Gold : d.Power == Power.None ? color : PowerStyle.Tint( d.Power );
             if ( distance > (vr == null ? 78 : 25) ) trail.Add( model.WorldPosition, clock );
             trail.Draw( clock, model, color );
         }
@@ -412,12 +422,27 @@ internal sealed partial class Stadium : IDisposable
         Camera.WorldPosition = eye;
         var look = Rotation.From( pitch, yaw, 0 );
         Camera.WorldRotation = look;
-        held.GameObject.Enabled = self.Charge > 0;
+        // Frame the disc on the throw axis, just above the three charges.
+        // Match its projected size and clearance across desktop FOVs.
+        const float depth = 21;
+        var size = Camera.ScreenRect.Size;
+        float aspect = size.y > 0 ? MathF.Max( 1, size.x / size.y ) : 16f / 9;
+        float halfHeight = depth * MathF.Tan( Camera.FieldOfView * Arena.Rad * 0.5f ) / aspect;
+        bool parry = self.Guard > 0;
+        // Looking up moves the horizontal reticle down. Tuck the disc away
+        // before it covers the throw line. Vertical Aim keeps the dot fixed.
+        float horizon = self.Vertical ? 0 : -MathF.Tan( pitch * Arena.Rad ) * depth / halfHeight;
+        float tuck = Math.Clamp( (horizon - (parry ? 0.16f : 0.32f)) / (parry ? 0.52f : 0.36f), 0, 1 );
+        held.GameObject.Enabled = Switchyard.ShowDisc && self.Charge > 0 && f.Countdown <= 0 && tuck < 1;
+        if ( !held.GameObject.Enabled ) return;
         held.Tint = DiscTint( f, local );
         handLight.LightColor = held.Tint;
-        held.WorldPosition = Camera.WorldPosition + look * new Vector3( 23, -13, -8 + MathF.Sin( clock * 4 ) * 0.3f - 12 * self.Cooldown );
-        held.WorldRotation = look * Rotation.From( self.Guard > 0 ? -48 : -21, 0, self.Guard > 0 ? -26 : -12 ) * Rotation.FromYaw( clock * 100 );
-        held.WorldScale = Vector3.One * 0.64f;
+        float drop = (parry ? 0.48f : 0.585f + self.Cooldown * 0.12f) + MathF.Sin( clock * 4 ) * 0.007f;
+        drop += (0.78f - drop) * tuck;
+        float tilt = MathF.Atan( drop * halfHeight / depth ) / Arena.Rad - (parry ? 57 : 29);
+        held.WorldPosition = eye + look * new Vector3( depth, 0, -halfHeight * drop );
+        held.WorldRotation = look * Rotation.FromPitch( tilt ) * Rotation.FromYaw( clock * 100 );
+        held.WorldScale = Vector3.One * (halfHeight * 0.235f * (1 - tuck) / DiscModel.Radius);
     }
 
     void DrawVr( VrRig vr, Frame f, int local, bool spectating, Vector3 eye, float clock )

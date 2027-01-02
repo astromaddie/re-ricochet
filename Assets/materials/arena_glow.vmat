@@ -1,0 +1,5 @@
+"Layer0"
+{
+    "shader" "shaders/arena_glow.shader_c"
+    "g_flNeonGain" "4.000000"
+}

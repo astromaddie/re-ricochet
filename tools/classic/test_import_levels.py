@@ -70,6 +70,12 @@ class ImportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             materials.slug("../outside")
 
+    def test_gold_emission(self):
+        colours = [(255, 255, 204), (242, 180, 24), (0, 0, 0), (14, 12, 0),
+                   (220, 220, 220), (255, 0, 0), (10, 150, 255), (0, 240, 0)]
+        mask = materials.emission_palette([bytes(c) for c in zip(*colours)], gold=True)
+        self.assertEqual(list(zip(*mask))[:len(colours)], colours[:2] + [(0, 0, 0)] * 6)
+
     def test_emission_keeps_hues_and_excludes_grey(self):
         palette = [bytes((255, 14, 180)), bytes((25, 116, 180)), bytes((25, 255, 180))]
         channels = materials.emission_palette(palette, gold=False)

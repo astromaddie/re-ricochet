@@ -5,6 +5,9 @@ namespace ReRicochet;
 [Title( "Re:Ricochet Arena" )]
 public sealed class Switchyard : Component, Component.INetworkListener
 {
+    [ConVar( "rr_showdisc", Saved = true, Help = "Show the held disc on desktop. VR always uses the tracked hand." )]
+    public static bool ShowDisc { get; set; } = true;
+
     [Property] public ArenaId StartingArena { get; set; } = ArenaId.Solstice;
     [Property] public bool RotateArenas { get; set; } = true;
     [Property] public bool HostLobby { get; set; } = false;
@@ -247,7 +250,6 @@ public sealed class Switchyard : Component, Component.INetworkListener
         if ( Input.Pressed( "Reload" ) ) held |= Buttons.Decap;
         if ( Input.Pressed( "Jump" ) ) held |= Buttons.Jump;
         if ( Input.Pressed( "Run" ) ) held |= Buttons.Dash;
-        if ( Input.Pressed( "Use" ) ) held |= Buttons.Use;
         var move = Input.AnalogMove;
         pending = new( move.x, move.y, yaw, pitch, held );
     }

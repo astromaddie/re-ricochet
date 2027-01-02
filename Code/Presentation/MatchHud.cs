@@ -69,11 +69,6 @@ internal static class MatchHud
             Box( p, -40, baseline - 26, 80, 4, Ink, 2 );
             Box( p, -40, baseline - 26, 80 * self.Capture / 3, 4, Gold, 2 );
         }
-        if ( frame.Course.GateExit( frame.Course.Ground( self ) ) >= 0 )
-        {
-            Box( p, -16, baseline - 69, 32, 29, Ink, 5 );
-            Label( p, self.GateWait > 0 ? $"{self.GateWait:0.0}" : "E", -16, baseline - 55, 32, 16, Gate );
-        }
     }
 
     // Keep the player's facing up. Height changes pad brightness, and each
@@ -173,6 +168,15 @@ internal static class MatchHud
         for ( int i = 0; i < Arena.MaxCharge; i++ )
         {
             var center = new Vector2( (i - 1) * 29, y );
+            // HUD shapes draw after bloom. Echo the full-charge glow of
+            // Ricochet's three centred disc icons with a soft outer rim.
+            if ( self.Charge == Arena.MaxCharge )
+            {
+                p.Fill = color.WithAlpha( 0.09f );
+                p.Circle( center, 15 );
+                p.Fill = color.WithAlpha( 0.20f );
+                p.Circle( center, 13 );
+            }
             p.Fill = Ink.WithAlpha( 0.84f );
             p.Circle( center, 12 );
             p.Fill = i < self.Charge ? color : Muted.WithAlpha( 0.36f );

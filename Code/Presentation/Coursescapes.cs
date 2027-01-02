@@ -5,7 +5,56 @@ namespace ReRicochet;
 internal static class Coursescapes
 {
     static Vector3 At( System.Numerics.Vector3 v ) => new( v.X, v.Y, v.Z );
-    static readonly Color Violet = new( 0.84f, 0.35f, 1.0f );
+    static readonly Color Violet = new( 0.43f, 0.18f, 1.0f );
+
+    // Meet adjacent sections at both radii. Separate boxes leave bright
+    // hairline gaps in the casing when seen up close from the gate pad.
+    static void Hoop( Part part, Vector3 center, Rotation turn, float inner, float outer, float depth )
+    {
+        const int sides = 48;
+        var axial = turn.Up * (depth * 0.5f);
+        void Quad( Vector3 a, Vector3 b, Vector3 c, Vector3 d ) =>
+            part.Faces.Add( new( a, b, c, d, new( 0, 0 ), new( 1, 0 ), new( 1, 1 ), new( 0, 1 ) ) );
+        var prev = turn.Forward;
+        for ( int j = 1; j <= sides; ++j )
+        {
+            var next = (turn * Rotation.FromYaw( 360f * (j % sides) / sides )).Forward;
+            var a = center + prev * inner;
+            var b = center + prev * outer;
+            var c = center + next * outer;
+            var d = center + next * inner;
+            Quad( a + axial, b + axial, c + axial, d + axial );
+            Quad( d - axial, c - axial, b - axial, a - axial );
+            Quad( b - axial, c - axial, c + axial, b + axial );
+            Quad( d - axial, a - axial, a + axial, d + axial );
+            prev = next;
+        }
+    }
+
+    // A single two-sided mesh for both apertures. Keeping the UVs in the
+    // ring plane avoids a seam and keeps the plasma anchored as the eye moves.
+    static void Aperture( Part plasma, Vector3 center, Vector3 normal )
+    {
+        const int sides = 48;
+        var side = Vector3.Cross( Vector3.Up, normal );
+        var middle = new Vector2( 0.5f, 0.5f );
+        Vector2 Edge( int n )
+        {
+            float angle = (n - 0.5f) * (2 * MathF.PI / sides);
+            return new Vector2( MathF.Cos( angle ), MathF.Sin( angle ) );
+        }
+        // Overlap the housing by one unit to seal the polygon corners.
+        Vector3 At( Vector2 uv ) => center + (side * uv.x + Vector3.Up * uv.y) * (Course.GateRadius + 1);
+        for ( int j = 0; j < sides; j++ )
+        {
+            var a = Edge( j );
+            var b = Edge( j + 1 );
+            var u = middle + a * 0.5f;
+            var v = middle + b * 0.5f;
+            plasma.Faces.Add( new( center, At( a ), At( b ), center, middle, u, v, middle ) );
+            plasma.Faces.Add( new( center, At( b ), At( a ), center, middle, v, u, middle ) );
+        }
+    }
 
     public static IEnumerable<Part> Stage( Course c, int hotPad )
     {
@@ -20,9 +69,10 @@ internal static class Coursescapes
         var trim = new Part( "Trim", new Color( 0.17f, 0.20f, 0.26f ) );
         var glow = new Part( "Skirt light", sun ? new Color( 0.06f, 0.92f, 0.87f ) :
             forge ? new Color( 1, 0.22f, 0.055f ) : new Color( 0.55f, 0.37f, 1 ), true );
-        var orange = new Part( "Bank stripe", new Color( 1f, 0.41f, 0.12f ), true );
+        var orange = new Part( "Bank stripe", new Color( 1f, 0.27f, 0.065f ), true );
         var white = new Part( "Floodlights", Palette.Ivory, true );
         var gate = new Part( "Gates", Violet, true );
+        var plasma = new Part( "Gate plasma", Color.White, true );
         var gold = new Part( "Beacon", Palette.Gold, true );
         var parts = new List<Part> { body, inset, casing, trim, glow, orange, white };
         float r = c.Radius;
@@ -44,19 +94,20 @@ internal static class Coursescapes
             }
             if ( c.GateExit( i ) >= 0 )
             {
-                var outward = p.Normal;
-                var center = p + outward * (r - 21) + up * 65;
-                var face = Rotation.FromPitch( 90 );
-                inset.Ring3D( center, 54, 12, 14, face );
-                gate.Ring3D( center, 50, 6, 17, face );
+                var outward = At( c.GateOut( i ) );
+                var center = At( c.GateCenter( i ) );
+                var face = Rotation.LookAt( outward ) * Rotation.FromPitch( 90 );
+                Aperture( plasma, center, outward );
+                Hoop( inset, center, face, 48, 60, 14 );
+                Hoop( gate, center, face, Course.GateRadius, Course.GateRadius + 6, 17 );
                 gate.Ring3D( center, 61, 3, 13, face, 24, 0.7f );
-                gate.Ring( p + up * 1, 30, 7, 1.2f, 24 );
+                Hoop( gate, p + up, Rotation.Identity, 26.5f, 33.5f, 1.2f );
                 for ( int j = 0; j < 4; ++j )
                     gate.Box( p + outward * (44 + 12 * j) + up * 1.4f, new( 4, 38 - j * 6, 1 ) );
             }
         }
         parts.AddRange( patterns.Parts );
-        if ( c.Gates.Length > 0 ) parts.Add( gate );
+        if ( c.Gates.Length > 0 ) parts.AddRange( [gate, plasma] );
 
         foreach ( var stack in c.Drums )
         {

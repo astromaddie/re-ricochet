@@ -8,6 +8,17 @@ public struct RicochetNeon : ISurface
     [Opacity, Channel( Mask.RGB, Inputs.Color ), TextureAttribute( "RepresentativeTexture" )] Texture2D Color;
     [Group( "Neon" ), Range( 0, 12 )] float NeonGain = 4.0;
 
+    [Group( "Neon" ), Range( 0, 1 )] float Gold = 0;
+
+    float3 GoldLight( float3 mask )
+    {
+        // The moving WAD highlights are pale yellow. Retain their blue
+        // channel to warm the white-hot core without filling the cutouts.
+        float strength = saturate( (mask.r - 0.006) * 1.01 );
+        float warmth = 0.09 + 0.22 * mask.g * mask.g + 0.15 * mask.b;
+        return strength * float3( 1.0, warmth, 0.002 + 0.10 * mask.b );
+    }
+
     public void Evaluate( SurfaceInput i, inout SurfaceOutput o )
     {
         float3 mask = i.Sample( Color, i.Uv ).rgb;
@@ -22,7 +33,7 @@ public struct RicochetNeon : ISurface
         float3 red = float3( 1.0, 0.005, 0.009 ) + core.x * float3( 0.0, 0.115, 0.095 );
         float3 blue = float3( 0.003, 0.027, 1.0 ) + core.y * float3( 0.084, 0.164, 0.0 );
 
-        o.Emission = (bands.x * red + bands.y * blue) * NeonGain;
+        o.Emission = (Gold > 0.5 ? GoldLight( mask ) : bands.x * red + bands.y * blue) * NeonGain;
         o.Albedo = float3( 0, 0, 0 );
         o.Opacity = 1.0;
         o.Unlit = true;

@@ -1,0 +1,5 @@
+"Layer0"
+{
+    "shader" "shaders/disc_metal.shader_c"
+    "g_flDiscGlow" "5.600000"
+}

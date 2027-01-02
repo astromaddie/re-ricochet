@@ -41,7 +41,7 @@ internal sealed class VrHud
         for ( int i = 0; i < pilots.Length; i++ )
             pilots[i] = Line( board, i % 2 == 0 ? 12 : -12, 5.1f - 3.3f * (i / 2), 2.1f, Palette.Seat( i ) );
         Set( Line( board, 0, -2.7f, 1.8f, Palette.Ivory ), "RT   Throw      LT   Parry      Right click   Decap" );
-        Set( Line( board, 0, -5.9f, 1.8f, Palette.Ivory ), "A   Jump      B   Dash      X   Gate      Hold Y   Scores" );
+        Set( Line( board, 0, -5.9f, 1.8f, Palette.Ivory ), "A   Jump      B   Dash      Hold Y   Scores" );
         Set( Line( board, 0, -9.1f, 1.8f, Palette.Ivory ), "L   Move      R   Snap turn      Left click   Recenter" );
     }
 
@@ -105,7 +105,6 @@ internal sealed class VrHud
         }
 
         string cue = self.Frozen > 0 ? $"FROZEN {MathF.Ceiling( self.Frozen )}s" :
-            f.Course.GateExit( f.Course.Ground( self ) ) >= 0 && self.GateWait <= 0 ? "X   GATE" :
             self.GuardWait > 0 && self.DashWait > 0 ? "PARRY     DASH" :
             self.GuardWait > 0 ? "PARRY" : self.DashWait > 0 ? "DASH" : "";
         alert.Enabled = cue.Length > 0;

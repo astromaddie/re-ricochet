@@ -32,13 +32,13 @@ In a dedicated modern scene, select the object named after the arena. Each scene
 
 ## Solstice
 
-![The approach to the gold central deck on Solstice](native/solstice.png)
+[![Violet plasma gate and gold launchers on Solstice](neon/gate-after.png)](neon.md)
 
 [Play Solstice](../Assets/scenes/solstice.scene) · **Tab + 1**
 
 From any starting terrace, run forward to drop 128 units into the central fight. For a flank, turn outward and climb to a balcony. Each wing connects two balconies across a summit 320 units above the hub. A power-up spawns on each summit. The beacon visits the center, the summits and both low gates.
 
-Press **E** on a violet gate deck to cross instantly. Your aim carries through, your momentum resets and the gate locks for 2.2 seconds for you. Turn toward a waiting opponent before crossing and be ready to parry. From either gate, the steepest arrows mark direct climbs to the balconies.
+Walk or dash through the violet plasma at the outer edge of either low pad. You emerge on the opposite pad with your aim and momentum intact. Both gates dim for you for 2.2 seconds. You can safely stand on the circle painted on the floor. From either gate, the steepest arrows mark direct climbs to the balconies.
 
 ## Crucible
 
@@ -74,7 +74,7 @@ The classic maps use the [supplied BSP layouts and WAD artwork](migration.md#cla
 
 ![The original red and blue routes on rc_arena](native/rc_arena.png)
 
-Two loops of four decks face each other. From either inner deck, walk onto the small diamond tiles to collect the central power-up. Use a violet side portal to cross to the other loop or throw a disc through it to attack the far side. Entering a portal activates it automatically. Solstice’s **E** control applies only to its own gates.
+Two loops of four decks face each other. From either inner deck, walk onto the small diamond tiles to collect the central power-up. Use a violet side portal to cross to the other loop or throw a disc through it to attack the far side. Entering a portal activates it automatically.
 
 ### rc_deathmatch
 

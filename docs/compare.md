@@ -1,6 +1,6 @@
 # Compare the arenas
 
-These captures predate the [new pad lighting](neon.md) and [three-disc update](combat.md).
+These captures predate the [neon lighting and walk-through gates](neon.md) and [three-disc update](combat.md).
 
 [See the previous and updated platforms, including side views of the ramps](platforms.md)
 
