@@ -422,27 +422,36 @@ internal sealed partial class Stadium : IDisposable
         Camera.WorldPosition = eye;
         var look = Rotation.From( pitch, yaw, 0 );
         Camera.WorldRotation = look;
-        // Frame the disc on the throw axis, just above the three charges.
-        // Match its projected size and clearance across desktop FOVs.
-        const float depth = 21;
-        var size = Camera.ScreenRect.Size;
-        float aspect = size.y > 0 ? MathF.Max( 1, size.x / size.y ) : 16f / 9;
-        float halfHeight = depth * MathF.Tan( Camera.FieldOfView * Arena.Rad * 0.5f ) / aspect;
-        bool parry = self.Guard > 0;
-        // Looking up moves the horizontal reticle down. Tuck the disc away
-        // before it covers the throw line. Vertical Aim keeps the dot fixed.
-        float horizon = self.Vertical ? 0 : -MathF.Tan( pitch * Arena.Rad ) * depth / halfHeight;
-        float tuck = Math.Clamp( (horizon - (parry ? 0.16f : 0.32f)) / (parry ? 0.52f : 0.36f), 0, 1 );
-        held.GameObject.Enabled = Switchyard.ShowDisc && self.Charge > 0 && f.Countdown <= 0 && tuck < 1;
+        held.GameObject.Enabled = Switchyard.ShowDisc && self.Charge > 0 && f.Countdown <= 0;
         if ( !held.GameObject.Enabled ) return;
         held.Tint = DiscTint( f, local );
         handLight.LightColor = held.Tint;
-        float drop = (parry ? 0.48f : 0.585f + self.Cooldown * 0.12f) + MathF.Sin( clock * 4 ) * 0.007f;
-        drop += (0.78f - drop) * tuck;
-        float tilt = MathF.Atan( drop * halfHeight / depth ) / Arena.Rad - (parry ? 57 : 29);
-        held.WorldPosition = eye + look * new Vector3( depth, 0, -halfHeight * drop );
-        held.WorldRotation = look * Rotation.FromPitch( tilt ) * Rotation.FromYaw( clock * 100 );
-        held.WorldScale = Vector3.One * (halfHeight * 0.235f * (1 - tuck) / DiscModel.Radius);
+        PoseDesktopDisc( eye, look, self, clock );
+    }
+
+    void PoseDesktopDisc( Vector3 eye, Rotation look, Runner pilot, float clock )
+    {
+        // Position the grip close to the bottom edge, three quarters across
+        // the viewport. Keep the metal clear of the near plane and the rails.
+        const float depth = 16;
+        var size = Camera.ScreenRect.Size;
+        float aspect = size.y > 0 ? MathF.Max( 1, size.x / size.y ) : 16f / 9;
+        float halfWidth = MathF.Tan( Camera.FieldOfView * Arena.Rad * 0.5f );
+        float halfHeight = halfWidth / aspect;
+        float radius = MathF.Min( 0.46f * halfHeight, 0.30f * halfWidth );
+
+        // Lift into a parry and settle back into the same right-hand grip.
+        float lift = Math.Clamp( MathF.Min( pilot.Guard, Arena.GuardDuration - pilot.Guard ) / (Arena.GuardDuration * 0.25f), 0, 1 );
+        float right = 0.53f - lift * 0.10f;
+        float drop = 0.92f + 0.18f * pilot.Cooldown - lift * 0.26f + 0.009f * MathF.Sin( clock * 4 );
+
+        // Off-axis perspective adds a diagonal of its own. Compensate the
+        // roll and pitch so the visible rim stays near 30 degrees at rest.
+        float roll = 30 - 0.39f * halfWidth / Arena.Rad;
+        float pitch = (halfHeight - 0.28f * halfWidth) / Arena.Rad - 30 - 16 * lift;
+        held.WorldPosition = eye + look * new Vector3( depth, -depth * halfWidth * right, -depth * halfHeight * drop );
+        held.WorldRotation = look * Rotation.FromRoll( roll ) * Rotation.FromPitch( pitch );
+        held.WorldScale = Vector3.One * (depth * radius / DiscModel.Radius);
     }
 
     void DrawVr( VrRig vr, Frame f, int local, bool spectating, Vector3 eye, float clock )

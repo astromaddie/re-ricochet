@@ -95,7 +95,7 @@ The [native playtest](playtest.md) used [Facepunch’s public engine at 6028e39]
 
 Valve’s [client setup](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/ricochet/dlls/client.cpp#L263) schedules [`r_drawviewmodel 0`](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/ricochet/dlls/player.cpp#L1879-L1886). The [viewport](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/ricochet/cl_dll/vgui_TeamFortressViewport.cpp#L1342-L1353) centres three disc icons along the bottom. [Full ammo](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/ricochet/cl_dll/vgui_discobjects.cpp#L107-L120) selects glowing artwork. The [throw](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/ricochet/dlls/wpn_shared/disc_weapon_disc.cpp#L536-L541) starts 16 units forward with no sideways offset.
 
-Re:Ricochet adds an optional [centred desktop model](neon.md#discs). It moves clear of the reticle during free look. Its pose has no effect on the host’s release point or tracked VR hands.
+Re:Ricochet adds an optional [desktop disc](neon.md#discs) held low on the right. The camera compensates for perspective to keep the rim tilted about 30° at rest. Its pose has no effect on the host’s release point or tracked VR hands.
 
 The supplied `disc.mdl` and `p_disc.mdl` use a 16-sided ring with an inner radius of about 4.03 and an outer radius of 6.68. Eight tips extend to about 11.83 in flight. [DiscModel.cs](../Code/Presentation/DiscModel.cs) uses that profile for a new bevelled mesh. Re:Ricochet thickens the edge to keep level throws visible and animates the blades over 0.2 seconds. The held version retracts them. The [shader](../Assets/shaders/disc_metal.shader) separates the polished metal from the lit tracks, so changing a uniform also changes the light.
 

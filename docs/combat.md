@@ -2,7 +2,7 @@
 
 [Controls](../README.md#controls) · [Aiming](#aiming) · [Pickups](#pickups) · [VR](#vr) · [Tests](#verification)
 
-![Solstice with a centred disc and three charges](neon/disc-after.png)
+![Solstice with the disc held low on the right and three charges](neon/disc-after.png)
 
 For the [original HUD-only layout](neon.md#discs), enter `rr_showdisc false` in the desktop console.
 

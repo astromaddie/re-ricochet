@@ -22,11 +22,11 @@ Walk or dash through the upright violet ring. You come out of the opposite gate 
 
 **Before**
 
-![The former right-hand disc](neon/disc-before.png)
+![The smaller disc above the three charge indicators](neon/disc-before.png)
 
 **After**
 
-![The glowing disc centred above three charges](neon/disc-after.png)
+![The larger disc held low on the right at a 30° angle](neon/disc-after.png)
 
 The original [hid the weapon](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/ricochet/dlls/player.cpp#L1881-L1886) and [centred three disc icons](https://github.com/ValveSoftware/halflife/blob/b1b5cf5/ricochet/cl_dll/vgui_TeamFortressViewport.cpp#L1342-L1353). Enter `rr_showdisc false` for a [HUD-only view](neon/hud.png), or `rr_showdisc true` to show the disc again. VR keeps the right-hand grip.
 

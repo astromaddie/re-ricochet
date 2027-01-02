@@ -71,7 +71,7 @@ On Index controllers, use left B for the scoreboard. Turn your left wrist toward
 
 ![The eight deployed points and glowing inner and outer tracks of a disc in flight](docs/neon/flight.png)
 
-The desktop disc sits low in the centre. Enter `rr_showdisc false` in the console for Ricochet’s [HUD-only view](docs/neon.md#discs). Use `rr_showdisc true` to bring the disc back. VR follows your right hand.
+On desktop, you hold the disc low on the right. Throws still follow the reticle. Enter `rr_showdisc false` in the console for Ricochet’s [HUD-only view](docs/neon.md#discs). Use `rr_showdisc true` to bring the disc back. VR follows your right hand.
 
 The [disc mesh](Code/Presentation/DiscModel.cs) has a hollow 16-sided grip and eight swept points that extend in flight. A [metal shader](Assets/shaders/disc_metal.shader) lights the rim in the pilot’s colour. A travelling point light illuminates nearby surfaces. A bank throws sparks away from the contact and turns an ordinary disc gold. Lethal discs have a red cutting edge even after a bank.
 

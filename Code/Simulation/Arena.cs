@@ -22,6 +22,7 @@ internal static class Arena
     public const int Seats = 4;
     public const int MaxCharge = 3;
     public const float RespawnTime = 2f;
+    public const float GuardDuration = 0.22f;
     public const float Step = 1f / 60f;
     public const float Spacing = 420;
     public const float HalfPad = 150;

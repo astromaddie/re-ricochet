@@ -308,7 +308,7 @@ internal sealed class Match
 
         if ( (actions & Buttons.Guard) != 0 && p.GuardWait == 0 )
         {
-            p.Guard = 0.22f;
+            p.Guard = GuardDuration;
             p.GuardWait = 1.4f;
             p.Shield = 0;
             Sound?.Invoke( Cue.Guard, p.Pos );
