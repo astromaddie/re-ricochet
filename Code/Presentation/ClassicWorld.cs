@@ -66,8 +66,8 @@ internal sealed class ClassicWorld
             var light = Node( "Deck spill" ).AddComponent<PointLight>();
             light.LocalPosition = Point( source ) - offset;
             light.Shadows = false;
-            light.Radius = 216;
-            light.LightColor = source[3] > 0 ? new Color( 1.2f, 0.045f, 0.025f ) : new Color( 0.025f, 0.19f, 1.3f );
+            light.Radius = 150;
+            light.LightColor = NeonDecks.Spill( source[3] > 0 );
         }
         foreach ( var source in data.Beams )
         {

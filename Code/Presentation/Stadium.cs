@@ -47,13 +47,7 @@ internal sealed partial class Stadium : IDisposable
         else if ( Map != ArenaId.Switchyard )
         {
             frame = Material.Load( "materials/arenas/frame.vmat" );
-            for ( int i = 0; i < course.Pads.Length; i++ )
-            {
-                var name = NeonDecks.Pattern( course, i );
-                var color = name == "disc_dual1" ? new Color( 0.64f, 0.07f, 0.68f )
-                    : name.StartsWith( "disc_red" ) ? new Color( 1.05f, 0.04f, 0.02f ) : new Color( 0.02f, 0.14f, 1.1f );
-                Lamp( "Deck spill", World( course.Pads[i] ) + Vector3.Up * 23, color, course.Radius * 1.42f );
-            }
+            if ( deck == null ) LightDecks( course );
         }
         var parts = classic == null ? Coursescapes.Stage( course, course.Beacons[0] ) : ClassicMarkers( course );
         foreach ( var part in parts )
@@ -138,6 +132,19 @@ internal sealed partial class Stadium : IDisposable
         return light;
     }
 
+    void LightDecks( Course course )
+    {
+        for ( int i = 0; i < course.Pads.Length; i++ )
+        {
+            var name = NeonDecks.Pattern( course, i );
+            var at = World( course.Pads[i] );
+            void Spill( bool red ) => Lamp( "Deck spill", at + NeonDecks.Stroke( red, course.CornerRadius ),
+                NeonDecks.Spill( red ), course.Radius * 1.17f );
+            if ( name == "disc_dual1" || name.StartsWith( "disc_red" ) ) Spill( true );
+            if ( name == "disc_dual1" || name.StartsWith( "disc_blue" ) ) Spill( false );
+        }
+    }
+
     void Lighting( Course course, bool previousSkies )
     {
         var key = Node( "Key" ).AddComponent<DirectionalLight>();
@@ -157,16 +164,26 @@ internal sealed partial class Stadium : IDisposable
             _ => new Color( 0.44f, 0.47f, 0.61f )
         };
         var bloom = Camera.GameObject.AddComponent<Bloom>();
-        bloom.Threshold = 0.88f;
-        bloom.Strength = Map == ArenaId.Solstice ? 0.13f : 0.28f;
-        bloom.Scatter = 0.46f;
+        if ( Map == ArenaId.Switchyard )
+        {
+            bloom.Threshold = 0.88f;
+            bloom.Strength = previousSkies ? 0.28f : 0.29f;
+            bloom.Scatter = 0.46f;
+        }
+        else
+        {
+            // Keep the halo close to the HDR strokes and the sky below threshold.
+            bloom.Threshold = 1.34f;
+            bloom.SoftKnee = 0.32f;
+            bloom.Strength = 0.86f;
+            bloom.Scatter = 0.51f;
+        }
         if ( course.Classic != null )
         {
             Camera.BackgroundColor = new Color( 0.008f, 0.01f, 0.035f );
             key.WorldRotation = Rotation.From( 53, 225, 0 );
             key.LightColor = new Color( 0.65f, 0.73f, 0.94f );
             fill.Color = new Color( 0.27f, 0.32f, 0.5f );
-            bloom.Strength = 0.42f;
             return;
         }
         switch ( Map )
@@ -215,7 +232,6 @@ internal sealed partial class Stadium : IDisposable
             ? new Color( 1.35f, 0.94f, 1.10f ) : new Color( 0.94f, 1.10f, 1.38f );
         fill.Color = new Color( 0.32f, 0.33f, 0.58f );
         reflections.TintColor = new Color( 0.32f, 0.35f, 0.60f );
-        bloom.Strength = 0.29f;
     }
 
     static Model Bake( Part part, Material material )

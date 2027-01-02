@@ -16,6 +16,10 @@ sys.path.pop(0)
 SKIES = ("discrt", "disclf", "discbk", "discft", "discup", "discdn")
 TOOLS = {"aaatrigger", "clip", "sky"}
 ANIMATED = {"arrow1", "square1", "light1", "light2", "light3"}
+# Only the pad faces, rims and small tiles use the non-reflective neon surface.
+PADS = {"disc_dual1", "squareblue", "squarered", "trim_blue1", "trim_red1"} | {
+    f"disc_{colour}{variant}" for colour in ("red", "blue") for variant in (1, 2, 3)
+}
 WHITE = "[1.000000 1.000000 1.000000 0.000000]"
 
 
@@ -62,24 +66,26 @@ def sky_png(path, destination):
                             + wad3.chunk(b"IDAT", zlib.compress(rows)) + wad3.chunk(b"IEND", b""))
 
 
-def emission_palette(rgb, gold):
+def emission_palette(rgb, gold, pad=False):
     # Keep the palette's hue and brightness in the mask. In particular, the two
     # sides of disc_dual1 emit different colours from a single draw call.
+    # Pad art includes a soft coloured falloff around the hot bands. Preserve
+    # that ramp without lighting neutral or nearly black background entries.
+    floor = 16 if pad else 80
     result = [bytearray(256) for _ in range(3)]
     for index, (red, green, blue) in enumerate(zip(*rgb)):
         if gold:
             neon = red > 80 and red > 1.5 * blue and green > blue
         else:
-            neon = (red > 80 and red > 1.4 * max(green, blue)
-                    or blue > 80 and blue > 1.4 * red and blue > 1.12 * green)
+            neon = (red > floor and red > 1.4 * max(green, blue)
+                    or blue > floor and blue > 1.4 * red and blue > 1.12 * green)
         if neon:
             for channel, value in zip(result, (red, green, blue)):
                 channel[index] = value
     return result
 
 
-def material(folder, name, *, masked=False, brightness=None):
-    path = "classic/materials/" + name
+def standard_surface(name, path, masked, brightness):
     params = {
         "shader": "shaders/standard.shader_c",
         "g_flModelTintAmount": "1.0",
@@ -102,6 +108,19 @@ def material(folder, name, *, masked=False, brightness=None):
         params.update(F_SELF_ILLUM="1", TextureSelfIllumMask=path + "_emit.png",
                       g_vSelfIllumTint=WHITE, g_flSelfIllumScale="1.000000",
                       g_flSelfIllumAlbedoFactor="0.000000", g_flSelfIllumBrightness=brightness)
+    return params
+
+
+def material(folder, name, *, masked=False, brightness=None):
+    path = "classic/materials/" + name
+    if name in PADS:
+        params = {
+            "shader": "shaders/ricochet_neon.shader_c",
+            "TextureColor": path + "_emit.png",
+            "g_flNeonGain": "3.000000" if name.startswith("trim_") else "4.000000",
+        }
+    else:
+        params = standard_surface(name, path, masked, brightness)
     lines = ['"Layer0"', '{', *(f'    "{k}" "{v}"' for k, v in params.items()), '}', '']
     (folder / (name + ".vmat")).write_bytes("\n".join(lines).encode("ascii"))
 
@@ -116,15 +135,14 @@ def export_texture(folder, name, w, h, pixels, palette):
         opacity = alpha if masked else bytes(256)
         wad3.write_png(folder / (name + "_alpha.png"), w, h, pixels, [opacity])
 
-    neon = name.startswith(("disc_", "trim_red", "trim_blue", "scrollplas")) or name in {
-        "squareblue", "squarered", "anim_0discbut1", "anim_adiscbut1"}
+    neon = name in PADS or name.startswith("scrollplas") or name in {"anim_0discbut1", "anim_adiscbut1"}
     gold = name.endswith(("arrow1", "square1")) or name in {"squareyel", "trim_yellow1", "bumper1"}
     brightness = None
     if neon or gold:
-        channels = emission_palette(rgb, gold) + [b"\xff" * 256]
+        channels = emission_palette(rgb, gold, pad=name in PADS) + [b"\xff" * 256]
         wad3.write_png(folder / (name + "_emit.png"), w, h, pixels, channels)
-        # The gold guidance marks glow more gently than the red and blue emitters.
-        brightness = "1.600000" if neon else "-1.000000"
+        if name not in PADS:
+            brightness = "1.600000" if neon else "-1.000000"
     material(folder, name, masked=masked, brightness=brightness)
 
 

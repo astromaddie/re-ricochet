@@ -95,16 +95,26 @@ class Surface:
 
 
 def lights(panels):
-    # The BSP compiler chops every illuminated deck into several polygons.
-    # Merge touching pieces, retaining stacked decks as separate emitters.
+    # Place each spill light above a coloured stroke, including rotated and
+    # mirrored faces. Invert the BSP's planar texinfo at the nearest repeat
+    # of the same mask coordinates used on modern decks (NeonDecks.cs).
     result = []
     for texture, groups in sorted(panels.items()):
-        for points in groups:
+        for points, mapping in groups:
             x, y, z = ((min(axis) + max(axis)) / 2 for axis in zip(*points))
-            if texture == "disc_dual1":
-                result.extend(([x - 52, y, z + 46, 1], [x + 52, y, z + 46, 0]))
-            else:
-                result.append([x, y, z + 46, int(texture == "disc_red1")])
+            s, t = mapping[:3], mapping[4:7]
+            det = s[0] * t[1] - s[1] * t[0]
+            if abs(det) < 1e-8:
+                raise ValueError(f"Invalid deck texinfo for {texture}")
+            u = (dot(s, (x, y, z)) + mapping[3]) % 256
+            v = (dot(t, (x, y, z)) + mapping[7]) % 256
+            for hue, a, b in (("red", 74, 137), ("blue", 194, 112)):
+                if texture not in ("disc_dual1", f"disc_{hue}1"):
+                    continue
+                du, dv = (a - u + 128) % 256 - 128, (b - v + 128) % 256 - 128
+                px = x + (du * t[1] - dv * s[1]) / det
+                py = y + (dv * s[0] - du * t[0]) / det
+                result.append([compact(px), compact(py), compact(z + 18), int(hue == "red")])
     return result
 
 
@@ -167,10 +177,10 @@ def convert(path):
             if name in ("disc_red1", "disc_blue1", "disc_dual1") and normal[2] > 0.99:
                 patch = set(points)
                 for group in panels[name][:]:
-                    if not group.isdisjoint(patch):
-                        patch.update(group)
+                    if not group[0].isdisjoint(patch):
+                        patch.update(group[0])
                         panels[name].remove(group)
-                panels[name].append(patch)
+                panels[name].append((patch, mapping))
 
     return {"Surfaces": [batches[name].export() for name in sorted(batches)],
             "Beams": list(beams(entities)), "Lights": lights(panels)}

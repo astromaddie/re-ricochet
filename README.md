@@ -6,9 +6,9 @@ Valve’s most frequently installed, least frequently played multiplayer game ge
 
 A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilots, three discs each. Knock a rival into the void or take their head off for one point. Bank the shot first for two. In the modern Circuit you can also hold the gold pad alone for three seconds to earn a point. First to 12 wins.
 
-![Solstice in s&box with three discs ready](docs/combat/default.png)
+[![Red, blue and split pads on Solstice in s&box](docs/neon/solstice-after.png)](docs/neon.md)
 
-*Captured in s&box during a scripted playtest. [Decapitators and power-ups](docs/combat.md) · [What changed from Ricochet?](docs/ricochet.md) · [Compare all six arenas on your phone](docs/compare.md) · [See the test results](docs/playtest.md)*
+*Captured in s&box. [Pad lighting before and after](docs/neon.md) · [Decapitators and power-ups](docs/combat.md) · [What changed from Ricochet?](docs/ricochet.md) · [Compare all six arenas on your phone](docs/compare.md) · [See the test results](docs/playtest.md)*
 
 ## Play the Circuit
 
@@ -30,7 +30,7 @@ A first-person disc sport for [s&box](https://sbox.game/) on Source 2. Four pilo
 
 Open [**Assets/scenes/classic.scene**](Assets/scenes/classic.scene) to cycle through the three imported maps. Score through ring-outs and decapitations. The beacon is off by default. Host shortcuts change the arena and keep your session’s rules. Run along the animated yellow arrows to launch. Level desktop shots line up with the thin reflective rails.
 
-Both circuits use the original red and blue geometric patterns on black, with emission masks and coloured spill lights. The classic decks keep their original texture coordinates. The six original sky faces surround the play space. The modern Circuit keeps its own nebula and the optional earlier backdrops. [Explore all six layouts](docs/arenas.md).
+Both circuits use the original red and blue geometric patterns on black. Only the coloured markings emit light. The classic decks keep their original texture coordinates. The six original sky faces surround the play space. The modern Circuit keeps its own nebula and the optional earlier backdrops. [Explore all six layouts](docs/arenas.md).
 
 Re:Ricochet is an independent fan project. The original maps, WAD textures, sky and [player model](tools/player/README.md) come from Valve’s Ricochet. The new disc is modelled after the held and flying models in the supplied July 2002 archive. All converted assets needed to play are included.
 

@@ -39,6 +39,7 @@ static partial class SimulationChecks
         Check( paths.Contains( "materials/nebula.vmat" ) && File.Exists( Asset( "materials/nebula_color.png" ) ) );
         Check( paths.Contains( "models/ricochet/player.json" ) );
         Check( paths.Contains( "shaders/ricochet_cloth.shader" ) );
+        Check( paths.Contains( "shaders/ricochet_neon.shader" ) );
         Check( paths.Contains( "materials/plasma.vmat" ) && paths.Contains( "shaders/disc_metal.shader" ) );
         Check( File.ReadAllText( Asset( "materials/plasma.vmat" ) ).Contains( "shaders/disc_metal.shader_c" ) );
         using var pilot = JsonDocument.Parse( File.ReadAllText( Asset( "models/ricochet/player.json" ) ) );

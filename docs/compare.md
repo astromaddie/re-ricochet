@@ -1,6 +1,6 @@
 # Compare the arenas
 
-These captures predate the three-disc update. See the [current combat guide](combat.md) for the new controls, power-ups and displays.
+These captures predate the [new pad lighting](neon.md) and [three-disc update](combat.md).
 
 [See the previous and updated platforms, including side views of the ramps](platforms.md)
 

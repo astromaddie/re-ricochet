@@ -26,6 +26,16 @@ internal sealed class NeonDecks
         return $"disc_{(red ? "red" : "blue")}{variant}";
     }
 
+    // These samples land on saturated strokes in all seven WAD masks. The
+    // unlit backing ignores the spill, but pilots and nearby geometry catch it.
+    public static Vector3 Stroke( bool red, float radius )
+    {
+        var uv = red ? new Vector2( 74, 137 ) : new Vector2( 194, 112 );
+        return new Vector3( uv.x - 128, 128 - uv.y, 0 ) * (radius / 128) + Vector3.Up * 18;
+    }
+
+    public static Color Spill( bool red ) => red ? new Color( 1.3f, 0.032f, 0.019f ) : new Color( 0.019f, 0.15f, 1.5f );
+
     public void Deck( Course course, int index )
     {
         var p = Stadium.World( course.Pads[index] );
